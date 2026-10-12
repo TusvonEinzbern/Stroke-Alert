@@ -164,24 +164,24 @@ def main():
                     filename = f"snapshot_{int(time.time())}.jpg"
                     cv2.imwrite(filename, frame)
                     logger.info(f"Đã lưu ảnh: {filename}")
-            elif key == ord('r'):
-                engine.reset()
-                logger.info("Đã reset toàn bộ detector.")
-            elif key == ord('z'):
-                if hasattr(drawer, 'zone') and drawer.zone:
-                    # Normalized coords
-                    h, w = frame.shape[:2]
-                    x1, y1, x2, y2 = drawer.zone
-                    normalized_zone = {
-                        'x1': min(x1, x2) / w,
-                        'y1': min(y1, y2) / h,
-                        'x2': max(x1, x2) / w,
-                        'y2': max(y1, y2) / h,
-                        'label': 'user_defined'
-                    }
-                    config.SAFE_ZONES.append(normalized_zone)
-                    logger.info(f"Safe zone added: {normalized_zone}")
-                    drawer.zone = None
+                elif key == ord('r'):
+                    engine.reset()
+                    logger.info("Đã reset toàn bộ detector.")
+                elif key == ord('z'):
+                    if hasattr(drawer, 'zone') and drawer.zone:
+                        # Normalized coords
+                        h, w = frame.shape[:2]
+                        x1, y1, x2, y2 = drawer.zone
+                        normalized_zone = {
+                            'x1': min(x1, x2) / w,
+                            'y1': min(y1, y2) / h,
+                            'x2': max(x1, x2) / w,
+                            'y2': max(y1, y2) / h,
+                            'label': 'user_defined'
+                        }
+                        config.SAFE_ZONES.append(normalized_zone)
+                        logger.info(f"Safe zone added: {normalized_zone}")
+                        drawer.zone = None
 
     except KeyboardInterrupt:
         logger.info("Interrupted by user.")
