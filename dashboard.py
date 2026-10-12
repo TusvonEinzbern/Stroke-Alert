@@ -43,7 +43,7 @@ def create_app(engine_ref):
                         frame = buffer.tobytes()
                         yield (b'--frame\r\n'
                                b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
-            time.sleep(0.05)  # Max ~20fps for dashboard to save resources
+            time.sleep(0.02)  # Max ~50fps for smooth dashboard stream
 
     @app.route('/api/video_feed')
     def video_feed():

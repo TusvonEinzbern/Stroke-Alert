@@ -34,22 +34,22 @@ CAMERA_ID = "cam_01"
 CAMERA_WIDTH = 640
 CAMERA_HEIGHT = 480
 CAMERA_FPS = 30
-TARGET_PROCESS_FPS = 15               # Số frame xử lý mỗi giây (tiết kiệm CPU)
-PROCESS_EVERY_N_FRAMES = max(1, int(CAMERA_FPS / TARGET_PROCESS_FPS))
+TARGET_PROCESS_FPS = 30               # Xử lý toàn bộ frame để đạt FPS cao mượt mà
+PROCESS_EVERY_N_FRAMES = 1
 CAMERA_OFFLINE_ALERT_SECONDS = 120    # Mất camera quá lâu → gửi thông báo (hệ thống "mù")
 LOW_LIGHT_THRESHOLD = 40              # Độ sáng trung bình < giá trị này → cảnh báo thiếu sáng
 
 # ╔══════════════════════════════════════════════════════════╗
 # ║                 POSE ESTIMATION (MediaPipe)              ║
 # ╚══════════════════════════════════════════════════════════╝
-POSE_MODEL_COMPLEXITY = 2             # 0 = lite (máy yếu), 1 = full, 2 = heavy (chính xác nhất)
+POSE_MODEL_COMPLEXITY = 1             # 0 = lite (siêu nhanh), 1 = full (cân bằng mượt mà), 2 = heavy
 POSE_MODEL_VARIANT = {0: "lite", 1: "full", 2: "heavy"}.get(POSE_MODEL_COMPLEXITY, "full")
 POSE_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
     f"pose_landmarker_{POSE_MODEL_VARIANT}/float16/latest/pose_landmarker_{POSE_MODEL_VARIANT}.task"
 )
 POSE_MODEL_PATH = os.path.join(ASSETS_DIR, f"pose_landmarker_{POSE_MODEL_VARIANT}.task")
-MAX_POSES = 2                         # Nhận diện tối đa 2 người, theo dõi người gần vị trí cũ nhất
+MAX_POSES = 1                         # Tối ưu hóa cho 1 bệnh nhân trong khung hình để đạt FPS tối đa
 MIN_DETECTION_CONFIDENCE = 0.75
 MIN_TRACKING_CONFIDENCE = 0.75
 MIN_LANDMARK_VISIBILITY = 0.5         # Bỏ qua điểm bị che khuất khi phân tích co giật / cử chỉ
@@ -207,3 +207,16 @@ EMERGENCY_PHONE = ""
 RECEIVER_EMAIL = ""
 SMTP_USER = ""
 SMTP_PASS = ""
+
+# Auto-download models if missing
+import urllib.request
+if not os.path.exists(ASSETS_DIR):
+    os.makedirs(ASSETS_DIR)
+
+if not os.path.exists(POSE_MODEL_PATH):
+    print(f'Downloading Pose Model to {POSE_MODEL_PATH}...')
+    urllib.request.urlretrieve(POSE_MODEL_URL, POSE_MODEL_PATH)
+    
+if FURNITURE_DETECTION_ENABLED and not os.path.exists(OBJECT_MODEL_PATH):
+    print(f'Downloading Object Model to {OBJECT_MODEL_PATH}...')
+    urllib.request.urlretrieve(OBJECT_MODEL_URL, OBJECT_MODEL_PATH)

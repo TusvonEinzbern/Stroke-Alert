@@ -117,9 +117,9 @@ def main():
 
     try:
         while True:
-            # Kiểm tra xem UI có còn hoạt động không (Heartbeat)
-            if hasattr(engine, 'last_heartbeat') and time.time() - engine.last_heartbeat > 30.0:
-                logger.info("Mất kết nối với giao diện (App đã tắt). Tự động tắt hệ thống AI ngầm...")
+            # Kiểm tra xem UI có còn hoạt động không (Heartbeat timeout 180s tránh tắt khi chạy nền)
+            if hasattr(engine, 'last_heartbeat') and time.time() - engine.last_heartbeat > 180.0:
+                logger.info("Mất kết nối với giao diện quá 3 phút (App đã tắt). Tự động tắt hệ thống AI ngầm...")
                 break
 
             ret, frame = camera.read_frame()
@@ -155,14 +155,15 @@ def main():
                         
                     cv2.imshow(window_name, display_frame)
 
-            key = cv2.waitKey(1) & 0xFF
-            if key == ord('q'):
-                logger.info("Thoát theo yêu cầu người dùng.")
-                break
-            elif key == ord('s'):
-                filename = f"snapshot_{int(time.time())}.jpg"
-                cv2.imwrite(filename, frame)
-                logger.info(f"Đã lưu ảnh: {filename}")
+            if not args.no_display:
+                key = cv2.waitKey(1) & 0xFF
+                if key == ord('q'):
+                    logger.info("Thoát theo yêu cầu người dùng.")
+                    break
+                elif key == ord('s'):
+                    filename = f"snapshot_{int(time.time())}.jpg"
+                    cv2.imwrite(filename, frame)
+                    logger.info(f"Đã lưu ảnh: {filename}")
             elif key == ord('r'):
                 engine.reset()
                 logger.info("Đã reset toàn bộ detector.")

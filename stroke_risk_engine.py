@@ -50,8 +50,17 @@ class StrokeRiskEngine:
         current_time = time.time()
         self.status.uptime_seconds = current_time - self.start_time
         
-        if self.status.uptime_seconds > 0:
-            self.status.fps = self.frame_count / self.status.uptime_seconds
+        # Tính toán FPS thời gian thực chính xác theo cửa sổ 15 frame gần nhất
+        if not hasattr(self, 'recent_frame_times'):
+            self.recent_frame_times = []
+        self.recent_frame_times.append(current_time)
+        if len(self.recent_frame_times) > 15:
+            self.recent_frame_times.pop(0)
+            
+        if len(self.recent_frame_times) >= 2:
+            elapsed = self.recent_frame_times[-1] - self.recent_frame_times[0]
+            if elapsed > 0:
+                self.status.fps = round((len(self.recent_frame_times) - 1) / elapsed, 1)
 
         annotated_frame = frame.copy()
         if getattr(config, 'PRIVACY_MODE', False):
