@@ -117,10 +117,7 @@ def main():
 
     try:
         while True:
-            # Kiểm tra xem UI có còn hoạt động không (Heartbeat timeout 180s tránh tắt khi chạy nền)
-            if hasattr(engine, 'last_heartbeat') and time.time() - engine.last_heartbeat > 180.0:
-                logger.info("Mất kết nối với giao diện quá 3 phút (App đã tắt). Tự động tắt hệ thống AI ngầm...")
-                break
+            # Luôn duy trì chạy liên tục độc lập (Tắt khi người dùng bấm Tắt hệ thống)
 
             ret, frame = camera.read_frame()
             if not ret or frame is None:
