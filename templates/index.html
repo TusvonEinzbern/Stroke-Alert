@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="vi" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dự án Nhập Môn của Người Bất An</title>
+    <title>HealthGuard AI - Dự án Nhập Môn của Người Bất An</title>
     <link rel="icon" type="image/x-icon" href="/static/icon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <script>
         tailwind.config = {
@@ -27,6 +28,7 @@
                     boxShadow: {
                         'hard': '4px 4px 0px 0px var(--text-main)',
                         'hard-sm': '2px 2px 0px 0px var(--text-main)',
+                        'hard-lg': '6px 6px 0px 0px var(--text-main)',
                     }
                 }
             }
@@ -63,28 +65,53 @@
             background-image: 
                 linear-gradient(var(--grid-color) 1px, transparent 1px),
                 linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-            background-size: 40px 40px;
+            background-size: 36px 36px;
             transition: background-color 0.3s, color 0.3s;
         }
 
         .card-ui {
             background-color: var(--surface);
             border: 2px solid var(--text-main);
-            box-shadow: var(--tw-shadow-color, var(--text-main)) 4px 4px 0px 0px;
+            box-shadow: 4px 4px 0px 0px var(--text-main);
             transition: all 0.2s ease;
         }
         
         .btn-ui {
             background-color: var(--surface);
             border: 2px solid var(--text-main);
-            font-weight: bold;
+            font-weight: 700;
             text-transform: uppercase;
-            box-shadow: var(--tw-shadow-color, var(--text-main)) 2px 2px 0px 0px;
+            box-shadow: 2px 2px 0px 0px var(--text-main);
             transition: all 0.1s ease;
+        }
+        .btn-ui:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px 0px var(--text-main);
         }
         .btn-ui:active {
             transform: translate(2px, 2px);
-            box-shadow: var(--tw-shadow-color, var(--text-main)) 0px 0px 0px 0px !important;
+            box-shadow: 0px 0px 0px 0px var(--text-main) !important;
+        }
+
+        .nav-tab-btn {
+            border: 2px solid var(--text-main);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.15s ease;
+        }
+        .nav-tab-btn.active {
+            background-color: var(--text-main);
+            color: var(--surface);
+            box-shadow: 3px 3px 0px 0px var(--primary);
+        }
+        .nav-tab-btn:not(.active) {
+            background-color: var(--surface);
+            color: var(--text-main);
+            box-shadow: 2px 2px 0px 0px var(--text-main);
+        }
+        .nav-tab-btn:not(.active):hover {
+            background-color: var(--border);
         }
 
         .pulse-indicator { animation: pulse-op 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
@@ -101,16 +128,16 @@
         /* Fullscreen Siren Alert */
         #siren-overlay {
             position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-            box-shadow: inset 0 0 100px rgba(220, 38, 38, 0.8);
+            box-shadow: inset 0 0 100px rgba(220, 38, 38, 0.85);
             border: 16px solid rgba(220, 38, 38, 0.9);
-            background-color: rgba(220, 38, 38, 0.1);
+            background-color: rgba(220, 38, 38, 0.15);
             display: flex; align-items: center; justify-content: center;
             opacity: 0; transition: opacity 0.3s;
         }
         #siren-overlay.active {
-            opacity: 1; animation: flash-siren 1s infinite alternate;
+            opacity: 1; animation: flash-siren 0.8s infinite alternate;
         }
-        @keyframes flash-siren { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+        @keyframes flash-siren { 0% { opacity: 0.4; } 100% { opacity: 1; } }
 
         /* Canvas for Safe Zones */
         #canvas-overlay {
@@ -122,294 +149,650 @@
         /* Timeline line */
         .timeline-line::before {
             content: ''; position: absolute; top: 0; bottom: 0;
-            left: 23px; width: 4px; background-color: var(--text-main);
+            left: 23px; width: 3px; background-color: var(--border);
         }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--background); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid var(--text-main); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="min-h-screen flex flex-col p-4 md:p-6 font-sans">
+<body class="min-h-screen flex flex-col p-3 md:p-5 font-sans">
 
     <!-- Splash Screen -->
     <div id="splash-screen">
-        <img src="/static/icon.png?v=999" alt="Bocchi in Trash Can" class="w-48 h-48 object-contain mb-8 animate-bounce drop-shadow-md">
-        <h1 class="text-4xl md:text-5xl font-bold text-textMain tracking-widest uppercase mb-4 text-center border-4 border-textMain p-8 bg-surface shadow-hard">
-            Dự Án Nhập Môn<br/><span class="text-2xl mt-4 block text-textMuted">của Người Bất An</span>
+        <img src="/static/icon.png?v=999" alt="Bocchi in Trash Can" class="w-44 h-44 object-contain mb-6 animate-bounce drop-shadow-md">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-textMain tracking-widest uppercase mb-4 text-center border-4 border-textMain p-6 md:p-8 bg-surface shadow-hard">
+            Dự Án Nhập Môn<br/><span class="text-xl md:text-2xl mt-3 block text-textMuted font-bold">của Người Bất An</span>
         </h1>
-        <div class="w-64 h-2 bg-border mt-8 relative overflow-hidden border border-textMain">
+        <div class="w-64 h-2.5 bg-border mt-6 relative overflow-hidden border-2 border-textMain">
             <div class="absolute top-0 left-0 h-full bg-textMain animate-pulse" style="width: 100%"></div>
         </div>
-        <p class="mt-4 text-sm font-semibold tracking-widest uppercase text-textMuted">Khởi động hệ thống phòng thủ...</p>
+        <p class="mt-4 text-xs font-bold tracking-widest uppercase text-textMuted">Đang nạp AI bảo vệ y tế...</p>
     </div>
 
     <!-- Visual Siren Overlay -->
     <div id="siren-overlay">
-        <h1 class="text-6xl md:text-8xl font-black text-red-600 uppercase tracking-widest opacity-30 animate-ping absolute">CRITICAL</h1>
+        <div class="text-center p-8 bg-surface border-4 border-red-600 shadow-hard-lg max-w-lg">
+            <i class="fa-solid fa-triangle-exclamation text-6xl text-red-600 animate-bounce mb-4"></i>
+            <h1 class="text-4xl md:text-5xl font-black text-red-600 uppercase tracking-widest mb-2">CẢNH BÁO NGUY CẤP</h1>
+            <p class="text-sm font-bold text-textMain uppercase tracking-wider mb-6">Phát hiện sự cố té ngã / đột quỵ! Đang phát còi hú và gửi tin khẩn cấp.</p>
+            <button id="btn-resolve-overlay" class="btn-ui w-full py-4 bg-red-600 text-white font-black text-base hover:bg-red-700 tracking-widest shadow-hard">
+                <i class="fa-solid fa-check-double mr-2"></i> TÔI ĐÃ XỬ LÝ (TẮT CÒI)
+            </button>
+        </div>
     </div>
 
-    <!-- Header -->
-    <header class="card-ui px-6 py-4 mb-6 flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center gap-4">
-            <div class="w-12 h-12 flex items-center justify-center">
-                <img src="/static/icon.png?v=999" class="w-full h-full object-contain drop-shadow-md">
+    <!-- Toast Notification Popup -->
+    <div id="toast-msg" class="fixed bottom-6 right-6 z-[200] hidden px-5 py-3 bg-textMain text-surface border-2 border-primary shadow-hard font-bold text-sm tracking-wide transition-all transform translate-y-4">
+        <span id="toast-text">Thông báo</span>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="card-ui px-5 py-3 mb-5 flex flex-wrap gap-4 justify-between items-center sticky top-0 z-50 bg-surface">
+        <!-- Logo & Branding -->
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 flex items-center justify-center p-1 bg-background border-2 border-textMain shadow-hard-sm">
+                <img src="/static/icon.png?v=999" class="w-full h-full object-contain">
             </div>
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-textMain uppercase">HealthGuard AI</h1>
-                <p class="text-xs text-primary font-semibold uppercase tracking-wider">Chế độ giám sát chủ động</p>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl font-extrabold tracking-tight text-textMain uppercase">HealthGuard AI</h1>
+                    <span class="text-[10px] font-black uppercase bg-primary text-surface px-1.5 py-0.5 border border-textMain">v2.5</span>
+                </div>
+                <p class="text-[11px] text-textMuted font-bold uppercase tracking-wider">Hệ thống bảo vệ & phát hiện đột quỵ</p>
             </div>
         </div>
-        <div class="flex items-center gap-4">
-            <button id="theme-toggle" class="btn-ui px-4 py-2 text-sm text-textMain hover:bg-background">
-                <i class="fa-solid fa-moon"></i> Night Watch
+
+        <!-- Central Category Navigation Tabs (Mục riêng biệt) -->
+        <nav class="flex items-center gap-2 overflow-x-auto py-1">
+            <button id="nav-tab-live" class="nav-tab-btn active px-4 py-2 text-xs md:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-video text-primary"></i> <span>Giám Sát</span>
             </button>
-                                    <button id="blackbox-toggle" class="btn-ui px-4 py-2 text-sm text-textMain hover:bg-background">
-                <i class="fa-solid fa-video"></i> Hộp Đen
+            <button id="nav-tab-blackbox" class="nav-tab-btn px-4 py-2 text-xs md:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-tape text-primary"></i> <span>Hộp Đen</span>
+                <span id="nav-bb-count" class="hidden px-1.5 py-0.2 text-[10px] bg-red-600 text-white font-bold border border-textMain">0</span>
             </button>
-            <button id="stats-toggle" class="btn-ui px-4 py-2 text-sm text-textMain hover:bg-background">
-                <i class="fa-solid fa-chart-simple"></i> Báo Cáo
+            <button id="nav-tab-reports" class="nav-tab-btn px-4 py-2 text-xs md:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-primary"></i> <span>Hồ Sơ & Báo Cáo</span>
             </button>
-            <button id="settings-toggle" class="btn-ui px-4 py-2 text-sm text-textMain hover:bg-background">
-                <i class="fa-solid fa-sliders"></i> Cài Đặt
+        </nav>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center gap-2 md:gap-3">
+            <!-- Quick Privacy Toggle Button -->
+            <button id="quick-privacy-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-2" title="Bật/Tắt chế độ che giấu hình ảnh thật (chỉ vẽ khung xương)">
+                <i class="fa-solid fa-ghost"></i>
+                <span id="quick-privacy-text" class="hidden sm:inline">Riêng Tư: TẮT</span>
             </button>
-            <div class="flex items-center gap-2 px-4 py-2 bg-border border-2 border-textMain shadow-[2px_2px_0px_0px_var(--text-main)]">
-                <span id="system-dot" class="w-3 h-3 bg-accent border-2 border-textMain pulse-indicator"></span>
-                <span id="system-status-text" class="text-sm font-bold text-textMain uppercase tracking-wider">Online</span>
+
+            <!-- Night / Day Theme -->
+            <button id="theme-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-1.5" title="Chuyển chế độ Sáng/Tối">
+                <i class="fa-solid fa-moon"></i> <span class="hidden sm:inline">Night</span>
+            </button>
+
+            <!-- Settings Drawer Toggle -->
+            <button id="settings-toggle" class="btn-ui px-3.5 py-2 text-xs flex items-center gap-1.5 bg-primary text-surface" title="Mở bảng cài đặt">
+                <i class="fa-solid fa-sliders"></i> <span>Cài Đặt</span>
+            </button>
+
+            <!-- Online Signal Badge -->
+            <div class="flex items-center gap-1.5 px-3 py-2 bg-border border-2 border-textMain shadow-hard-sm">
+                <span id="system-dot" class="w-2.5 h-2.5 bg-accent border border-textMain pulse-indicator rounded-full"></span>
+                <span id="system-status-text" class="text-xs font-black text-textMain uppercase tracking-wider">ONLINE</span>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow relative z-10">
-        
-        <!-- Left: Video Stream -->
-        <div class="lg:col-span-8 flex flex-col gap-6">
-            <div class="card-ui p-2 flex flex-col relative overflow-hidden group bg-surface">
-                <div class="absolute top-4 left-4 z-30 flex gap-2">
-                    <span class="px-3 py-1 bg-surface border-2 border-textMain text-xs font-bold text-textMain uppercase tracking-wider flex items-center shadow-[2px_2px_0px_0px_var(--text-main)]">
-                        <i class="fa-solid fa-video mr-2 text-primary"></i> Live Feed
-                    </span>
-                    <span id="fps-badge" class="px-3 py-1 bg-surface border-2 border-textMain text-xs font-bold text-textMain shadow-[2px_2px_0px_0px_var(--text-main)]">-- FPS</span>
+    <!-- MAIN BODY WITH TAB VIEWS -->
+    <main class="flex-grow relative z-10 flex flex-col">
+
+        <!-- ========================================== -->
+        <!-- MỤC 1: TAB GIÁM SÁT TRỰC TIẾP (LIVE FEED) -->
+        <!-- ========================================== -->
+        <section id="view-live" class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-grow">
+            
+            <!-- Left: Video & Controls (8 cols) -->
+            <div class="lg:col-span-8 flex flex-col gap-5">
+                <div class="card-ui p-2.5 flex flex-col relative overflow-hidden bg-surface">
+                    
+                    <!-- Video Top Toolbar -->
+                    <div class="flex justify-between items-center mb-2 px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-surface border-2 border-textMain text-xs font-bold text-textMain uppercase tracking-wider flex items-center shadow-hard-sm">
+                                <span class="w-2 h-2 rounded-full bg-red-600 animate-ping mr-2 inline-block"></span>
+                                Live Feed
+                            </span>
+                            <span id="fps-badge" class="px-2.5 py-1 bg-background border-2 border-textMain text-xs font-bold font-mono text-textMain shadow-hard-sm">-- FPS</span>
+                            <span id="privacy-badge" class="hidden px-2.5 py-1 bg-textMain text-surface border-2 border-textMain text-xs font-bold uppercase tracking-wider shadow-hard-sm">
+                                <i class="fa-solid fa-ghost mr-1"></i> Privacy Mode
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <button id="btn-draw-zone" class="btn-ui px-2.5 py-1 text-xs text-textMain bg-[#f59e0b] hover:bg-[#d97706]" title="Vẽ vùng giường hoặc sofa an toàn">
+                                <i class="fa-solid fa-pen-ruler mr-1"></i> Vẽ Vùng An Toàn
+                            </button>
+                            <button id="btn-clear-zone" class="btn-ui px-2 py-1 text-xs text-red-600 border-red-600 hover:bg-red-50" title="Xóa tất cả vùng an toàn">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                            <button id="btn-pip" class="btn-ui px-2.5 py-1 text-xs text-textMain" title="Thu nhỏ cửa sổ nổi trên màn hình">
+                                <i class="fa-solid fa-clone mr-1"></i> PiP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Drawing Banner Hint -->
+                    <div id="drawing-instruction" class="hidden mb-2 px-3 py-2 bg-[#f59e0b] text-[#1c1917] border-2 border-textMain text-xs font-black uppercase tracking-wider shadow-hard-sm animate-pulse flex justify-between items-center">
+                        <span><i class="fa-solid fa-crosshairs mr-2"></i> Kéo chuột trên khung hình để vẽ vùng giường/sofa an toàn</span>
+                        <span class="text-[10px] underline">Thả chuột để lưu</span>
+                    </div>
+
+                    <!-- Video Viewport -->
+                    <div class="w-full aspect-video bg-black border-2 border-textMain overflow-hidden flex items-center justify-center relative select-none shadow-inner">
+                        <img id="video-stream" class="w-full h-full object-cover" src="/api/video_feed" draggable="false" crossorigin="anonymous">
+                        <canvas id="canvas-overlay"></canvas>
+                    </div>
                 </div>
+
+                <!-- Live Event Timeline -->
+                <div class="card-ui flex flex-col flex-grow bg-surface">
+                    <div class="px-5 py-3 border-b-2 border-textMain flex flex-wrap gap-2 justify-between items-center bg-border">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-timeline text-primary text-base"></i>
+                            <h2 class="text-sm font-black text-textMain uppercase tracking-wider">Dòng Thời Gian Sự Kiện</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black text-surface bg-textMain px-2.5 py-1 border border-textMain shadow-hard-sm" id="alerts-count">0 CẢNH BÁO</span>
+                        </div>
+                    </div>
+                    <div class="p-5 overflow-y-auto max-h-[320px] relative timeline-line" id="events-timeline">
+                        <div class="text-center text-textMuted font-bold uppercase text-xs mt-3 tracking-widest bg-background border-2 border-textMain p-3 inline-block relative z-10 left-1/2 transform -translate-x-1/2">
+                            AI đang hoạt động và theo dõi cử chỉ...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Telemetry & Medical Profile Glance (4 cols) -->
+            <div class="lg:col-span-4 flex flex-col gap-5">
                 
-                <div class="absolute top-4 right-4 z-30 flex gap-2">
-                    <button id="btn-pip" class="btn-ui px-3 py-1 text-xs text-textMain bg-surface" title="Mở Camera Nổi (Picture-in-Picture)">
-                        <i class="fa-solid fa-clone"></i> Tách Cửa Sổ
+                <!-- Patient Card Glance -->
+                <div class="card-ui p-4 bg-background flex flex-col gap-2">
+                    <div class="flex justify-between items-center border-b-2 border-textMain pb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-user-shield text-primary"></i>
+                            <span class="text-xs font-black text-textMain uppercase tracking-widest">Bệnh Nhân Đang Theo Dõi</span>
+                        </div>
+                        <button id="btn-edit-patient-shortcut" class="text-xs font-bold text-primary hover:underline uppercase">
+                            Sửa <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 pt-1">
+                        <div class="w-12 h-12 bg-surface border-2 border-textMain flex items-center justify-center font-black text-xl text-primary shadow-hard-sm">
+                            <i class="fa-solid fa-hospital-user"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 id="glance-patient-name" class="font-extrabold text-base text-textMain uppercase leading-tight">Chưa cập nhật</h3>
+                            <div class="flex items-center gap-2 text-xs font-bold text-textMuted mt-0.5">
+                                <span id="glance-patient-age">-- tuổi</span>
+                                <span>•</span>
+                                <span id="glance-patient-phone" class="font-mono text-textMain"><i class="fa-solid fa-phone mr-1"></i>--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Risk Level Display Card -->
+                <div class="card-ui p-6 flex flex-col items-center justify-center text-center relative overflow-hidden bg-surface">
+                    <div class="w-full flex justify-between items-center border-b-2 border-textMain pb-2 mb-4">
+                        <span class="text-[11px] uppercase tracking-widest font-black text-textMuted">Tình trạng đánh giá</span>
+                        <span class="text-[10px] font-bold uppercase bg-background px-2 py-0.5 border border-border">AI Model v2</span>
+                    </div>
+
+                    <div id="risk-badge" class="px-6 py-4 text-3xl font-black bg-accent text-surface border-4 border-textMain shadow-hard w-full uppercase tracking-widest transition-colors duration-300">
+                        SAFE
+                    </div>
+                    <p id="risk-description" class="text-xs text-textMuted mt-4 font-extrabold uppercase tracking-wider">Trạng thái sinh hoạt an toàn</p>
+                    
+                    <!-- Action Resolve Button (Hidden unless critical) -->
+                    <button id="btn-resolve" class="hidden mt-5 w-full btn-ui py-3.5 bg-red-600 text-white hover:bg-red-700 font-black tracking-widest text-sm shadow-[4px_4px_0px_0px_#3e2a14] animate-bounce">
+                        <i class="fa-solid fa-check-double mr-2"></i> ĐÃ XỬ LÝ SỰ CỐ
                     </button>
                 </div>
 
-                <div id="drawing-instruction" class="hidden absolute top-14 right-4 z-30 px-3 py-2 bg-[#f59e0b] text-[#1c1917] border-2 border-[#1c1917] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_#1c1917] animate-pulse">
-                    Kéo chuột trên video để vẽ Vùng an toàn
+                <!-- Telemetry 2x2 Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="card-ui p-4 flex flex-col gap-1.5 bg-surface">
+                        <div class="flex items-center text-primary border-b border-border pb-1">
+                            <i class="fa-solid fa-satellite-dish text-xs mr-2"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest">Tín hiệu Camera</span>
+                        </div>
+                        <span id="camera-conn" class="text-lg font-black text-textMain uppercase">Active</span>
+                    </div>
+
+                    <div class="card-ui p-4 flex flex-col gap-1.5 bg-surface">
+                        <div class="flex items-center text-primary border-b border-border pb-1">
+                            <i class="fa-solid fa-street-view text-xs mr-2"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest">Mục tiêu AI</span>
+                        </div>
+                        <span id="person-det" class="text-lg font-black text-textMain uppercase">Trống</span>
+                    </div>
                 </div>
 
-                <div class="w-full aspect-video bg-textMain border-2 border-textMain overflow-hidden flex items-center justify-center relative select-none">
-                    <img id="video-stream" class="w-full h-full object-cover" src="/api/video_feed" draggable="false" crossorigin="anonymous">
-                    <canvas id="canvas-overlay"></canvas>
+                <!-- System Uptime Card -->
+                <div class="card-ui p-4 flex justify-between items-center bg-textMain text-surface">
+                    <div class="flex items-center">
+                        <div class="w-9 h-9 bg-surface text-textMain flex items-center justify-center mr-3 border border-primary shadow-hard-sm">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-border block">Thời gian vận hành</span>
+                            <span id="uptime-val" class="font-mono text-xl font-black tracking-tight">00:00:00</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-accent uppercase bg-[#1c1917] px-2 py-1 border border-border">Continuous</span>
                 </div>
+
+                <!-- Notification Channels Status Glance -->
+                <div class="card-ui p-4 bg-border flex flex-col gap-3 mt-auto">
+                    <span class="text-[10px] font-black text-textMain uppercase tracking-widest">Các kênh báo động đang bật</span>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold">
+                        <span id="badge-ntfy-status" class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen text-primary"></i> <span id="text-ntfy-status">Ntfy (Di động)</span>
+                        </span>
+                        <span id="badge-email-status" class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
+                            <i class="fa-solid fa-envelope text-primary"></i> <span id="text-email-status">Email</span>
+                        </span>
+                        <span class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high text-primary"></i> Còi hú PC
+                        </span>
+                    </div>
+                </div>
+
             </div>
+        </section>
 
-            <!-- New Timeline Event Log -->
-            <div class="card-ui flex flex-col flex-grow bg-surface">
-                <div class="px-6 py-4 border-b-2 border-textMain flex justify-between items-center bg-border">
-                    <h2 class="text-sm font-bold text-textMain uppercase tracking-wider"><i class="fa-solid fa-timeline mr-2 text-primary"></i>Dòng thời gian sự kiện</h2>
-                    <span class="text-xs font-bold text-surface bg-textMain px-3 py-1 border border-textMain shadow-hard-sm" id="alerts-count">0 cảnh báo</span>
-                </div>
-                <div class="p-6 overflow-y-auto max-h-[400px] relative timeline-line" id="events-timeline">
-                    <!-- Timeline items injected here -->
-                    <div class="text-center text-textMuted font-bold uppercase text-xs mt-4 tracking-widest bg-background border-2 border-textMain p-4 inline-block relative z-10 left-1/2 transform -translate-x-1/2">Hệ thống đang giám sát...</div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Right: Telemetry -->
-        <div class="lg:col-span-4 flex flex-col gap-6">
-            
-            <div class="card-ui p-8 flex flex-col items-center justify-center text-center relative overflow-hidden bg-background">
-                <h3 class="text-textMain text-xs uppercase tracking-widest font-bold mb-6 border-b-2 border-textMain pb-2 w-full">Mức độ rủi ro</h3>
-                <div id="risk-badge" class="px-8 py-4 text-3xl font-black bg-accent text-surface border-4 border-textMain shadow-hard w-full uppercase tracking-widest transition-colors duration-300">
-                    SAFE
+        <!-- ========================================== -->
+        <!-- MỤC 2: TAB HỘP ĐEN SỰ CỐ (BLACKBOX VIEW)  -->
+        <!-- ========================================== -->
+        <section id="view-blackbox" class="hidden flex-col gap-5 flex-grow">
+            <div class="card-ui p-5 bg-surface flex flex-wrap gap-4 justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-black text-textMain uppercase tracking-wider flex items-center gap-3">
+                        <i class="fa-solid fa-tape text-red-600 text-2xl"></i>
+                        Hộp Đen Sự Cố (Blackbox Replay)
+                    </h2>
+                    <p class="text-xs font-bold text-textMuted uppercase tracking-wider mt-1">
+                        Tự động ghi lại đoạn video 5 giây (150 khung hình) trước và trong thời điểm xảy ra sự cố đột quỵ / té ngã
+                    </p>
                 </div>
-                <p id="risk-description" class="text-sm text-textMuted mt-6 font-bold uppercase tracking-wider">Trạng thái bình thường</p>
-                
-                <!-- Action button (hidden unless critical) -->
-                <button id="btn-resolve" class="hidden mt-6 w-full btn-ui py-3 bg-textMain text-surface hover:bg-primary font-black tracking-widest text-sm shadow-[4px_4px_0px_0px_#ef4444]">
-                    <i class="fa-solid fa-check-double mr-2"></i> ĐÃ XỬ LÝ
+                <button id="btn-refresh-records" class="btn-ui px-4 py-2 text-xs flex items-center gap-2 bg-background">
+                    <i class="fa-solid fa-arrows-rotate"></i> Làm mới danh sách
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-6">
-                <div class="card-ui p-5 flex flex-col gap-3 bg-surface">
-                    <div class="flex items-center text-primary border-b-2 border-border pb-2">
-                        <i class="fa-solid fa-satellite-dish text-sm mr-2"></i>
-                        <span class="text-[10px] font-bold uppercase tracking-widest">Tín hiệu</span>
-                    </div>
-                    <span id="camera-conn" class="text-xl font-black text-textMain uppercase">Active</span>
-                </div>
-                <div class="card-ui p-5 flex flex-col gap-3 bg-surface">
-                    <div class="flex items-center text-primary border-b-2 border-border pb-2">
-                        <i class="fa-solid fa-street-view text-sm mr-2"></i>
-                        <span class="text-[10px] font-bold uppercase tracking-widest">Mục tiêu</span>
-                    </div>
-                    <span id="person-det" class="text-xl font-black text-textMain uppercase">Trống</span>
-                </div>
-            </div>
-
-            <div class="card-ui p-6 flex justify-between items-center bg-textMain text-surface">
-                <div class="flex items-center">
-                    <div class="w-10 h-10 bg-surface text-textMain flex items-center justify-center mr-4 border-2 border-primary shadow-hard-sm">
-                        <i class="fa-solid fa-hourglass-half"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-border">Thời gian chạy</span>
-                </div>
-                <span id="uptime-val" class="font-mono text-2xl font-bold tracking-tighter">00:00:00</span>
-            </div>
-
-
-            <div class="border-t-4 border-border pt-6 flex flex-col gap-4">
-                <h3 class="text-sm font-black text-textMain uppercase tracking-widest"><i class="fa-solid fa-address-card mr-2"></i> Hồ Sơ Bệnh Nhân</h3>
-                <input type="text" id="set-patient-name" placeholder="Họ và tên..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                <div class="flex gap-4">
-                    <input type="text" id="set-patient-age" placeholder="Tuổi..." class="w-1/3 p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                    <input type="text" id="set-emergency-phone" placeholder="SĐT Khẩn cấp..." class="w-2/3 p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                </div>
-            </div>
-
-            <div class="border-t-4 border-border pt-6 flex flex-col gap-4">
-                <h3 class="text-sm font-black text-textMain uppercase tracking-widest"><i class="fa-solid fa-envelope mr-2"></i> Cảnh Báo Qua Email</h3>
-                <input type="email" id="set-receiver-email" placeholder="Nhập Email người nhận..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                <div class="card-ui p-4 bg-border flex flex-col gap-2 mt-2">
-                    <p class="text-[10px] text-textMain font-bold uppercase tracking-wider mb-2">Cấu hình gửi (SMTP Gmail)</p>
-                    <input type="email" id="set-smtp-user" placeholder="Email người gửi (vd: abc@gmail.com)" class="w-full p-2 bg-background border-2 border-textMain font-mono text-xs text-textMain outline-none">
-                    <input type="password" id="set-smtp-pass" placeholder="Mật khẩu ứng dụng (App Password)" class="w-full p-2 bg-background border-2 border-textMain font-mono text-xs text-textMain outline-none">
-                </div>
-            </div>
-
-            <!-- Ntfy Setup Box -->
-            <div class="card-ui p-6 bg-border mt-auto">
-                <div class="flex items-start gap-4">
-                    <div class="w-10 h-10 bg-textMain text-surface flex items-center justify-center border-2 border-textMain flex-shrink-0 shadow-hard-sm">
-                        <i class="fa-solid fa-mobile-screen-button text-xl"></i>
-                    </div>
-                    <div class="flex-grow">
-                        <h4 class="text-sm font-black text-textMain uppercase tracking-widest">Báo động từ xa</h4>
-                        <p class="text-[10px] text-textMain mt-1 font-bold uppercase tracking-wider leading-relaxed">
-                            Quét mã QR để nhận thông báo khẩn cấp (Ntfy.sh)
-                        </p>
-                    </div>
-                    <div class="w-16 h-16 border-2 border-textMain shadow-[2px_2px_0px_0px_var(--text-main)] bg-white p-1 flex-shrink-0">
-                        <img id="ntfy-qr" src="" alt="QR Code" class="w-full h-full object-contain">
+            <!-- Video Grid -->
+            <div class="card-ui p-6 bg-surface flex-grow flex flex-col">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="records-grid">
+                    <div class="col-span-full py-16 text-center text-textMuted font-bold uppercase tracking-widest">
+                        <i class="fa-solid fa-film text-5xl mb-3 opacity-40 block"></i>
+                        Chưa có bản ghi sự cố nào trong bộ nhớ.
                     </div>
                 </div>
             </div>
+        </section>
 
-        </div>
+
+        <!-- ========================================== -->
+        <!-- MỤC 3: TAB HỒ SƠ & BÁO CÁO (REPORTS & STATS) -->
+        <!-- ========================================== -->
+        <section id="view-reports" class="hidden flex-col gap-5 flex-grow">
+            
+            <!-- Top Controls & Export Bar -->
+            <div class="card-ui p-5 bg-surface flex flex-wrap gap-4 justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-black text-textMain uppercase tracking-wider flex items-center gap-3">
+                        <i class="fa-solid fa-chart-line text-primary text-2xl"></i>
+                        Hồ Sơ Y Tế & Thống Kê Sự Cố
+                    </h2>
+                    <p class="text-xs font-bold text-textMuted uppercase tracking-wider mt-1">
+                        Dữ liệu lưu trữ an toàn cục bộ trong cơ sở dữ liệu SQLite
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="/api/export_csv" class="btn-ui px-5 py-2.5 text-xs text-textMain bg-primary text-surface font-extrabold flex items-center gap-2 shadow-hard hover:bg-[#8f6e49]">
+                        <i class="fa-solid fa-file-csv text-base"></i> TẢI BÁO CÁO EXCEL (CSV)
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: 7-Day Chart (8 cols) -->
+                <div class="lg:col-span-8 card-ui p-5 bg-surface flex flex-col">
+                    <div class="flex justify-between items-center border-b-2 border-textMain pb-3 mb-4">
+                        <h3 class="text-sm font-black text-textMain uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-primary"></i> Tần Suất Sự Cố (7 Ngày Gần Nhất)
+                        </h3>
+                        <span class="text-xs font-bold text-textMuted uppercase">Phân loại theo mức độ</span>
+                    </div>
+                    <div class="w-full h-80 relative">
+                        <canvas id="stats-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Medical Profile Summary (4 cols) -->
+                <div class="lg:col-span-4 flex flex-col gap-5">
+                    <div class="card-ui p-5 bg-background flex flex-col gap-4">
+                        <div class="border-b-2 border-textMain pb-2 flex justify-between items-center">
+                            <h3 class="text-xs font-black text-textMain uppercase tracking-widest flex items-center gap-2">
+                                <i class="fa-solid fa-address-card text-primary"></i> Thông Tin Bệnh Nhân
+                            </h3>
+                            <button id="btn-edit-patient-from-reports" class="text-xs font-bold text-primary hover:underline uppercase">
+                                Cài đặt <i class="fa-solid fa-gear"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col gap-3 text-sm">
+                            <div>
+                                <span class="text-[10px] font-bold text-textMuted uppercase block">Họ và tên:</span>
+                                <span id="rep-patient-name" class="font-extrabold text-base text-textMain uppercase">Chưa cập nhật</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold text-textMuted uppercase block">Độ tuổi:</span>
+                                    <span id="rep-patient-age" class="font-extrabold text-textMain">-- tuổi</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold text-textMuted uppercase block">Số điện thoại khẩn cấp:</span>
+                                    <span id="rep-patient-phone" class="font-mono font-extrabold text-textMain">--</span>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold text-textMuted uppercase block">Email nhận cảnh báo:</span>
+                                <span id="rep-patient-email" class="font-mono text-xs font-bold text-textMain">Chưa cấu hình</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-surface border-2 border-textMain text-xs font-bold text-textMain mt-2 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-primary mr-1"></i> Báo cáo này có thể xuất ra file CSV và gửi trực tiếp cho bác sĩ chuyên khoa hoặc nhân viên y tế để theo dõi xu hướng phục hồi.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    
-    
-    <!-- Blackbox Modal -->
-    <div id="blackbox-overlay" class="fixed inset-0 bg-black/50 z-[100] hidden backdrop-blur-sm transition-opacity"></div>
-    <div id="blackbox-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-4xl bg-surface border-4 border-textMain shadow-hard z-[101] hidden flex-col max-h-[90vh]">
-        <div class="p-4 border-b-4 border-textMain flex justify-between items-center bg-background">
-            <h2 class="text-xl font-black text-textMain uppercase tracking-widest"><i class="fa-solid fa-tape mr-3"></i>Hộp Đen Tiền Sự Cố</h2>
-            <button id="close-blackbox" class="w-10 h-10 btn-ui flex justify-center items-center text-textMain hover:bg-textMain hover:text-surface"><i class="fa-solid fa-xmark text-xl"></i></button>
-        </div>
-        <div class="p-6 overflow-y-auto bg-surface flex-grow flex flex-col gap-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="records-grid">
-                <!-- Records injected here -->
-                <p class="text-textMuted font-bold">Chưa có bản ghi nào.</p>
-            </div>
-        </div>
-    </div>
 
-    <!-- Stats Modal -->
-    <div id="stats-overlay" class="fixed inset-0 bg-black/50 z-[100] hidden backdrop-blur-sm transition-opacity"></div>
-    <div id="stats-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-4xl bg-surface border-4 border-textMain shadow-hard z-[101] hidden flex-col max-h-[90vh]">
-        <div class="p-4 border-b-4 border-textMain flex justify-between items-center bg-background">
-            <h2 class="text-xl font-black text-textMain uppercase tracking-widest"><i class="fa-solid fa-chart-line mr-3"></i>Hồ Sơ Y Tế & Thống Kê</h2>
-            <div class="flex items-center gap-4">
-                <a href="/api/export_csv" class="btn-ui px-4 py-2 text-sm text-textMain hover:bg-textMain hover:text-surface bg-primary font-bold">
-                    <i class="fa-solid fa-file-csv mr-2"></i> Xuất Excel (CSV)
-                </a>
-                <button id="close-stats" class="w-10 h-10 btn-ui flex justify-center items-center text-textMain hover:bg-textMain hover:text-surface"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-        </div>
-        <div class="p-6 overflow-y-auto bg-surface flex-grow flex flex-col gap-6">
-            <div class="card-ui p-4 bg-background">
-                <h3 class="text-sm font-bold text-textMain uppercase mb-4 tracking-wider">Tần suất sự cố (7 ngày qua)</h3>
-                <div class="w-full h-64">
-                    <canvas id="stats-chart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Settings Drawer -->
-    <div id="settings-overlay" class="fixed inset-0 bg-black/50 z-[100] hidden backdrop-blur-sm transition-opacity"></div>
-    <div id="settings-drawer" class="fixed top-0 right-0 w-full max-w-md h-full bg-surface border-l-4 border-textMain shadow-[-8px_0px_0px_0px_rgba(0,0,0,0.2)] z-[101] transform translate-x-full flex flex-col transition-transform duration-300">
-        <div class="p-6 border-b-4 border-textMain flex justify-between items-center bg-background">
-            <h2 class="text-xl font-black text-textMain uppercase tracking-widest"><i class="fa-solid fa-sliders mr-3"></i>Cài đặt lõi</h2>
-            <button id="close-settings" class="w-10 h-10 btn-ui flex justify-center items-center text-textMain hover:bg-textMain hover:text-surface"><i class="fa-solid fa-xmark text-xl"></i></button>
-        </div>
+    <!-- ==================================================== -->
+    <!-- CÀI ĐẶT HỆ THỐNG (SETTINGS DRAWER VỚI CÁC MỤC RÕ RÀNG) -->
+    <!-- ==================================================== -->
+    <div id="settings-overlay" class="fixed inset-0 bg-black/60 z-[100] hidden backdrop-blur-sm transition-opacity"></div>
+    <aside id="settings-drawer" class="fixed top-0 right-0 w-full max-w-lg h-full bg-surface border-l-4 border-textMain shadow-[-10px_0px_0px_0px_rgba(0,0,0,0.25)] z-[101] transform translate-x-full flex flex-col transition-transform duration-300">
         
-        <div class="p-6 flex flex-col gap-6 overflow-y-auto flex-grow">
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-bold text-textMain uppercase tracking-widest">Thời gian báo động (Bất động)</label>
-                <div class="flex items-center gap-4">
-                    <input type="range" id="set-immobility" min="3" max="180" step="1" class="w-full h-2 bg-border appearance-none border-2 border-textMain">
-                    <span id="val-immobility" class="text-lg font-black text-textMain w-16 text-right">10s</span>
+        <!-- Drawer Header -->
+        <div class="p-5 border-b-4 border-textMain flex justify-between items-center bg-background">
+            <div>
+                <h2 class="text-xl font-black text-textMain uppercase tracking-widest flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-primary"></i> Cài Đặt Hệ Thống
+                </h2>
+                <p class="text-[11px] font-bold text-textMuted uppercase tracking-wider mt-0.5">Tùy biến thông số AI & Kênh liên lạc</p>
+            </div>
+            <button id="close-settings" class="w-10 h-10 btn-ui flex justify-center items-center text-textMain hover:bg-textMain hover:text-surface">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Categorized Tabs Navigation inside Drawer -->
+        <div class="flex border-b-2 border-textMain bg-border">
+            <button id="sett-tab-btn-patient" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase border-r-2 border-textMain text-center bg-surface text-textMain">
+                <i class="fa-solid fa-user-tag block mb-1 text-sm text-primary"></i> Bệnh Nhân
+            </button>
+            <button id="sett-tab-btn-alerts" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase border-r-2 border-textMain text-center bg-border text-textMuted">
+                <i class="fa-solid fa-tower-broadcast block mb-1 text-sm text-primary"></i> Cảnh Báo
+            </button>
+            <button id="sett-tab-btn-ai" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase text-center bg-border text-textMuted">
+                <i class="fa-solid fa-microchip block mb-1 text-sm text-primary"></i> AI & Camera
+            </button>
+        </div>
+
+        <!-- Drawer Content Body (Tabbed Panes) -->
+        <div class="p-6 flex flex-col gap-6 overflow-y-auto flex-grow bg-surface">
+            
+            <!-- PANE 1: HỒ SƠ BỆNH NHÂN -->
+            <div id="sett-pane-patient" class="flex flex-col gap-5">
+                <div class="bg-background p-3 border-2 border-textMain text-xs font-bold">
+                    <i class="fa-solid fa-id-card text-primary mr-1"></i> Thông tin bệnh nhân sẽ tự động đính kèm vào các bức thư cảnh báo khẩn cấp gửi cho người thân.
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Họ và Tên Bệnh Nhân</label>
+                    <input type="text" id="set-patient-name" placeholder="Ví dụ: Nguyễn Văn An" class="w-full p-3 bg-background border-2 border-textMain font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Tuổi</label>
+                        <input type="text" id="set-patient-age" placeholder="Ví dụ: 72" class="w-full p-3 bg-background border-2 border-textMain font-mono font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">SĐT Người Thân (SOS)</label>
+                        <input type="text" id="set-emergency-phone" placeholder="0901234567" class="w-full p-3 bg-background border-2 border-textMain font-mono font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                    </div>
                 </div>
             </div>
-            
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-bold text-textMain uppercase tracking-widest">Nguồn phát Video (Camera)</label>
-                <input type="text" id="set-camera-src" class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+
+            <!-- PANE 2: KÊNH CẢNH BÁO KHẨN CẤP -->
+            <div id="sett-pane-alerts" class="hidden flex flex-col gap-5">
+                
+                <!-- Email Section -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-envelope text-primary"></i> Email Người Nhận Cảnh Báo
+                    </label>
+                    <input type="email" id="set-receiver-email" placeholder="nhap_email_nguoi_than@gmail.com" class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                </div>
+
+                <!-- SMTP Config Box -->
+                <div class="card-ui p-4 bg-background flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b border-border pb-1">
+                        <span class="text-xs font-black text-textMain uppercase tracking-wider">Cấu hình gửi thư (SMTP Gmail)</span>
+                        <span class="text-[10px] text-textMuted font-bold uppercase">Tùy chọn</span>
+                    </div>
+                    <input type="email" id="set-smtp-user" placeholder="Tài khoản gửi (vd: bot@gmail.com)" class="w-full p-2.5 bg-surface border-2 border-textMain font-mono text-xs text-textMain outline-none">
+                    <input type="password" id="set-smtp-pass" placeholder="Mật khẩu ứng dụng (Google App Password)" class="w-full p-2.5 bg-surface border-2 border-textMain font-mono text-xs text-textMain outline-none">
+                    <p class="text-[10px] text-textMuted font-bold leading-normal">
+                        *Lưu ý: Bạn cần tạo Mật khẩu ứng dụng (App Password) trong phần Bảo mật tài khoản Google để Gmail cho phép gửi mail tự động.
+                    </p>
+                </div>
+
+                <!-- Ntfy Section -->
+                <div class="flex flex-col gap-3 border-t-2 border-border pt-4">
+                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button text-primary"></i> Kênh Thông Báo Điện Thoại (Ntfy)
+                    </label>
+                    <input type="text" id="set-ntfy" placeholder="Tên chủ đề bí mật..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                    
+                    <div class="card-ui p-4 bg-border flex items-center gap-4 mt-1">
+                        <div class="flex-grow">
+                            <h4 class="text-xs font-black text-textMain uppercase tracking-wider">Quét mã QR trên điện thoại</h4>
+                            <p class="text-[10px] text-textMain mt-1 font-bold uppercase tracking-wider leading-relaxed">
+                                Cài app Ntfy trên iOS / Android rồi quét mã này để nhận chuông báo động ngay cả khi khóa máy.
+                            </p>
+                        </div>
+                        <div class="w-20 h-20 border-2 border-textMain shadow-[2px_2px_0px_0px_var(--text-main)] bg-white p-1 flex-shrink-0">
+                            <img id="ntfy-qr" src="" alt="QR Code" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="flex flex-col gap-2">
-                <label class="text-xs font-bold text-textMain uppercase tracking-widest">Kênh báo động từ xa (Ntfy)</label>
-                <input type="text" id="set-ntfy" class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+            <!-- PANE 3: AI & CAMERA -->
+            <div id="sett-pane-ai" class="hidden flex flex-col gap-5">
+                
+                <!-- Immobility Threshold -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Thời gian phát hiện Bất Động</label>
+                        <span id="val-immobility" class="text-base font-black text-primary font-mono">10s</span>
+                    </div>
+                    <input type="range" id="set-immobility" min="3" max="180" step="1" class="w-full h-2.5 bg-border appearance-none border-2 border-textMain accent-primary cursor-pointer">
+                    <span class="text-[10px] text-textMuted font-bold uppercase">Sau số giây này nếu người nằm yên dưới sàn sẽ kích hoạt báo động.</span>
+                </div>
+
+                <!-- Camera Source -->
+                <div class="flex flex-col gap-2 border-t-2 border-border pt-4">
+                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Nguồn Camera (Camera Source)</label>
+                    <input type="text" id="set-camera-src" placeholder="0 hoặc đường dẫn video/RTSP..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                    <span class="text-[10px] text-textMuted font-bold uppercase">Nhập `0` cho Webcam máy tính, hoặc đường dẫn file MP4 mô phỏng.</span>
+                </div>
+
+                <!-- Privacy Mode Switch -->
+                <div class="flex items-center justify-between border-t-2 border-border pt-4">
+                    <div>
+                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-ghost text-primary"></i> Chế Độ Riêng Tư (Privacy)
+                        </label>
+                        <p class="text-[10px] text-textMuted font-bold uppercase mt-0.5">Chỉ hiển thị khung xương que, bôi đen hình ảnh người thật</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="set-privacy" class="sr-only peer">
+                        <div class="w-14 h-7 bg-border border-2 border-textMain peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-textMain after:border-2 after:border-textMain after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-7"></div>
+                    </label>
+                </div>
+
+                <!-- Safe Zones Section -->
+                <div class="border-t-2 border-border pt-4 flex flex-col gap-2.5">
+                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Quản Lý Vùng An Toàn (Giường / Ghế)</label>
+                    <p class="text-[10px] text-textMuted font-bold uppercase">AI sẽ bỏ qua trạng thái nằm nghỉ nếu người nằm trong các vùng này.</p>
+                    <div class="grid grid-cols-2 gap-3 mt-1">
+                        <button id="btn-draw-zone-drawer" class="btn-ui p-2.5 text-xs bg-[#f59e0b] text-[#1c1917] hover:bg-[#d97706]">
+                            <i class="fa-solid fa-pen-ruler mr-1"></i> Vẽ Vùng Mới
+                        </button>
+                        <button id="btn-clear-zone-drawer" class="btn-ui p-2.5 text-xs text-red-600 border-red-600 hover:bg-red-50">
+                            <i class="fa-solid fa-trash mr-1"></i> Xóa Hết Vùng
+                        </button>
+                    </div>
+                </div>
+
             </div>
 
-
-            <div class="flex items-center justify-between border-t-4 border-border pt-6">
-                <label class="text-xs font-bold text-textMain uppercase tracking-widest flex items-center gap-2">
-                    <i class="fa-solid fa-ghost"></i> Chế độ riêng tư
-                </label>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="set-privacy" class="sr-only peer">
-                    <div class="w-14 h-7 bg-border border-2 border-textMain peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-textMain after:border-2 after:border-textMain after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-7"></div>
-                </label>
-            </div>
-
-            <div class="border-t-4 border-border pt-6 flex flex-col gap-2">
-                <label class="text-xs font-bold text-textMain uppercase tracking-widest mb-2">Tính năng thông minh</label>
-                <button id="btn-draw-zone" class="btn-ui p-3 w-full bg-[#f59e0b] text-[#1c1917] hover:bg-[#d97706]">
-                    <i class="fa-solid fa-pen-to-square mr-2"></i> Vẽ Vùng an toàn (Giường/Sofa)
-                </button>
-                <button id="btn-clear-zone" class="btn-ui p-3 w-full text-red-600 border-red-600 hover:bg-red-50">
-                    <i class="fa-solid fa-trash mr-2"></i> Xóa Vùng an toàn
-                </button>
-            </div>
         </div>
 
-        <div class="p-6 border-t-4 border-textMain bg-background">
-            <button id="btn-save-settings" class="btn-ui w-full py-4 bg-textMain text-surface hover:bg-primary font-black tracking-widest text-lg">LƯU CÀI ĐẶT</button>
+        <!-- Drawer Footer Save Button -->
+        <div class="p-5 border-t-4 border-textMain bg-background">
+            <button id="btn-save-settings" class="btn-ui w-full py-4 bg-textMain text-surface hover:bg-primary font-black tracking-widest text-base shadow-hard">
+                <i class="fa-solid fa-floppy-disk mr-2"></i> LƯU VÀ ÁP DỤNG CÀI ĐẶT
+            </button>
         </div>
-    </div>
+    </aside>
 
     <!-- Hidden Video Element for PiP -->
     <video id="hidden-pip-video" muted autoplay playsinline style="position:fixed; top:-9999px; width:10px; height:10px;"></video>
 
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // 1. Splash Screen
+        // 1. Splash Screen Fadeout
         setTimeout(() => {
             const splash = document.getElementById('splash-screen');
             if(splash) {
                 splash.style.opacity = '0';
                 setTimeout(() => splash.remove(), 800);
             }
-        }, 2000);
+        }, 1800);
 
-        // 2. Web Audio Context (Siren)
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            const txt = document.getElementById('toast-text');
+            txt.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
+
+        // 2. Tab Navigation Logic (Live, Blackbox, Reports)
+        const tabLiveBtn = document.getElementById('nav-tab-live');
+        const tabBlackboxBtn = document.getElementById('nav-tab-blackbox');
+        const tabReportsBtn = document.getElementById('nav-tab-reports');
+
+        const viewLive = document.getElementById('view-live');
+        const viewBlackbox = document.getElementById('view-blackbox');
+        const viewReports = document.getElementById('view-reports');
+
+        function switchMainTab(target) {
+            [tabLiveBtn, tabBlackboxBtn, tabReportsBtn].forEach(b => b.classList.remove('active'));
+            viewLive.classList.add('hidden');
+            viewBlackbox.classList.add('hidden');
+            viewReports.classList.add('hidden');
+
+            if(target === 'live') {
+                tabLiveBtn.classList.add('active');
+                viewLive.classList.remove('hidden');
+            } else if(target === 'blackbox') {
+                tabBlackboxBtn.classList.add('active');
+                viewBlackbox.classList.remove('hidden');
+                loadBlackboxRecords();
+            } else if(target === 'reports') {
+                tabReportsBtn.classList.add('active');
+                viewReports.classList.remove('hidden');
+                loadStatsChart();
+            }
+        }
+
+        tabLiveBtn.onclick = () => switchMainTab('live');
+        tabBlackboxBtn.onclick = () => switchMainTab('blackbox');
+        tabReportsBtn.onclick = () => switchMainTab('reports');
+
+        // Shortcut links to settings
+        document.getElementById('btn-edit-patient-shortcut').onclick = () => {
+            openSettings();
+            switchSettingsTab('patient');
+        };
+        document.getElementById('btn-edit-patient-from-reports').onclick = () => {
+            openSettings();
+            switchSettingsTab('patient');
+        };
+
+        // 3. Settings Drawer Tab Navigation
+        const settBtnPatient = document.getElementById('sett-tab-btn-patient');
+        const settBtnAlerts = document.getElementById('sett-tab-btn-alerts');
+        const settBtnAi = document.getElementById('sett-tab-btn-ai');
+
+        const settPanePatient = document.getElementById('sett-pane-patient');
+        const settPaneAlerts = document.getElementById('sett-pane-alerts');
+        const settPaneAi = document.getElementById('sett-pane-ai');
+
+        function switchSettingsTab(tab) {
+            [settBtnPatient, settBtnAlerts, settBtnAi].forEach(b => {
+                b.classList.remove('bg-surface', 'text-textMain');
+                b.classList.add('bg-border', 'text-textMuted');
+            });
+            settPanePatient.classList.add('hidden');
+            settPaneAlerts.classList.add('hidden');
+            settPaneAi.classList.add('hidden');
+
+            if(tab === 'patient') {
+                settBtnPatient.classList.add('bg-surface', 'text-textMain');
+                settPanePatient.classList.remove('hidden');
+            } else if(tab === 'alerts') {
+                settBtnAlerts.classList.add('bg-surface', 'text-textMain');
+                settPaneAlerts.classList.remove('hidden');
+            } else if(tab === 'ai') {
+                settBtnAi.classList.add('bg-surface', 'text-textMain');
+                settPaneAi.classList.remove('hidden');
+            }
+        }
+
+        settBtnPatient.onclick = () => switchSettingsTab('patient');
+        settBtnAlerts.onclick = () => switchSettingsTab('alerts');
+        settBtnAi.onclick = () => switchSettingsTab('ai');
+
+        // 4. Web Audio Context (Siren)
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         let sirenInterval;
         let isSirenPlaying = false;
@@ -420,7 +803,7 @@
             const gain = audioCtx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.15, audioCtx.currentTime); 
+            gain.gain.setValueAtTime(0.18, audioCtx.currentTime); 
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
@@ -441,19 +824,13 @@
             }
         }
         
-        // Unlock audio context on interaction
         document.body.addEventListener('click', () => {
             if(audioCtx.state === 'suspended') audioCtx.resume();
         }, {once: true});
 
-        // 3. Picture-in-Picture (PiP) Logic using Canvas captureStream
+        // 5. Picture-in-Picture (PiP)
         const btnPip = document.getElementById('btn-pip');
-        const hiddenVideo = document.getElementById('hidden-pip-video');
         const videoEl = document.getElementById('video-stream');
-        let pipCanvas = document.createElement('canvas');
-        let pipCtx = pipCanvas.getContext('2d');
-        let pipStream = null;
-        let pipFrameReq = null;
 
         btnPip.onclick = async () => {
             if (window.documentPictureInPicture) {
@@ -488,53 +865,132 @@
                     alert("Lỗi PiP: " + err.message);
                 }
             } else {
-                alert("Trình duyệt Edge của bạn không hỗ trợ tính năng Document PiP mới nhất (Yêu cầu bản cập nhật mới)!");
+                alert("Trình duyệt Edge của bạn không hỗ trợ Document PiP!");
             }
         };
 
-        // 4. Dark Mode & Settings 
+        // 6. Dark / Light Mode Toggle
         const themeBtn = document.getElementById('theme-toggle');
         const htmlNode = document.documentElement;
         themeBtn.addEventListener('click', () => {
             htmlNode.classList.toggle('dark');
             const isDark = htmlNode.classList.contains('dark');
-            themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i> Day Mode' : '<i class="fa-solid fa-moon"></i> Night Watch';
+            themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i> <span class="hidden sm:inline">Day</span>' : '<i class="fa-solid fa-moon"></i> <span class="hidden sm:inline">Night</span>';
         });
 
+        // 7. Settings Drawer Open / Close
         const settingsDrawer = document.getElementById('settings-drawer');
         const settingsOverlay = document.getElementById('settings-overlay');
-        const openSettings = () => { settingsDrawer.style.transform = 'translateX(0)'; settingsOverlay.classList.remove('hidden'); };
-        const closeSettings = () => { settingsDrawer.style.transform = 'translateX(100%)'; settingsOverlay.classList.add('hidden'); };
+        const openSettings = () => { 
+            settingsDrawer.style.transform = 'translateX(0)'; 
+            settingsOverlay.classList.remove('hidden'); 
+        };
+        const closeSettings = () => { 
+            settingsDrawer.style.transform = 'translateX(100%)'; 
+            settingsOverlay.classList.add('hidden'); 
+        };
         document.getElementById('settings-toggle').onclick = openSettings;
         document.getElementById('close-settings').onclick = closeSettings;
         settingsOverlay.onclick = closeSettings;
 
+        // Settings Form Elements
         const rangeImm = document.getElementById('set-immobility');
         const valImm = document.getElementById('val-immobility');
         rangeImm.oninput = (e) => { valImm.innerText = e.target.value + 's'; };
 
+        // Privacy Quick Toggle Header Button
+        const quickPrivacyBtn = document.getElementById('quick-privacy-toggle');
+        const quickPrivacyText = document.getElementById('quick-privacy-text');
+        const setPrivacyCb = document.getElementById('set-privacy');
+        const privacyBadge = document.getElementById('privacy-badge');
+
+        function updatePrivacyUI(isPrivacy) {
+            setPrivacyCb.checked = isPrivacy;
+            if(isPrivacy) {
+                quickPrivacyText.innerText = "Riêng Tư: BẬT";
+                quickPrivacyBtn.classList.add('bg-textMain', 'text-surface');
+                privacyBadge.classList.remove('hidden');
+            } else {
+                quickPrivacyText.innerText = "Riêng Tư: TẮT";
+                quickPrivacyBtn.classList.remove('bg-textMain', 'text-surface');
+                privacyBadge.classList.add('hidden');
+            }
+        }
+
+        quickPrivacyBtn.onclick = () => {
+            const newState = !setPrivacyCb.checked;
+            updatePrivacyUI(newState);
+            // Save immediately via API
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ privacy_mode: newState })
+            }).then(() => {
+                showToast(newState ? "Đã bật chế độ riêng tư (Chỉ hiện khung xương)" : "Đã tắt chế độ riêng tư (Hiện camera thật)");
+            });
+        };
+
+        setPrivacyCb.onchange = () => {
+            updatePrivacyUI(setPrivacyCb.checked);
+        };
+
+        // Populate Settings on Load
         fetch('/api/settings').then(r=>r.json()).then(data => {
             rangeImm.value = data.immobility_timeout;
             valImm.innerText = data.immobility_timeout + 's';
-            document.getElementById('set-ntfy').value = data.ntfy_topic;
+            document.getElementById('set-ntfy').value = data.ntfy_topic || '';
             document.getElementById('set-camera-src').value = data.camera_source !== undefined ? data.camera_source : '';
-            document.getElementById('set-privacy').checked = data.privacy_mode === true;
-            document.getElementById('set-patient-name').value = data.patient_name || '';
-            document.getElementById('set-patient-age').value = data.patient_age || '';
-            document.getElementById('set-emergency-phone').value = data.emergency_phone || '';
-            document.getElementById('set-receiver-email').value = data.receiver_email || '';
+            
+            updatePrivacyUI(data.privacy_mode === true);
+
+            const pName = data.patient_name || '';
+            const pAge = data.patient_age || '';
+            const pPhone = data.emergency_phone || '';
+            const pEmail = data.receiver_email || '';
+
+            document.getElementById('set-patient-name').value = pName;
+            document.getElementById('set-patient-age').value = pAge;
+            document.getElementById('set-emergency-phone').value = pPhone;
+            document.getElementById('set-receiver-email').value = pEmail;
             document.getElementById('set-smtp-user').value = data.smtp_user || '';
             document.getElementById('set-smtp-pass').value = data.smtp_pass || '';
-            document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + data.ntfy_topic;
-            if(data.safe_zones) { safeZones = data.safe_zones; setTimeout(drawAllZones, 1000); }
+
+            // Update Glance & Reports
+            document.getElementById('glance-patient-name').innerText = pName || 'Chưa cập nhật';
+            document.getElementById('glance-patient-age').innerText = pAge ? pAge + ' tuổi' : '-- tuổi';
+            document.getElementById('glance-patient-phone').innerHTML = pPhone ? `<i class="fa-solid fa-phone mr-1"></i>${pPhone}` : '--';
+
+            document.getElementById('rep-patient-name').innerText = pName || 'Chưa cập nhật';
+            document.getElementById('rep-patient-age').innerText = pAge ? pAge + ' tuổi' : '-- tuổi';
+            document.getElementById('rep-patient-phone').innerText = pPhone || '--';
+            document.getElementById('rep-patient-email').innerText = pEmail || 'Chưa cấu hình';
+
+            // Channel pills
+            if(data.ntfy_topic) {
+                document.getElementById('text-ntfy-status').innerText = `Ntfy: ${data.ntfy_topic}`;
+                document.getElementById('badge-ntfy-status').classList.add('border-accent');
+            }
+            if(pEmail) {
+                document.getElementById('text-email-status').innerText = `Email: Bật`;
+                document.getElementById('badge-email-status').classList.add('border-accent');
+            }
+
+            if(data.ntfy_topic) {
+                document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + data.ntfy_topic;
+            }
+            if(data.safe_zones) { 
+                safeZones = data.safe_zones; 
+                setTimeout(drawAllZones, 1000); 
+            }
         }).catch(()=>{});
 
+        // Save Settings Action
         document.getElementById('btn-save-settings').onclick = () => {
             const payload = {
                 immobility_timeout: parseInt(rangeImm.value),
                 ntfy_topic: document.getElementById('set-ntfy').value,
                 camera_source: document.getElementById('set-camera-src').value,
-                privacy_mode: document.getElementById('set-privacy').checked,
+                privacy_mode: setPrivacyCb.checked,
                 patient_name: document.getElementById('set-patient-name').value,
                 patient_age: document.getElementById('set-patient-age').value,
                 emergency_phone: document.getElementById('set-emergency-phone').value,
@@ -543,29 +999,57 @@
                 smtp_pass: document.getElementById('set-smtp-pass').value,
                 safe_zones: safeZones
             };
-            fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+            fetch('/api/settings', { 
+                method: 'POST', 
+                headers: {'Content-Type':'application/json'}, 
+                body: JSON.stringify(payload) 
+            })
             .then(() => {
-                document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + payload.ntfy_topic;
+                showToast("Đã lưu thành công tất cả cài đặt!");
+                if(payload.ntfy_topic) {
+                    document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + payload.ntfy_topic;
+                }
                 closeSettings();
-                setTimeout(() => window.location.reload(), 1000);
+                setTimeout(() => window.location.reload(), 1200);
             });
         };
 
-        // 5. Safe Zones Canvas
+        // 8. Safe Zones Canvas Drawing
         const canvas = document.getElementById('canvas-overlay');
         const ctx = canvas.getContext('2d');
         let drawingMode = false; let isDrawing = false; let startX = 0, startY = 0; let safeZones = [];
         
-        function resizeCanvas() { canvas.width = videoEl.clientWidth; canvas.height = videoEl.clientHeight; drawAllZones(); }
+        function resizeCanvas() { 
+            if(videoEl && canvas) {
+                canvas.width = videoEl.clientWidth; 
+                canvas.height = videoEl.clientHeight; 
+                drawAllZones(); 
+            }
+        }
         window.addEventListener('resize', resizeCanvas);
         videoEl.onload = resizeCanvas;
         setInterval(resizeCanvas, 2000);
 
-        document.getElementById('btn-draw-zone').onclick = () => {
-            closeSettings(); drawingMode = true; canvas.classList.add('drawing-mode');
+        function triggerDrawZone() {
+            closeSettings(); 
+            drawingMode = true; 
+            canvas.classList.add('drawing-mode');
             document.getElementById('drawing-instruction').classList.remove('hidden');
-        };
-        document.getElementById('btn-clear-zone').onclick = () => { safeZones = []; drawAllZones(); };
+            switchMainTab('live');
+        }
+
+        document.getElementById('btn-draw-zone').onclick = triggerDrawZone;
+        document.getElementById('btn-draw-zone-drawer').onclick = triggerDrawZone;
+
+        function triggerClearZone() {
+            safeZones = []; 
+            drawAllZones(); 
+            document.getElementById('btn-save-settings').click();
+            showToast("Đã xóa tất cả vùng an toàn!");
+        }
+
+        document.getElementById('btn-clear-zone').onclick = triggerClearZone;
+        document.getElementById('btn-clear-zone-drawer').onclick = triggerClearZone;
 
         canvas.onmousedown = (e) => {
             if(!drawingMode) return;
@@ -604,54 +1088,61 @@
                 const zX = z.x1 * w; const zY = z.y1 * h; const zW = (z.x2 - z.x1) * w; const zH = (z.y2 - z.y1) * h;
                 ctx.fillStyle = "rgba(16, 185, 129, 0.2)"; ctx.strokeStyle = "#10b981"; ctx.setLineDash([5, 5]); ctx.lineWidth = 3;
                 ctx.fillRect(zX, zY, zW, zH); ctx.strokeRect(zX, zY, zW, zH); ctx.setLineDash([]);
-                ctx.fillStyle = "#10b981"; ctx.font = "bold 14px sans-serif"; ctx.fillText("SAFE ZONE", zX + 8, zY + 20);
+                ctx.fillStyle = "#10b981"; ctx.font = "bold 13px 'Space Grotesk', sans-serif"; ctx.fillText("VÙNG AN TOÀN", zX + 8, zY + 20);
             });
         }
 
-        
-        
-        // Blackbox Logic
-        const bbModal = document.getElementById('blackbox-modal');
-        const bbOverlay = document.getElementById('blackbox-overlay');
-        document.getElementById('blackbox-toggle').onclick = () => {
-            bbModal.classList.remove('hidden'); bbModal.classList.add('flex');
-            bbOverlay.classList.remove('hidden');
+        // 9. Blackbox Incident Replay Logic
+        function loadBlackboxRecords() {
             fetch('/api/records').then(r=>r.json()).then(data => {
                 const grid = document.getElementById('records-grid');
+                const bbBadge = document.getElementById('nav-bb-count');
+                
                 if(!data || data.length === 0) {
-                    grid.innerHTML = '<p class="text-textMuted font-bold uppercase col-span-2 text-center py-8">CHƯA CÓ BẢN GHI SỰ CỐ NÀO</p>';
+                    bbBadge.classList.add('hidden');
+                    grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-textMuted font-bold uppercase tracking-widest">
+                        <i class="fa-solid fa-film text-5xl mb-3 opacity-40 block"></i>
+                        Chưa có bản ghi sự cố nào trong bộ nhớ.
+                    </div>`;
                     return;
                 }
+                
+                bbBadge.innerText = data.length;
+                bbBadge.classList.remove('hidden');
+
                 let html = '';
                 data.forEach(url => {
                     const filename = url.split('/').pop();
                     const ts = filename.replace('incident_', '').replace('.mp4', '');
-                    const date = new Date(parseInt(ts)*1000).toLocaleString('vi-VN');
+                    const dateStr = !isNaN(ts) ? new Date(parseInt(ts)*1000).toLocaleString('vi-VN') : filename;
                     html += `
-                    <div class="card-ui p-2 bg-background flex flex-col">
-                        <div class="bg-textMain text-surface px-2 py-1 text-xs font-bold uppercase tracking-wider mb-2 flex justify-between">
-                            <span>CRITICAL</span><span>${date}</span>
+                    <div class="card-ui p-3 bg-background flex flex-col gap-2">
+                        <div class="bg-red-600 text-white px-3 py-1.5 text-xs font-black uppercase tracking-wider flex justify-between items-center shadow-hard-sm">
+                            <span><i class="fa-solid fa-triangle-exclamation mr-1"></i> CRITICAL REPLAY</span>
+                            <span class="font-mono">${dateStr}</span>
                         </div>
-                        <video src="${url}" controls class="w-full aspect-video border-2 border-textMain bg-black"></video>
+                        <video src="${url}" controls class="w-full aspect-video border-2 border-textMain bg-black shadow-inner"></video>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-[10px] font-bold text-textMuted uppercase">Clip 5 giây trước & sau sự cố</span>
+                            <a href="${url}" download class="btn-ui px-3 py-1 text-[11px] bg-surface hover:bg-border text-textMain flex items-center gap-1">
+                                <i class="fa-solid fa-download"></i> Tải về
+                            </a>
+                        </div>
                     </div>`;
                 });
                 grid.innerHTML = html;
-            });
+            }).catch(()=>{});
+        }
+
+        document.getElementById('btn-refresh-records').onclick = () => {
+            loadBlackboxRecords();
+            showToast("Đã làm mới danh sách hộp đen!");
         };
-        const closeBB = () => { bbModal.classList.add('hidden'); bbModal.classList.remove('flex'); bbOverlay.classList.add('hidden'); };
-        document.getElementById('close-blackbox').onclick = closeBB;
-        bbOverlay.onclick = closeBB;
 
-        // Stats Logic
-        const statsModal = document.getElementById('stats-modal');
-        const statsOverlay = document.getElementById('stats-overlay');
+        // 10. Reports & Statistics Chart Logic
         let chartInstance = null;
-
-        document.getElementById('stats-toggle').onclick = () => {
-            statsModal.classList.remove('hidden');
-            statsModal.classList.add('flex');
-            statsOverlay.classList.remove('hidden');
-            
+        function loadStatsChart() {
             fetch('/api/stats').then(r=>r.json()).then(data => {
                 const labels = Object.keys(data);
                 const criticalData = labels.map(l => data[l].critical || 0);
@@ -664,42 +1155,49 @@
                 chartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: labels,
+                        labels: labels.length > 0 ? labels : ['Hôm nay'],
                         datasets: [
-                            { label: 'CRITICAL (Ngã/Đột quỵ)', data: criticalData, backgroundColor: '#dc2626', borderWidth: 2, borderColor: '#3e2a14' },
-                            { label: 'HIGH (Cần chú ý)', data: highData, backgroundColor: '#ea580c', borderWidth: 2, borderColor: '#3e2a14' },
-                            { label: 'MEDIUM (Bất thường nhẹ)', data: medData, backgroundColor: '#f59e0b', borderWidth: 2, borderColor: '#3e2a14' }
+                            { label: 'CRITICAL (Té ngã / Khẩn cấp)', data: criticalData.length > 0 ? criticalData : [0], backgroundColor: '#dc2626', borderWidth: 2, borderColor: '#3e2a14' },
+                            { label: 'HIGH (Cảnh báo cao)', data: highData.length > 0 ? highData : [0], backgroundColor: '#ea580c', borderWidth: 2, borderColor: '#3e2a14' },
+                            { label: 'MEDIUM (Bất thường nhẹ)', data: medData.length > 0 ? medData : [0], backgroundColor: '#f59e0b', borderWidth: 2, borderColor: '#3e2a14' }
                         ]
                     },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
-                        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } },
-                        plugins: { legend: { labels: { font: { family: 'Space Grotesk', weight: 'bold' } } } }
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        scales: { 
+                            x: { stacked: true, grid: { color: 'rgba(0,0,0,0.05)' } }, 
+                            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } } 
+                        },
+                        plugins: { 
+                            legend: { labels: { font: { family: 'Space Grotesk', weight: 'bold', size: 12 } } } 
+                        }
                     }
                 });
-            });
-        };
-        const closeStats = () => { statsModal.classList.add('hidden'); statsModal.classList.remove('flex'); statsOverlay.classList.add('hidden'); };
-        document.getElementById('close-stats').onclick = closeStats;
-        statsOverlay.onclick = closeStats;
+            }).catch(()=>{});
+        }
 
-        // 6. Dashboard Updates & Visual Alarms
+        // 11. Real-time Status Polling & Risk Alerts
         const riskConfig = {
-            'normal': { class: 'bg-accent text-surface', text: 'SAFE', desc: 'Bình thường', color: 'bg-accent' },
-            'low': { class: 'bg-[#f59e0b] text-[#1c1917]', text: 'NOTICE', desc: 'Có dị thường nhẹ', color: 'bg-[#f59e0b]' },
-            'medium': { class: 'bg-[#f97316] text-[#fbf9f6]', text: 'WARNING', desc: 'Cần chú ý', color: 'bg-[#f97316]' },
-            'high': { class: 'bg-[#ef4444] text-[#fbf9f6]', text: 'DANGER', desc: 'Nguy cơ cao!', color: 'bg-[#ef4444]' },
-            'critical': { class: 'bg-[#dc2626] text-[#fbf9f6] animate-pulse', text: 'CRITICAL', desc: 'TÌNH TRẠNG KHẨN CẤP!', color: 'bg-[#dc2626]' }
+            'normal': { class: 'bg-accent text-surface', text: 'SAFE', desc: 'Trạng thái sinh hoạt an toàn', color: 'bg-accent' },
+            'low': { class: 'bg-[#f59e0b] text-[#1c1917]', text: 'NOTICE', desc: 'Có dị thường chuyển động nhẹ', color: 'bg-[#f59e0b]' },
+            'medium': { class: 'bg-[#f97316] text-[#fbf9f6]', text: 'WARNING', desc: 'Cần chú ý: Nằm yên quá lâu', color: 'bg-[#f97316]' },
+            'high': { class: 'bg-[#ef4444] text-[#fbf9f6]', text: 'DANGER', desc: 'Nguy cơ cao: Xác nhận ngã', color: 'bg-[#ef4444]' },
+            'critical': { class: 'bg-[#dc2626] text-[#fbf9f6] animate-pulse', text: 'CRITICAL', desc: 'TÌNH TRẠNG NGUY CẤP: CO GIẬT / ĐỘT QUỴ!', color: 'bg-[#dc2626]' }
         };
 
         let isCritical = false;
         
-        document.getElementById('btn-resolve').onclick = () => {
+        function resolveAlert() {
             document.getElementById('siren-overlay').classList.remove('active');
             toggleWebSiren(false);
             isCritical = false;
             document.getElementById('btn-resolve').classList.add('hidden');
-        };
+            showToast("Đã xử lý sự cố. Còi hú đã tắt.");
+        }
+
+        document.getElementById('btn-resolve').onclick = resolveAlert;
+        document.getElementById('btn-resolve-overlay').onclick = resolveAlert;
 
         function updateDashboard() {
             fetch('/api/status').then(r=>r.json()).then(data => {
@@ -712,7 +1210,7 @@
                 
                 const rLevel = data.current_risk_level || 'normal';
                 const rc = riskConfig[rLevel];
-                document.getElementById('risk-badge').className = `px-8 py-4 text-3xl font-black border-4 border-textMain shadow-hard w-full uppercase tracking-widest ${rc.class} transition-colors duration-300`;
+                document.getElementById('risk-badge').className = `px-6 py-4 text-3xl font-black border-4 border-textMain shadow-hard w-full uppercase tracking-widest ${rc.class} transition-colors duration-300`;
                 document.getElementById('risk-badge').innerText = rc.text;
                 document.getElementById('risk-description').innerText = rc.desc;
                 
@@ -722,7 +1220,7 @@
                     document.getElementById('btn-resolve').classList.remove('hidden');
                     toggleWebSiren(true);
                 } else if (rLevel !== 'critical' && isCritical) {
-                    document.getElementById('btn-resolve').click();
+                    resolveAlert();
                 }
             }).catch(()=>{});
 
@@ -736,16 +1234,19 @@
                 history.sort((a,b)=>b.timestamp - a.timestamp);
                 history.forEach(ev => {
                     const timeStr = new Date(ev.timestamp * 1000).toLocaleTimeString('en-US',{hour12:false});
-                    const colorClass = riskConfig[ev.severity].color;
+                    const colorClass = riskConfig[ev.severity] ? riskConfig[ev.severity].color : 'bg-accent';
                     html += `
-                    <div class="relative pl-8 mb-6 group">
-                        <div class="absolute -left-[9px] top-1 w-5 h-5 ${colorClass} border-4 border-surface shadow-[0_0_0_2px_var(--text-main)] rounded-full z-10 group-hover:scale-125 transition-transform"></div>
-                        <span class="text-xs font-bold text-textMuted font-mono mb-1 inline-block bg-background px-2 py-0.5 border border-border">${timeStr}</span>
-                        <h4 class="text-sm font-black text-textMain uppercase flex items-center gap-2">
+                    <div class="relative pl-8 mb-5 group">
+                        <div class="absolute -left-[9px] top-1 w-4.5 h-4.5 ${colorClass} border-4 border-surface shadow-[0_0_0_2px_var(--text-main)] rounded-full z-10 group-hover:scale-125 transition-transform"></div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold text-textMuted font-mono bg-background px-2 py-0.5 border border-border">${timeStr}</span>
+                            <span class="text-[9px] font-black bg-textMain text-surface px-1.5 py-0.5 uppercase">${ev.severity}</span>
+                            <span class="text-[9px] font-bold text-textMuted font-mono">${(ev.confidence*100).toFixed(0)}% ACC</span>
+                        </div>
+                        <h4 class="text-xs font-black text-textMain uppercase">
                             ${ev.event_type.replace('_',' ')}
-                            <span class="text-[9px] bg-textMain text-surface px-1.5 py-0.5">${(ev.confidence*100).toFixed(0)}% ACC</span>
                         </h4>
-                        <p class="text-xs font-bold mt-1 text-textMain opacity-90">${ev.description}</p>
+                        <p class="text-xs font-bold text-textMain opacity-90 mt-0.5 leading-snug">${ev.description}</p>
                     </div>`;
                 });
                 timeline.innerHTML = html;
@@ -754,7 +1255,7 @@
         setInterval(updateDashboard, 1500);
         updateDashboard();
 
-        // 7. Heartbeat: Tell backend we are alive
+        // 12. Heartbeat to keep backend alive
         setInterval(() => {
             fetch('/api/heartbeat', { method: 'POST' }).catch(()=>{});
         }, 2000);

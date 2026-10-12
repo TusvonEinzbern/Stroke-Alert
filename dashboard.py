@@ -152,6 +152,11 @@ def create_app(engine_ref):
         files.sort(reverse=True)
         return jsonify([f"/static/records/{f}" for f in files])
 
+    @app.route('/api/stats')
+    def get_stats():
+        import database as db_mod
+        return jsonify(db_mod.get_weekly_stats())
+
     
     @app.route('/api/export_csv')
     def export_csv():
