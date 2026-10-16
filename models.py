@@ -40,11 +40,19 @@ class PoseData:
     body_height: float = 0.0             # Độ trải dọc của cơ thể (normalized) - giảm mạnh khi nằm
     body_angle: float = 90.0             # Góc thân người so với mặt phẳng ngang [0-90°], 90 = đứng
     bbox_aspect: float = 0.0             # Tỷ lệ rộng/cao khung bao cơ thể: đứng < 0.6, nằm > 1.0
+    body_length: float = 0.0             # "L" = chiều dài khung xương 2D (mũi→vai→hông→gối→mắt cá),
+                                         # gần như KHÔNG đổi theo tư thế → thang đo chuẩn cho mọi ngưỡng
+    height_ratio: float = 1.0            # body_height / L. Đứng ≈ 0.9-1.0 | Ngồi ≈ 0.7 | Nằm ≈ 0.1-0.35
+    posture: str = "unknown"             # 'upright' | 'sitting' | 'lying' | 'unknown' (đã lọc nhiễu theo thời gian)
+    visibility: dict = field(default_factory=dict)  # Độ hiển thị từng keypoint {tên: 0..1}
 
     # Status
     is_detected: bool = False
     detection_confidence: float = 0.0
     timestamp: float = 0.0
+
+    def is_visible(self, name: str, threshold: float = 0.5) -> bool:
+        return self.visibility.get(name, 1.0) >= threshold
 
     @property
     def nose_y(self) -> float:

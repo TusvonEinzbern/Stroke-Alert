@@ -70,8 +70,8 @@ CRUMPLED_HEIGHT_RATIO = 0.35          # height_ratio rất thấp → gục/co q
 # ║                  FALL DETECTION                          ║
 # ║  Ngã = hạ thấp NHANH + kết thúc ở tư thế nằm/gục         ║
 # ╚══════════════════════════════════════════════════════════╝
-FALL_VELOCITY_THRESHOLD = 2.0  # Vận tốc rơi > 2.0 m/s         # Tốc độ rơi của thân (L/giây). Ngồi xuống ≈ 0.2-0.6, ngã > 1.0
-FALL_VELOCITY_WINDOW = 0.3            # Khoảng thời gian dùng để đo vận tốc (giây)
+FALL_VELOCITY_THRESHOLD = 1.2         # Tốc độ rơi của thân (L/giây). Ngồi xuống ≈ 0.2-0.6, ngã > 1.2
+FALL_VELOCITY_WINDOW = 0.35           # Khoảng thời gian dùng để đo vận tốc (giây)
 FALL_DETECTION_WINDOW = 2.0           # Từ lúc rơi nhanh đến lúc nằm phải ≤ 2 giây
 FALL_RECOVERY_TIMEOUT = 3.0           # Chờ tự đứng dậy trước khi xác nhận ngã (giây)
 FALL_GETUP_CONFIRM = 1.0              # Phải đứng thẳng liên tục ≥ 1 giây mới tính là đã dậy
@@ -84,9 +84,9 @@ FALL_LOST_TIMEOUT = 5.0               # Mất dấu người ngay sau khi rơi n
 # ╚══════════════════════════════════════════════════════════╝
 SEIZURE_WINDOW_SECONDS = 3.0          # Cửa sổ trượt phân tích (giây)
 SEIZURE_FREQUENCY_MIN = 2.0           # Tần số dao động tối thiểu (Hz)
-SEIZURE_HYSTERESIS = 0.04             # Biên độ đảo chiều tối thiểu (L) - lọc nhiễu rung landmark
+SEIZURE_HYSTERESIS = 0.035            # Biên độ đảo chiều tối thiểu (L) - lọc nhiễu rung landmark
 SEIZURE_MIN_BODY_PARTS = 2            # Số bộ phận dao động đồng thời tối thiểu
-SEIZURE_MIN_DURATION = 2.0            # Phải kéo dài thêm ≥ 2 giây mới xác nhận
+SEIZURE_MIN_DURATION = 1.2            # Phải kéo dài thêm ≥ 1.2 giây mới xác nhận
 SEIZURE_MAX_TORSO_SHIFT = 0.25        # Thân di chuyển > 0.25 L trong cửa sổ → đang đi lại, không phải co giật
 SEIZURE_REQUIRE_LOW_POSTURE = True    # Chỉ xét khi nằm/gục → loại bỏ vỗ tay, tập thể dục, đi bộ
 SEIZURE_MIN_FPS = 8.0                 # FPS thấp hơn → không đủ dữ liệu để đo tần số
@@ -96,7 +96,7 @@ SEIZURE_REPEAT_INTERVAL = 15.0        # Co giật kéo dài → phát lại sự
 # ║              IMMOBILITY DETECTION                        ║
 # ║  Nằm bất động (ngoài giường/sofa) → leo thang theo thời gian ║
 # ╚══════════════════════════════════════════════════════════╝
-IMMOBILITY_MOVEMENT_THRESHOLD = 0.15  # Dịch chuyển trung bình > 0.05 L so với tư thế ban đầu → có cử động
+IMMOBILITY_MOVEMENT_THRESHOLD = 0.08  # Dịch chuyển trung bình > 0.08 L so với tư thế mỏ neo → có cử động
 IMMOBILITY_SEVERITY_STEPS = [         # (giây bất động, mức độ). Cảnh báo ra ngoài từ mức 'high'
     (3, "low"),
     (6, "medium"),

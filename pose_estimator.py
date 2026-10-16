@@ -4,41 +4,37 @@ import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
+from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark
 import time
 from typing import Tuple, List
 
 from models import PoseData
 import config
 
-class KinematicTracker:
-    def __init__(self, alpha=0.6, beta=0.3):
-        self.alpha = alpha  # Position smoothing
-        self.beta = beta    # Velocity smoothing
-        self.pos = None
-        self.vel = None
-        
-    def update(self, z_pos, dt=1.0):
-        if self.pos is None:
-            self.pos = np.array(z_pos, dtype=float)
-            self.vel = np.zeros_like(self.pos)
-            return self.pos
-            
-        # Predict
-        pred_pos = self.pos + self.vel * dt
-        
-        # Update
-        residual = np.array(z_pos) - pred_pos
-        self.pos = pred_pos + self.alpha * residual
-        self.vel = self.vel + (self.beta / dt) * residual
-        return self.pos
+# Chỉ số landmark MediaPipe Pose (33 điểm)
+KEYPOINT_INDEX = {
+    'nose': 0, 'left_eye': 2, 'right_eye': 5,
+    'left_shoulder': 11, 'right_shoulder': 12,
+    'left_elbow': 13, 'right_elbow': 14,
+    'left_wrist': 15, 'right_wrist': 16,
+    'left_hip': 23, 'right_hip': 24,
+    'left_knee': 25, 'right_knee': 26,
+    'left_ankle': 27, 'right_ankle': 28,
+}
+
+# Tỷ lệ thân (vai→hông) trên toàn bộ L theo nhân trắc học, dùng khi không thấy chân
+TORSO_TO_L_RATIO = 0.32
+
 
 class PoseEstimator:
     """
-    Wrapper cho MediaPipe Pose estimation (dùng Tasks API phiên bản mới).
-    Trích xuất các điểm mốc cơ thể (landmarks) và tính toán các chỉ số cơ bản.
+    Wrapper cho MediaPipe Pose (Tasks API, chế độ VIDEO).
+    - Trích xuất landmarks thô (MediaPipe VIDEO mode đã tự làm mượt theo thời gian),
+      KHÔNG lọc thêm ở tầng phát hiện để giữ nguyên dao động tần số cao (co giật).
+    - Tính thang đo chuẩn L (chiều dài khung xương) và phân loại tư thế có chống nhiễu.
+    Việc làm mượt chỉ áp dụng khi VẼ khung xương (draw_landmarks).
     """
     def __init__(self):
-        # Tải cấu hình và khởi tạo PoseLandmarker
         base_options = python.BaseOptions(model_asset_path=config.POSE_MODEL_PATH)
         options = vision.PoseLandmarkerOptions(
             base_options=base_options,
@@ -49,139 +45,140 @@ class PoseEstimator:
             min_tracking_confidence=config.MIN_TRACKING_CONFIDENCE,
             output_segmentation_masks=False
         )
-
         self.detector = vision.PoseLandmarker.create_from_options(options)
-        self.trackers = [KinematicTracker(alpha=0.5, beta=0.2) for _ in range(33)]
-        self.last_timestamp = 0.0
 
+        self.last_timestamp_ms = 0            # Timestamp (ms) gửi cho MediaPipe - phải tăng dần
+        self.last_visible_xyz = [None] * 33   # Giữ vị trí cuối cùng nhìn thấy của từng điểm
+        self.smoothed_L = None                # L đã làm mượt (EMA)
 
+        # Bộ lọc tư thế có độ trễ (hysteresis) chống nhấp nháy
+        self.stable_posture = "unknown"
+        self.candidate_posture = "unknown"
+        self.candidate_since = 0.0
+
+    # ------------------------------------------------------------------ #
     def process_frame(self, frame: np.ndarray) -> PoseData:
-        """
-        Xử lý một khung hình, trích xuất landmarks và tính toán PoseData.
-        
-        Args:
-            frame: Ảnh numpy array (BGR).
-            
-        Returns:
-            PoseData: Đối tượng chứa dữ liệu tư thế.
-        """
-        # MediaPipe yêu cầu ảnh RGB
+        """Xử lý một khung hình (BGR) → PoseData."""
         image_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
-        
-        
-        # Use video mode with timestamp (must be strictly increasing)
-        timestamp_ms = int(time.time() * 1000)
-        if timestamp_ms <= self.last_timestamp:
-            timestamp_ms = self.last_timestamp + 1
-        self.last_timestamp = timestamp_ms
-        
+
+        now = time.time()
+        timestamp_ms = int(now * 1000)
+        if timestamp_ms <= self.last_timestamp_ms:
+            timestamp_ms = self.last_timestamp_ms + 1
+        self.last_timestamp_ms = timestamp_ms
+
         results = self.detector.detect_for_video(mp_image, timestamp_ms)
-        
-        pose_data = PoseData(timestamp=time.time())
-        
+        pose_data = PoseData(timestamp=now)
+
         if not results.pose_landmarks:
             pose_data.is_detected = False
+            pose_data.posture = "unknown"
             return pose_data
-            
+
         pose_data.is_detected = True
-        
-
-        # Lấy người đầu tiên
         raw_landmarks = results.pose_landmarks[0]
-        
-        # Áp dụng Kalman/Kinematic Tracking
-        current_time_t = time.time()
-        dt = current_time_t - self.last_timestamp if self.last_timestamp > 0 else 1.0
-        self.last_timestamp = current_time_t
-        
-        # Clone landmarks to modify
-        import copy
-        from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark
-        smoothed_landmarks = []
+        vis_th = config.MIN_LANDMARK_VISIBILITY
+
+        # Điểm bị che: giữ vị trí nhìn thấy gần nhất (không ngoại suy để tránh trôi)
+        landmarks = []
         for i, lm in enumerate(raw_landmarks):
-            if lm.visibility > config.MIN_LANDMARK_VISIBILITY:
-                smoothed_pos = self.trackers[i].update([lm.x, lm.y, lm.z], dt)
-                # Create a new NormalizedLandmark
-                new_lm = NormalizedLandmark(x=smoothed_pos[0], y=smoothed_pos[1], z=smoothed_pos[2], visibility=lm.visibility, presence=lm.presence)
-                smoothed_landmarks.append(new_lm)
+            vis = lm.visibility if lm.visibility is not None else 0.0
+            if vis >= vis_th or self.last_visible_xyz[i] is None:
+                self.last_visible_xyz[i] = (lm.x, lm.y, lm.z)
+                x, y, z = lm.x, lm.y, lm.z
             else:
-                if self.trackers[i].pos is None:
-                    self.trackers[i].pos = np.array([lm.x, lm.y, lm.z])
-                    self.trackers[i].vel = np.zeros(3)
-                pred_pos = self.trackers[i].pos + self.trackers[i].vel * dt
-                self.trackers[i].vel *= 0.8
-                self.trackers[i].pos = pred_pos
-                new_lm = NormalizedLandmark(x=pred_pos[0], y=pred_pos[1], z=pred_pos[2], visibility=lm.visibility, presence=lm.presence)
-                smoothed_landmarks.append(new_lm)
-                
-        pose_data.landmarks = smoothed_landmarks
-        landmarks = smoothed_landmarks
+                x, y, z = self.last_visible_xyz[i]
+            landmarks.append(NormalizedLandmark(x=x, y=y, z=z, visibility=vis, presence=lm.presence))
+        pose_data.landmarks = landmarks
 
-        pose_data.detection_confidence = 0.9 
-        
-        # Các chỉ số điểm mốc theo chuẩn của MediaPipe Pose (0: nose, 11: left shoulder, v.v.)
-        # Tham khảo: https://developers.google.com/mediapipe/solutions/vision/pose_landmarker
-        def get_pt(lm_idx) -> Tuple[float, float]:
-            lm = landmarks[lm_idx]
-            return (lm.x, lm.y)
-            
-        pose_data.nose = get_pt(0)
-        pose_data.left_eye = get_pt(2)
-        pose_data.right_eye = get_pt(5)
-        
-        pose_data.left_shoulder = get_pt(11)
-        pose_data.right_shoulder = get_pt(12)
-        
-        pose_data.left_elbow = get_pt(13)
-        pose_data.right_elbow = get_pt(14)
-        
-        pose_data.left_wrist = get_pt(15)
-        pose_data.right_wrist = get_pt(16)
-        
-        pose_data.left_hip = get_pt(23)
-        pose_data.right_hip = get_pt(24)
-        
-        pose_data.left_knee = get_pt(25)
-        pose_data.right_knee = get_pt(26)
-        
-        pose_data.left_ankle = get_pt(27)
-        pose_data.right_ankle = get_pt(28)
-        
-        # Tính toán các chỉ số phái sinh
-        shoulder_center = pose_data.shoulder_center
-        hip_center = pose_data.hip_center
-        ankle_center = pose_data.ankle_center
-        
-        # Trung tâm thân (trung bình vai + hông)
-        pose_data.torso_center = (
-            (shoulder_center[0] + hip_center[0]) / 2,
-            (shoulder_center[1] + hip_center[1]) / 2
-        )
-        
-        # Chiều cao cơ thể = độ trải theo phương DỌC của các keypoint.
-        # Lưu ý: Bỏ qua cánh tay (wrist, elbow) để tránh việc giang tay ra khiến bbox bị rộng (sai lầm là đang nằm)
-        core_keypoints = [
-            pose_data.nose,
-            pose_data.left_shoulder, pose_data.right_shoulder,
-            pose_data.left_hip, pose_data.right_hip,
-            pose_data.left_knee, pose_data.right_knee,
-            pose_data.left_ankle, pose_data.right_ankle
-        ]
-        xs = [p[0] for p in core_keypoints]
-        ys = [p[1] for p in core_keypoints]
-        pose_data.body_height = max(ys) - min(ys)
+        vis_scores = [lm.visibility or 0.0 for lm in landmarks]
+        pose_data.detection_confidence = float(np.mean(vis_scores))
 
-        # Tỷ lệ khung bao (rộng / cao)
-        bbox_w = max(xs) - min(xs)
-        pose_data.bbox_aspect = bbox_w / pose_data.body_height if pose_data.body_height > 1e-6 else 0.0
+        for name, idx in KEYPOINT_INDEX.items():
+            setattr(pose_data, name, (landmarks[idx].x, landmarks[idx].y))
+            pose_data.visibility[name] = vis_scores[idx]
 
-        # Góc thân người so với mặt phẳng ngang (vai → hông), quy về [0°, 90°]:
-        dx = abs(shoulder_center[0] - hip_center[0])
-        dy = abs(shoulder_center[1] - hip_center[1])
-        pose_data.body_angle = math.degrees(math.atan2(dy, dx))
-
+        self._compute_metrics(pose_data, vis_th)
+        pose_data.posture = self._update_posture(pose_data, now)
         return pose_data
+
+    # ------------------------------------------------------------------ #
+    def _compute_metrics(self, p: PoseData, vis_th: float):
+        def dist(a, b):
+            return math.hypot(a[0] - b[0], a[1] - b[1])
+
+        def vis(*names):
+            return all(p.visibility.get(n, 0.0) >= vis_th for n in names)
+
+        shoulder_c, hip_c = p.shoulder_center, p.hip_center
+        p.torso_center = ((shoulder_c[0] + hip_c[0]) / 2, (shoulder_c[1] + hip_c[1]) / 2)
+
+        # --- L: chiều dài khung xương 2D (bất biến theo khoảng cách & gần bất biến theo tư thế)
+        torso_len = dist(shoulder_c, hip_c)
+        head_len = dist(p.nose, shoulder_c)
+        leg_lens = []
+        for side in ('left', 'right'):
+            hip, knee, ankle = (getattr(p, f'{side}_hip'), getattr(p, f'{side}_knee'),
+                                getattr(p, f'{side}_ankle'))
+            if vis(f'{side}_knee', f'{side}_ankle'):
+                leg_lens.append(dist(hip, knee) + dist(knee, ankle))
+        if leg_lens:
+            raw_L = head_len + torso_len + max(leg_lens)
+        else:
+            raw_L = torso_len / TORSO_TO_L_RATIO   # Ước lượng khi chỉ thấy nửa thân trên
+
+        raw_L = max(raw_L, 1e-3)
+        if self.smoothed_L is None:
+            self.smoothed_L = raw_L
+        else:
+            self.smoothed_L += 0.2 * (raw_L - self.smoothed_L)
+        p.body_length = self.smoothed_L
+
+        # --- Độ trải dọc & khung bao chỉ tính trên các điểm lõi NHÌN THẤY (bỏ cánh tay)
+        core_names = ['nose', 'left_shoulder', 'right_shoulder', 'left_hip', 'right_hip',
+                      'left_knee', 'right_knee', 'left_ankle', 'right_ankle']
+        core = [getattr(p, n) for n in core_names if p.visibility.get(n, 0.0) >= vis_th]
+        if len(core) < 3:
+            core = [getattr(p, n) for n in core_names]
+        xs = [c[0] for c in core]
+        ys = [c[1] for c in core]
+        p.body_height = max(ys) - min(ys)
+        bbox_w = max(xs) - min(xs)
+        p.bbox_aspect = bbox_w / p.body_height if p.body_height > 1e-6 else 0.0
+        p.height_ratio = p.body_height / p.body_length
+
+        dx = abs(shoulder_c[0] - hip_c[0])
+        dy = abs(shoulder_c[1] - hip_c[1])
+        p.body_angle = math.degrees(math.atan2(dy, dx))
+
+    @staticmethod
+    def classify_posture(p: PoseData) -> str:
+        """Phân loại tư thế tức thời từ góc thân, height_ratio và khung bao."""
+        if p.height_ratio < config.CRUMPLED_HEIGHT_RATIO:
+            return "lying"
+        if p.body_angle < config.LYING_ANGLE and (
+                p.height_ratio < config.LYING_HEIGHT_RATIO or p.bbox_aspect > config.LYING_ASPECT_RATIO):
+            return "lying"
+        if p.body_angle >= config.UPRIGHT_ANGLE and p.height_ratio >= config.UPRIGHT_HEIGHT_RATIO:
+            return "upright"
+        return "sitting"
+
+    def _update_posture(self, p: PoseData, now: float) -> str:
+        raw = self.classify_posture(p)
+        if self.stable_posture == "unknown":
+            self.stable_posture = raw
+            self.candidate_posture = raw
+            self.candidate_since = now
+            return raw
+        if raw != self.candidate_posture:
+            self.candidate_posture = raw
+            self.candidate_since = now
+        if (raw != self.stable_posture and
+                now - self.candidate_since >= getattr(config, 'POSTURE_STABLE_SECONDS', 0.25)):
+            self.stable_posture = raw
+        return self.stable_posture
+
 
     def draw_landmarks(self, frame: np.ndarray, pose_data: PoseData) -> np.ndarray:
         """
