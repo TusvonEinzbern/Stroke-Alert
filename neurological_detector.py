@@ -82,21 +82,24 @@ class NeurologicalDetector:
         )
 
         # Thông số ngưỡng
+        demo = getattr(config, 'DEMO_MODE', False)
         freq_min = getattr(config, 'SEIZURE_FREQUENCY_MIN', 2.0)
         hyst_L = getattr(config, 'SEIZURE_HYSTERESIS', 0.035)
         hyst_norm = hyst_L * L
-        min_reversals = max(6, int(freq_min * self.window_size * 2 * 0.75))
+        min_reversals = 4 if demo else max(6, int(freq_min * self.window_size * 2 * 0.75))
+        min_samples = 6 if demo else 12
+        min_span = 0.4 if demo else (self.window_size * 0.5)
 
         oscillating_parts = 0
         max_reversals = 0
         wrist_tremors = 0
 
         for part, hist in self.history.items():
-            if len(hist) < 12:
+            if len(hist) < min_samples:
                 continue
 
             span_t = hist[-1][0] - hist[0][0]
-            if span_t < self.window_size * 0.5:
+            if span_t < min_span:
                 continue
 
             xs = [item[1] for item in hist]
@@ -108,23 +111,25 @@ class NeurologicalDetector:
             rev = max(rev_x, rev_y)
             amp = max(amp_x, amp_y)
 
-            if rev >= min_reversals and amp >= hyst_norm * 1.2:
+            if rev >= min_reversals and amp >= hyst_norm * (1.0 if demo else 1.2):
                 oscillating_parts += 1
                 max_reversals = max(max_reversals, rev)
 
             # 2. Kiểm tra rung giật cổ tay tinh (TIA / Ataxia) khi ngồi/đứng
             if not is_lying and 'wrist' in part:
-                fine_hyst = max(0.012 * L, 0.004)
+                fine_hyst = max((0.008 if demo else 0.012) * L, 0.003)
                 f_rev_x, f_amp_x = self._count_hysteresis_reversals(xs, fine_hyst)
                 f_rev_y, f_amp_y = self._count_hysteresis_reversals(ys, fine_hyst)
                 f_rev = max(f_rev_x, f_rev_y)
                 spatial_spread = math.hypot(max(xs) - min(xs), max(ys) - min(ys))
 
+                req_f_rev = 4 if demo else int(min_reversals * 1.25)
+                max_spread = (0.45 if demo else 0.30) * L
                 # Rung tại chỗ tần số cao nhưng không vung tay quá rộng (loại trừ vẫy tay / tập thể dục)
-                if f_rev >= int(min_reversals * 1.25) and (fine_hyst * 1.5 <= spatial_spread <= 0.30 * L):
+                if f_rev >= req_f_rev and (fine_hyst * 1.2 <= spatial_spread <= max_spread):
                     wrist_tremors += 1
 
-        # --- Đánh giá Logic 1: Co giật toàn thân (khi NẰM hoặc gục) ---
+        # --- Đánh giá Logic 1: Co giật toàn thân (khi NẰM hoặc gục, hoặc bất kỳ tư thế nào ở DEMO_MODE) ---
         require_low = getattr(config, 'SEIZURE_REQUIRE_LOW_POSTURE', True)
         seizure_cond = (is_lying or not require_low) and (oscillating_parts >= getattr(config, 'SEIZURE_MIN_BODY_PARTS', 2))
 
@@ -139,7 +144,7 @@ class NeurologicalDetector:
                 self.last_seizure_emit = now
                 base_conf = min(0.95, max_reversals / max(1.0, min_reversals * 1.4))
                 extra_boost = (oscillating_parts - config.SEIZURE_MIN_BODY_PARTS) * 0.08
-                confidence = min(0.99, max(0.75, base_conf + extra_boost))
+                confidence = min(0.99, max(0.84 if demo else 0.75, base_conf + extra_boost))
 
                 return DetectionEvent(
                     event_type='seizure',
@@ -155,7 +160,8 @@ class NeurologicalDetector:
         if not is_lying and wrist_tremors > 0:
             if self.tia_active_since == 0.0:
                 self.tia_active_since = now
-            if (now - self.tia_active_since) >= 1.0 and (now - self.last_tia_emit) >= 5.0:
+            tia_req_dur = 0.4 if demo else 1.0
+            if (now - self.tia_active_since) >= tia_req_dur and (now - self.last_tia_emit) >= (3.0 if demo else 5.0):
                 self.last_tia_emit = now
                 return DetectionEvent(
                     event_type='tia_ataxia',

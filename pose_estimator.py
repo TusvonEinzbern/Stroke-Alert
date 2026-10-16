@@ -166,8 +166,12 @@ class PoseEstimator:
             dx = abs(p.nose[0] - shoulder_c[0])
             dy = abs(shoulder_c[1] - p.nose[1])
             p.body_angle = math.degrees(math.atan2(dy, dx))
-            # Nếu đầu ở trên vai rõ rệt và không gục sát đáy khung hình -> đang ngồi/đứng trước webcam
-            if shoulder_c[1] - p.nose[1] > 0.03 and p.nose[1] < 0.78:
+            demo = getattr(config, 'DEMO_MODE', False)
+            # Ở chế độ thường: chỉ cần đầu trên vai là đang ngồi.
+            # Ở chế độ DEMO: nếu nghiêng đầu/vai (< LYING_ANGLE) hoặc cúi thấp đầu (nose_y > 0.52) -> cho phép nhận diện nằm/gục ngay tại bàn!
+            if demo and (p.body_angle < config.LYING_ANGLE or p.nose[1] > 0.52 or (shoulder_c[1] - p.nose[1]) < 0.08):
+                p.height_ratio = min(p.height_ratio, 0.30)
+            elif shoulder_c[1] - p.nose[1] > 0.03 and p.nose[1] < 0.78:
                 p.height_ratio = max(p.height_ratio, 0.68)
                 p.bbox_aspect = min(p.bbox_aspect, 0.65)
 
@@ -179,14 +183,17 @@ class PoseEstimator:
             p.visibility.get('left_hip', 0.0) >= vis_th or
             p.visibility.get('right_hip', 0.0) >= vis_th
         )
-        # Nếu chỉ thấy nửa thân trên (ngồi gần webcam) và đầu ở phía trên vai bình thường -> đang ngồi
-        if not hips_visible and (p.shoulder_center[1] - p.nose[1] > 0.03) and p.nose[1] < 0.78:
-            return "sitting"
+        demo = getattr(config, 'DEMO_MODE', False)
+        if not hips_visible:
+            if demo and (p.body_angle < config.LYING_ANGLE or p.nose[1] > 0.52 or (p.shoulder_center[1] - p.nose[1]) < 0.08):
+                return "lying"
+            if (p.shoulder_center[1] - p.nose[1] > 0.03) and p.nose[1] < 0.78:
+                return "sitting"
 
         if p.height_ratio < config.CRUMPLED_HEIGHT_RATIO:
             return "lying"
         if p.body_angle < config.LYING_ANGLE and (
-                p.height_ratio < config.LYING_HEIGHT_RATIO or p.bbox_aspect > config.LYING_ASPECT_RATIO):
+                demo or p.height_ratio < config.LYING_HEIGHT_RATIO or p.bbox_aspect > config.LYING_ASPECT_RATIO):
             return "lying"
         if p.body_angle >= config.UPRIGHT_ANGLE and p.height_ratio >= config.UPRIGHT_HEIGHT_RATIO:
             return "upright"

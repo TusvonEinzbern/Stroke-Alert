@@ -50,12 +50,42 @@ class StrokeRiskEngine:
         self.held_events = []
         self.hands_up_since = 0.0
         self.upright_since = 0.0
+        self.pending_demo_event = None
 
         # Blackbox
         self.frame_buffer = collections.deque(maxlen=150)
         self.last_record_time = 0
         if not os.path.exists('static/records'):
             os.makedirs('static/records')
+
+    def trigger_demo_event(self, event_type: str):
+        """Kích hoạt nhanh sự kiện mô phỏng phục vụ trình diễn / lấy số liệu báo cáo."""
+        now = time.time()
+        if event_type == 'reset':
+            self.held_risk_level = 'normal'
+            self.held_risk_until = 0.0
+            self.held_events = []
+            self.fall_detector.reset()
+            self.seizure_detector.reset()
+            self.immobility_detector.reset()
+            self.pending_demo_event = None
+            return
+
+        presets = {
+            'fall': ('fall', 0.94, 'critical', 'Phát hiện té ngã đột ngột! Vận tốc rơi: 1.65 L/s, Góc thân: 24.5° [Demo]'),
+            'seizure': ('seizure', 0.96, 'critical', 'Phát hiện co giật toàn thân (3 bộ phận dao động mạnh, 14 lần đảo chiều) [Demo]'),
+            'tia_ataxia': ('tia_ataxia', 0.88, 'high', 'Cảnh báo Tiền Đột Quỵ (TIA): Phát hiện cổ tay rung giật mất kiểm soát tại chỗ [Demo]'),
+            'immobility': ('immobility', 0.91, 'critical', 'Nằm bất động trên sàn suốt 15 giây (độ lệch: 0.012 L) [Demo]'),
+        }
+        if event_type in presets:
+            ev_type, conf, sev, desc = presets[event_type]
+            self.pending_demo_event = DetectionEvent(
+                event_type=ev_type,
+                confidence=conf,
+                severity=sev,
+                timestamp=now,
+                description=desc
+            )
 
     def process_frame(self, frame: np.ndarray) -> dict:
         """Xử lý một frame ảnh qua toàn bộ pipeline phát hiện."""
@@ -93,6 +123,9 @@ class StrokeRiskEngine:
         immobility_event = self.immobility_detector.update(pose_data, frame)
 
         raw_events = [e for e in (fall_event, seizure_event, immobility_event) if e is not None]
+        if self.pending_demo_event is not None:
+            raw_events.append(self.pending_demo_event)
+            self.pending_demo_event = None
 
         # 2b. Kiểm tra cử chỉ hủy cảnh báo ("Tôi ổn" = giơ 2 cổ tay cao hơn mũi, hoặc tự đứng dậy vững)
         if self.status.person_detected and self._check_cancel_or_recovery(pose_data, current_time):
@@ -101,8 +134,9 @@ class StrokeRiskEngine:
             self.held_events = []
             raw_events = []
 
-        # 2c. Phân tích môi trường (chặn báo giả khi nằm trên giường/sofa, trừ co giật toàn thân)
-        env_result = self.environment_analyzer.analyze(frame, pose_data) if self.status.person_detected else {}
+        # 2c. Phân tích môi trường (chặn báo giả khi nằm trên giường/sofa, trừ co giật toàn thân hoặc khi bật DEMO_MODE)
+        demo_mode = getattr(config, 'DEMO_MODE', False)
+        env_result = self.environment_analyzer.analyze(frame, pose_data) if (self.status.person_detected and not demo_mode) else {}
 
         filtered_events = []
         for event in raw_events:
@@ -153,10 +187,11 @@ class StrokeRiskEngine:
         self.status.active_events = display_events
 
         alert_sent = False
+        db_cooldown = 1.5 if demo_mode else 3.0
         for event in events:
-            if event.severity in ('medium', 'high', 'critical'):
+            if event.severity in ('medium', 'high', 'critical') or demo_mode:
                 last_time = getattr(self, f'last_db_log_{event.event_type}', 0)
-                if current_time - last_time > 3.0:
+                if current_time - last_time > db_cooldown:
                     database.log_event(event.event_type, event.severity, event.confidence, event.description)
                     setattr(self, f'last_db_log_{event.event_type}', current_time)
             self.status.event_history.append(event.to_dict())
@@ -171,7 +206,9 @@ class StrokeRiskEngine:
                 alert_sent = True
                 self.status.total_alerts_sent += 1
 
-            if risk_level == 'critical' and (current_time - getattr(self, 'last_record_time', 0) > 60):
+            record_cooldown = 15 if demo_mode else 60
+            should_record = (risk_level == 'critical') or (demo_mode and risk_level in ('high', 'critical'))
+            if should_record and (current_time - getattr(self, 'last_record_time', 0) > record_cooldown):
                 self.last_record_time = current_time
                 frames_to_save = list(self.frame_buffer)
                 threading.Thread(target=self._save_blackbox_record, args=(frames_to_save,), daemon=True).start()
@@ -285,6 +322,11 @@ class StrokeRiskEngine:
         if pose_data and pose_data.is_detected:
             posture_label = f"Posture: {pose_data.posture.upper()} ({pose_data.body_angle:.0f} deg)"
             cv2.putText(frame, posture_label, (14, 72),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
+
+        if getattr(config, 'DEMO_MODE', False):
+            cv2.rectangle(frame, (10, 82), (245, 110), (0, 140, 255), -1)
+            cv2.putText(frame, "DEMO MODE: SENSITIVE", (18, 102),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
 
         # Thông số FPS (Top-right)

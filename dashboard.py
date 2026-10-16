@@ -72,6 +72,7 @@ def create_app(engine_ref):
                     'safe_zones': safe_zones,
                     'camera_source': camera_src,
                     'privacy_mode': getattr(app_config, 'PRIVACY_MODE', False),
+                    'demo_mode': getattr(app_config, 'DEMO_MODE', False),
                     'patient_name': getattr(app_config, 'PATIENT_NAME', ''),
                     'patient_age': getattr(app_config, 'PATIENT_AGE', ''),
                     'emergency_phone': getattr(app_config, 'EMERGENCY_PHONE', ''),
@@ -85,7 +86,12 @@ def create_app(engine_ref):
                 if not data:
                     return jsonify({'error': 'No data'})
                 
-                if 'immobility_timeout' in data:
+                if 'demo_mode' in data:
+                    app_config.set_demo_mode(bool(data['demo_mode']))
+                    if engine_ref:
+                        engine_ref.trigger_demo_event('reset')
+
+                if 'immobility_timeout' in data and not getattr(app_config, 'DEMO_MODE', False):
                     val = float(data['immobility_timeout'])
                     app_config.IMMOBILITY_SEVERITY_STEPS = [
                         (val * 0.3, "low"),
@@ -132,7 +138,17 @@ def create_app(engine_ref):
                             except Exception as e:
                                 print("Lỗi lưu config:", e)
                             
-                return jsonify({'status': 'ok'})
+                return jsonify({'status': 'ok', 'demo_mode': getattr(app_config, 'DEMO_MODE', False)})
+
+    @app.route('/api/demo_trigger', methods=['POST'])
+    def demo_trigger():
+        with lock:
+            data = request.json or {}
+            ev_type = data.get('event_type', '')
+            if engine_ref and hasattr(engine_ref, 'trigger_demo_event'):
+                engine_ref.trigger_demo_event(ev_type)
+                return jsonify({'status': 'ok', 'triggered': ev_type})
+            return jsonify({'error': 'Engine not available'}), 400
 
     @app.route('/api/heartbeat', methods=['POST'])
     def heartbeat():

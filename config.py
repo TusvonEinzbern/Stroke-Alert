@@ -199,6 +199,7 @@ LOG_FILE = os.path.join(BASE_DIR, "stroke_detection.log")
 NTFY_TOPIC = "healthguard_batan_888"
 
 PRIVACY_MODE = False  # Che mo hinh anh, chi hien thi bo xuong
+DEMO_MODE = False     # Chế độ trình diễn / bảo vệ: nới lỏng điều kiện cảnh báo để test & lấy số liệu báo cáo
 
 # --- DATA MANAGEMENT & EMAIL ---
 PATIENT_NAME = ""
@@ -207,6 +208,78 @@ EMERGENCY_PHONE = ""
 RECEIVER_EMAIL = ""
 SMTP_USER = ""
 SMTP_PASS = ""
+
+
+def set_demo_mode(enabled: bool):
+    """
+    Bật / Tắt Chế độ Trình diễn (Demo Mode):
+    - Khi BẬT (True): Nới lỏng các ngưỡng vận tốc, góc nghiêng, thời gian chờ và cho phép
+      mô phỏng co giật / té ngã / bất động ngay khi ngồi trước webcam để test nhanh & lấy số liệu báo cáo.
+    - Khi TẮT (False): Khôi phục toàn bộ ngưỡng chuẩn Y tế (Production) chống báo giả.
+    """
+    global DEMO_MODE
+    global LYING_ANGLE, FALL_VELOCITY_THRESHOLD, FALL_RECOVERY_TIMEOUT, FALL_GETUP_CONFIRM
+    global SEIZURE_FREQUENCY_MIN, SEIZURE_HYSTERESIS, SEIZURE_MIN_BODY_PARTS, SEIZURE_MIN_DURATION
+    global SEIZURE_REQUIRE_LOW_POSTURE, SEIZURE_REPEAT_INTERVAL
+    global IMMOBILITY_MOVEMENT_THRESHOLD, IMMOBILITY_SEVERITY_STEPS, IMMOBILITY_TIMEOUT
+    global CONFIDENCE_THRESHOLD, RISK_HOLD_SECONDS, ALERT_COOLDOWN
+    global CANCEL_GESTURE_SECONDS, AUTO_CANCEL_IF_UPRIGHT_SECONDS
+
+    DEMO_MODE = bool(enabled)
+    if DEMO_MODE:
+        LYING_ANGLE = 58.0
+        FALL_VELOCITY_THRESHOLD = 0.45
+        FALL_RECOVERY_TIMEOUT = 1.0
+        FALL_GETUP_CONFIRM = 0.6
+
+        SEIZURE_FREQUENCY_MIN = 1.1
+        SEIZURE_HYSTERESIS = 0.018
+        SEIZURE_MIN_BODY_PARTS = 1
+        SEIZURE_MIN_DURATION = 0.5
+        SEIZURE_REQUIRE_LOW_POSTURE = False
+        SEIZURE_REPEAT_INTERVAL = 4.0
+
+        IMMOBILITY_MOVEMENT_THRESHOLD = 0.10
+        IMMOBILITY_SEVERITY_STEPS = [
+            (2, "low"),
+            (4, "medium"),
+            (6, "high"),
+            (8, "critical"),
+        ]
+        IMMOBILITY_TIMEOUT = IMMOBILITY_SEVERITY_STEPS[0][0]
+
+        CONFIDENCE_THRESHOLD = 0.40
+        RISK_HOLD_SECONDS = 8.0
+        ALERT_COOLDOWN = 10
+        CANCEL_GESTURE_SECONDS = 1.0
+        AUTO_CANCEL_IF_UPRIGHT_SECONDS = 1.5
+    else:
+        LYING_ANGLE = 45.0
+        FALL_VELOCITY_THRESHOLD = 1.2
+        FALL_RECOVERY_TIMEOUT = 3.0
+        FALL_GETUP_CONFIRM = 1.0
+
+        SEIZURE_FREQUENCY_MIN = 2.0
+        SEIZURE_HYSTERESIS = 0.035
+        SEIZURE_MIN_BODY_PARTS = 2
+        SEIZURE_MIN_DURATION = 1.2
+        SEIZURE_REQUIRE_LOW_POSTURE = True
+        SEIZURE_REPEAT_INTERVAL = 15.0
+
+        IMMOBILITY_MOVEMENT_THRESHOLD = 0.08
+        IMMOBILITY_SEVERITY_STEPS = [
+            (3, "low"),
+            (6, "medium"),
+            (10, "high"),
+            (15, "critical"),
+        ]
+        IMMOBILITY_TIMEOUT = IMMOBILITY_SEVERITY_STEPS[0][0]
+
+        CONFIDENCE_THRESHOLD = 0.55
+        RISK_HOLD_SECONDS = 30.0
+        ALERT_COOLDOWN = 60
+        CANCEL_GESTURE_SECONDS = 2.0
+        AUTO_CANCEL_IF_UPRIGHT_SECONDS = 3.0
 
 # Auto-download models if missing
 import urllib.request

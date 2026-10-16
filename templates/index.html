@@ -222,6 +222,12 @@
 
         <!-- Right Quick Actions -->
         <div class="flex items-center gap-2 md:gap-3">
+            <!-- Quick Demo / Defense Mode Toggle Button -->
+            <button id="quick-demo-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-2" title="Bật/Tắt Chế độ Trình Diễn (Nới lỏng điều kiện cảnh báo để test & lấy số liệu bảo vệ)">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span id="quick-demo-text" class="hidden sm:inline">Trình Diễn: TẮT</span>
+            </button>
+
             <!-- Quick Privacy Toggle Button -->
             <button id="quick-privacy-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-2" title="Bật/Tắt chế độ che giấu hình ảnh thật (chỉ vẽ khung xương)">
                 <i class="fa-solid fa-ghost"></i>
@@ -260,12 +266,15 @@
                     
                     <!-- Video Top Toolbar -->
                     <div class="flex justify-between items-center mb-2 px-1">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-2.5 py-1 bg-surface border-2 border-textMain text-xs font-bold text-textMain uppercase tracking-wider flex items-center shadow-hard-sm">
                                 <span class="w-2 h-2 rounded-full bg-red-600 animate-ping mr-2 inline-block"></span>
                                 Live Feed
                             </span>
                             <span id="fps-badge" class="px-2.5 py-1 bg-background border-2 border-textMain text-xs font-bold font-mono text-textMain shadow-hard-sm">-- FPS</span>
+                            <span id="demo-badge" class="hidden px-2.5 py-1 bg-[#f59e0b] text-[#1c1917] border-2 border-textMain text-xs font-black uppercase tracking-wider shadow-hard-sm animate-pulse">
+                                <i class="fa-solid fa-flask-vial mr-1"></i> Chế Độ Trình Diễn (Nhạy Cao)
+                            </span>
                             <span id="privacy-badge" class="hidden px-2.5 py-1 bg-textMain text-surface border-2 border-textMain text-xs font-bold uppercase tracking-wider shadow-hard-sm">
                                 <i class="fa-solid fa-ghost mr-1"></i> Privacy Mode
                             </span>
@@ -280,6 +289,37 @@
                             </button>
                             <button id="btn-pip" class="btn-ui px-2.5 py-1 text-xs text-textMain" title="Thu nhỏ cửa sổ nổi trên màn hình">
                                 <i class="fa-solid fa-clone mr-1"></i> PiP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Demo / Defense Mode Control Bar (Revealed when Demo Mode is ON) -->
+                    <div id="demo-control-panel" class="hidden mb-2 p-3 bg-[#fef3c7] dark:bg-[#292524] border-2 border-textMain shadow-hard-sm flex flex-col gap-2">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div class="text-xs font-black text-[#3e2a14] dark:text-[#fef3c7] uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[#d97706]"></i>
+                                <span>Chế độ Trình Diễn / Bảo Vệ Đang Bật (Đã nới lỏng ngưỡng AI & ghi nhận số liệu nhanh)</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-[#735f48] dark:text-[#d6d3d1] uppercase">
+                                Cử chỉ: Cúi/nghiêng người = Ngã (1s) • Lắc tay = Co giật • Run cổ tay = TIA • Gục yên 6s = Bất động
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#d4c5b3] dark:border-[#44403c]">
+                            <span class="text-[10px] font-black uppercase text-textMuted mr-1">Kích hoạt nhanh (Lấy số liệu & Test):</span>
+                            <button onclick="triggerDemoEvent('fall')" class="btn-ui px-2.5 py-1 text-[11px] bg-red-600 text-white hover:bg-red-700">
+                                <i class="fa-solid fa-person-falling-burst mr-1"></i> Test Té Ngã
+                            </button>
+                            <button onclick="triggerDemoEvent('seizure')" class="btn-ui px-2.5 py-1 text-[11px] bg-purple-700 text-white hover:bg-purple-800">
+                                <i class="fa-solid fa-bolt-lightning mr-1"></i> Test Co Giật
+                            </button>
+                            <button onclick="triggerDemoEvent('tia_ataxia')" class="btn-ui px-2.5 py-1 text-[11px] bg-[#ea580c] text-white hover:bg-orange-700">
+                                <i class="fa-solid fa-hand-dots mr-1"></i> Test Tiền Đột Quỵ (TIA)
+                            </button>
+                            <button onclick="triggerDemoEvent('immobility')" class="btn-ui px-2.5 py-1 text-[11px] bg-[#d97706] text-white hover:bg-amber-700">
+                                <i class="fa-solid fa-bed-pulse mr-1"></i> Test Bất Động
+                            </button>
+                            <button onclick="triggerDemoEvent('reset')" class="btn-ui px-2.5 py-1 text-[11px] bg-surface text-textMain ml-auto">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Xóa Báo Động
                             </button>
                         </div>
                     </div>
@@ -652,6 +692,20 @@
                     <span class="text-[10px] text-textMuted font-bold uppercase">Nhập `0` cho Webcam máy tính, hoặc đường dẫn file MP4 mô phỏng.</span>
                 </div>
 
+                <!-- Demo / Defense Mode Switch -->
+                <div class="flex items-center justify-between border-t-2 border-border pt-4">
+                    <div>
+                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-flask-vial text-[#d97706]"></i> Chế Độ Trình Diễn / Bảo Vệ (Demo)
+                        </label>
+                        <p class="text-[10px] text-textMuted font-bold uppercase mt-0.5">Nới lỏng ngưỡng AI & hiện bảng nút mô phỏng để test và lấy số liệu báo cáo</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="set-demo" class="sr-only peer">
+                        <div class="w-14 h-7 bg-border border-2 border-textMain peer-focus:outline-none peer-checked:bg-[#f59e0b] after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-textMain after:border-2 after:border-textMain after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-7"></div>
+                    </label>
+                </div>
+
                 <!-- Privacy Mode Switch -->
                 <div class="flex items-center justify-between border-t-2 border-border pt-4">
                     <div>
@@ -898,6 +952,68 @@
         const valImm = document.getElementById('val-immobility');
         rangeImm.oninput = (e) => { valImm.innerText = e.target.value + 's'; };
 
+        // Demo / Defense Mode Quick Toggle Header Button
+        const quickDemoBtn = document.getElementById('quick-demo-toggle');
+        const quickDemoText = document.getElementById('quick-demo-text');
+        const setDemoCb = document.getElementById('set-demo');
+        const demoBadge = document.getElementById('demo-badge');
+        const demoControlPanel = document.getElementById('demo-control-panel');
+
+        function updateDemoUI(isDemo) {
+            setDemoCb.checked = isDemo;
+            if(isDemo) {
+                quickDemoText.innerText = "Trình Diễn: BẬT";
+                quickDemoBtn.classList.add('bg-[#f59e0b]', 'text-[#1c1917]');
+                demoBadge.classList.remove('hidden');
+                demoControlPanel.classList.remove('hidden');
+            } else {
+                quickDemoText.innerText = "Trình Diễn: TẮT";
+                quickDemoBtn.classList.remove('bg-[#f59e0b]', 'text-[#1c1917]');
+                demoBadge.classList.add('hidden');
+                demoControlPanel.classList.add('hidden');
+            }
+        }
+
+        quickDemoBtn.onclick = () => {
+            const newState = !setDemoCb.checked;
+            updateDemoUI(newState);
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ demo_mode: newState })
+            }).then(() => {
+                showToast(newState
+                    ? "Đã BẬT Chế độ Trình Diễn (Nới lỏng điều kiện cảnh báo & mở bảng Test)"
+                    : "Đã TẮT Chế độ Trình Diễn (Khôi phục ngưỡng chuẩn Y tế)");
+            });
+        };
+
+        setDemoCb.onchange = () => {
+            updateDemoUI(setDemoCb.checked);
+        };
+
+        function triggerDemoEvent(evType) {
+            fetch('/api/demo_trigger', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ event_type: evType })
+            }).then(() => {
+                if (evType === 'reset') {
+                    resolveAlert();
+                    showToast("Đã xóa trạng thái báo động hiện tại!");
+                } else {
+                    const labels = {
+                        'fall': 'Té Ngã Đột Ngột (CRITICAL)',
+                        'seizure': 'Co Giật Toàn Thân (CRITICAL)',
+                        'tia_ataxia': 'Tiền Đột Quỵ - TIA (HIGH)',
+                        'immobility': 'Bất Động Kéo Dài (CRITICAL)'
+                    };
+                    showToast("Đã kích hoạt thử nghiệm: " + (labels[evType] || evType));
+                    setTimeout(updateDashboard, 300);
+                }
+            });
+        }
+
         // Privacy Quick Toggle Header Button
         const quickPrivacyBtn = document.getElementById('quick-privacy-toggle');
         const quickPrivacyText = document.getElementById('quick-privacy-text');
@@ -942,6 +1058,7 @@
             document.getElementById('set-camera-src').value = data.camera_source !== undefined ? data.camera_source : '';
             
             updatePrivacyUI(data.privacy_mode === true);
+            updateDemoUI(data.demo_mode === true);
 
             const pName = data.patient_name || '';
             const pAge = data.patient_age || '';
@@ -991,6 +1108,7 @@
                 ntfy_topic: document.getElementById('set-ntfy').value,
                 camera_source: document.getElementById('set-camera-src').value,
                 privacy_mode: setPrivacyCb.checked,
+                demo_mode: setDemoCb.checked,
                 patient_name: document.getElementById('set-patient-name').value,
                 patient_age: document.getElementById('set-patient-age').value,
                 emergency_phone: document.getElementById('set-emergency-phone').value,
@@ -1188,16 +1306,23 @@
 
         let isCritical = false;
         
-        function resolveAlert() {
+        function resolveAlert(fromUserClick = false) {
             document.getElementById('siren-overlay').classList.remove('active');
             toggleWebSiren(false);
             isCritical = false;
             document.getElementById('btn-resolve').classList.add('hidden');
+            if (fromUserClick === true) {
+                fetch('/api/demo_trigger', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ event_type: 'reset' })
+                }).catch(()=>{});
+            }
             showToast("Đã xử lý sự cố. Còi hú đã tắt.");
         }
 
-        document.getElementById('btn-resolve').onclick = resolveAlert;
-        document.getElementById('btn-resolve-overlay').onclick = resolveAlert;
+        document.getElementById('btn-resolve').onclick = () => resolveAlert(true);
+        document.getElementById('btn-resolve-overlay').onclick = () => resolveAlert(true);
 
         function updateDashboard() {
             fetch('/api/status').then(r=>r.json()).then(data => {
