@@ -124,6 +124,8 @@ class ImmobilityDetector:
         return float(np.mean(dists)) if dists else 0.0
 
     def _is_on_floor(self, pose_data: PoseData) -> bool:
+        if pose_data.posture in ("upright", "sitting"):
+            return False
         if pose_data.posture == "lying":
             return True
         return (

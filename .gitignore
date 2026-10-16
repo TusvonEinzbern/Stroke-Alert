@@ -1,7 +1,9 @@
-﻿.venv/
+.venv/
 __pycache__/
 *.db
 *.mp4
+*.log
 records/
 legacy_v1/
 assets/
+data/

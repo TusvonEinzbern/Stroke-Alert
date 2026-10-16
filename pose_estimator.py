@@ -114,9 +114,15 @@ class PoseEstimator:
         shoulder_c, hip_c = p.shoulder_center, p.hip_center
         p.torso_center = ((shoulder_c[0] + hip_c[0]) / 2, (shoulder_c[1] + hip_c[1]) / 2)
 
+        hips_visible = (
+            p.visibility.get('left_hip', 0.0) >= vis_th or
+            p.visibility.get('right_hip', 0.0) >= vis_th
+        )
+
         # --- L: chiều dài khung xương 2D (bất biến theo khoảng cách & gần bất biến theo tư thế)
         torso_len = dist(shoulder_c, hip_c)
         head_len = dist(p.nose, shoulder_c)
+        shoulder_w = dist(p.left_shoulder, p.right_shoulder)
         leg_lens = []
         for side in ('left', 'right'):
             hip, knee, ankle = (getattr(p, f'{side}_hip'), getattr(p, f'{side}_knee'),
@@ -125,8 +131,11 @@ class PoseEstimator:
                 leg_lens.append(dist(hip, knee) + dist(knee, ankle))
         if leg_lens:
             raw_L = head_len + torso_len + max(leg_lens)
+        elif hips_visible:
+            raw_L = torso_len / TORSO_TO_L_RATIO   # Ước lượng khi thấy thân trên + hông
         else:
-            raw_L = torso_len / TORSO_TO_L_RATIO   # Ước lượng khi chỉ thấy nửa thân trên
+            # Chỉ thấy đầu & vai (ngồi gần webcam): ước lượng L từ bề rộng vai và khoảng cách đầu-vai
+            raw_L = max(shoulder_w * 2.6, head_len * 4.5, 0.45)
 
         raw_L = max(raw_L, 1e-3)
         if self.smoothed_L is None:
@@ -148,13 +157,32 @@ class PoseEstimator:
         p.bbox_aspect = bbox_w / p.body_height if p.body_height > 1e-6 else 0.0
         p.height_ratio = p.body_height / p.body_length
 
-        dx = abs(shoulder_c[0] - hip_c[0])
-        dy = abs(shoulder_c[1] - hip_c[1])
-        p.body_angle = math.degrees(math.atan2(dy, dx))
+        if hips_visible:
+            dx = abs(shoulder_c[0] - hip_c[0])
+            dy = abs(shoulder_c[1] - hip_c[1])
+            p.body_angle = math.degrees(math.atan2(dy, dx))
+        else:
+            # Khi hông khuất bên dưới khung hình webcam, tính góc trục thân trên từ mũi -> tâm vai
+            dx = abs(p.nose[0] - shoulder_c[0])
+            dy = abs(shoulder_c[1] - p.nose[1])
+            p.body_angle = math.degrees(math.atan2(dy, dx))
+            # Nếu đầu ở trên vai rõ rệt và không gục sát đáy khung hình -> đang ngồi/đứng trước webcam
+            if shoulder_c[1] - p.nose[1] > 0.03 and p.nose[1] < 0.78:
+                p.height_ratio = max(p.height_ratio, 0.68)
+                p.bbox_aspect = min(p.bbox_aspect, 0.65)
 
     @staticmethod
     def classify_posture(p: PoseData) -> str:
         """Phân loại tư thế tức thời từ góc thân, height_ratio và khung bao."""
+        vis_th = getattr(config, 'MIN_LANDMARK_VISIBILITY', 0.5)
+        hips_visible = (
+            p.visibility.get('left_hip', 0.0) >= vis_th or
+            p.visibility.get('right_hip', 0.0) >= vis_th
+        )
+        # Nếu chỉ thấy nửa thân trên (ngồi gần webcam) và đầu ở phía trên vai bình thường -> đang ngồi
+        if not hips_visible and (p.shoulder_center[1] - p.nose[1] > 0.03) and p.nose[1] < 0.78:
+            return "sitting"
+
         if p.height_ratio < config.CRUMPLED_HEIGHT_RATIO:
             return "lying"
         if p.body_angle < config.LYING_ANGLE and (

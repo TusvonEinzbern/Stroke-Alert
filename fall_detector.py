@@ -71,14 +71,18 @@ class FallDetector:
             return None
 
         velocity = self._calculate_velocity(now)
-        is_lying = (pose_data.posture == "lying") or (
-            pose_data.body_angle < config.LYING_ANGLE or
-            pose_data.bbox_aspect > config.LYING_ASPECT_RATIO or
-            h_ratio < config.CRUMPLED_HEIGHT_RATIO
-        )
-        is_upright = (pose_data.posture == "upright") or (
-            pose_data.body_angle >= config.UPRIGHT_ANGLE and h_ratio >= config.UPRIGHT_HEIGHT_RATIO
-        )
+        if pose_data.posture in ("upright", "sitting", "lying"):
+            is_lying = (pose_data.posture == "lying")
+            is_upright = (pose_data.posture in ("upright", "sitting"))
+        else:
+            is_lying = (
+                pose_data.body_angle < config.LYING_ANGLE or
+                pose_data.bbox_aspect > config.LYING_ASPECT_RATIO or
+                h_ratio < config.CRUMPLED_HEIGHT_RATIO
+            )
+            is_upright = (
+                pose_data.body_angle >= config.UPRIGHT_ANGLE and h_ratio >= config.UPRIGHT_HEIGHT_RATIO
+            )
 
         # Thresholds
         vel_thresh = getattr(config, 'FALL_VELOCITY_THRESHOLD', 1.2)
