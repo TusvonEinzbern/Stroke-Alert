@@ -26,7 +26,7 @@ def _float_env(name: str):
 # ╔══════════════════════════════════════════════════════════╗
 # ║                    CAMERA SETTINGS                       ║
 # ╚══════════════════════════════════════════════════════════╝
-CAMERA_SOURCE = 0
+CAMERA_SOURCE = "rtsp://admin:admin123456@192.168.100.249:8554/profile0"
 # "0" = webcam mặc định, "1" = webcam thứ 2,
 # "rtsp://admin:password@192.168.1.100:554/stream" = IP camera,
 # "video.mp4" = file video (dùng để thử nghiệm với dataset té ngã)

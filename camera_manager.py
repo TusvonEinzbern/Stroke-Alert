@@ -29,57 +29,71 @@ class CameraManager:
     def _grab_loop(self):
         """Vòng lặp đọc khung hình liên tục trong luồng nền để tránh nghẽn I/O."""
         fail_streak = 0
+        is_stream_url = isinstance(self.active_source, str) and (
+            self.active_source.startswith("rtsp://") or self.active_source.startswith("http://") or self.active_source.startswith("https://")
+        )
         while self.running:
             if self.cap is None or not self.cap.isOpened():
                 time.sleep(0.05)
                 continue
 
             ret, frame = self.cap.read()
-            if not ret and isinstance(self.active_source, str):
-                # Vòng lặp cho video file mô phỏng
+            if not ret and isinstance(self.active_source, str) and not is_stream_url:
+                # Vòng lặp cho video file mô phỏng (.mp4)
                 self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                 ret, frame = self.cap.read()
 
             if ret and frame is not None and frame.size > 0:
                 fail_streak = 0
+                # Thu nhỏ frame RTSP HD (1280x720) về kích thước chuẩn để MediaPipe đạt FPS tối đa
+                h, w = frame.shape[:2]
+                if w > config.CAMERA_WIDTH:
+                    new_h = int(h * (config.CAMERA_WIDTH / w))
+                    frame = cv2.resize(frame, (config.CAMERA_WIDTH, new_h))
                 with self.lock:
                     self.latest_success = True
                     self.latest_frame = frame
             else:
                 fail_streak += 1
-                # Nếu camera ngoài bị rút đột ngột (lỗi đọc liên tiếp > 60 lần ~ 2 giây) -> tự lùi về cam 0
-                if fail_streak > 60 and self.active_source != 0:
-                    logger.warning(f"Mất tín hiệu từ nguồn camera {self.active_source}, tự động chuyển về camera 0.")
-                    self.source = 0
+                # Nếu camera ngoài mất kết nối lâu (> 150 lần) -> thử kết nối lại hoặc lùi về cam 0
+                if fail_streak > 150 and self.active_source != 0:
+                    logger.warning(f"Mất tín hiệu từ nguồn camera {self.active_source}, đang kết nối lại...")
                     threading.Thread(target=self.connect, daemon=True).start()
                     break
 
-            time.sleep(0.005)
+            time.sleep(0.002)
 
     def _try_open_single(self, src):
         """Thử mở một nguồn camera cụ thể với nhiều backend và đọc kiểm tra 1 frame thực tế."""
+        is_url = isinstance(src, str) and (src.startswith("rtsp://") or src.startswith("http://") or src.startswith("https://"))
         if isinstance(src, int):
             backends = [cv2.CAP_DSHOW, cv2.CAP_MSMF, cv2.CAP_ANY]
         else:
-            backends = [cv2.CAP_ANY]
+            backends = [cv2.CAP_FFMPEG, cv2.CAP_ANY]
 
         for backend in backends:
             cap = None
             try:
-                cap = cv2.VideoCapture(src, backend) if isinstance(src, int) else cv2.VideoCapture(src)
+                cap = cv2.VideoCapture(src, backend)
                 if not cap or not cap.isOpened():
                     if cap:
                         cap.release()
                     continue
 
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.CAMERA_WIDTH)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.CAMERA_HEIGHT)
-                cap.set(cv2.CAP_PROP_FPS, config.CAMERA_FPS)
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                if not is_url:
+                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.CAMERA_WIDTH)
+                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.CAMERA_HEIGHT)
+                    cap.set(cv2.CAP_PROP_FPS, config.CAMERA_FPS)
 
-                # Đọc thử vài frame đầu (một số USB webcam cần 2-3 frame để khởi động cảm biến)
-                for _ in range(4):
+                # Đọc thử vài frame đầu
+                for _ in range(5):
                     ret, frame = cap.read()
                     if ret and frame is not None and frame.size > 0:
+                        h, w = frame.shape[:2]
+                        if w > config.CAMERA_WIDTH:
+                            new_h = int(h * (config.CAMERA_WIDTH / w))
+                            frame = cv2.resize(frame, (config.CAMERA_WIDTH, new_h))
                         return cap, frame
                     time.sleep(0.05)
 
@@ -106,11 +120,10 @@ class CameraManager:
         src = int(raw_src) if str(raw_src).strip().isdigit() else str(raw_src).strip()
 
         # Danh sách ứng viên cần thử:
-        # Trên laptop có Windows Hello (như ACER IR User Facing), index 1 thường là camera hồng ngoại
-        # nên camera USB cắm ngoài có thể bị đẩy sang index 2 hoặc 3.
+        # Nếu chọn 1 (camera ngoài), thử cổng USB 1, 2, 3 VÀ tự động thử luồng RTSP của Camera AOC Wi-Fi trong mạng!
         candidates = [src]
         if isinstance(src, int) and src >= 1:
-            for alt in (1, 2, 3):
+            for alt in (1, 2, 3, "rtsp://admin:admin123456@192.168.100.249:8554/profile0"):
                 if alt not in candidates:
                     candidates.append(alt)
 
