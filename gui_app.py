@@ -115,10 +115,9 @@ class StrokeDetectionApp(ctk.CTk):
         
         instructions = """CHÀO MỪNG BẠN ĐẾN VỚI AI STROKE DETECTION (Phiên bản App Desktop)
 
-Hệ thống được thiết kế chuyên nghiệp với các thuật toán học máy (MediaPipe) để phân tích cử động cơ thể và đưa ra cảnh báo sớm về các nguy cơ đột quỵ như:
-1. Té ngã đột ngột.
-2. Co giật cục bộ.
-3. Nằm bất động trên sàn nhà quá thời gian an toàn.
+Hệ thống được thiết kế chuyên nghiệp với các thuật toán học máy (MediaPipe) để phân tích chuyển động cơ thể và đưa ra cảnh báo đột quỵ dựa trên:
+1. Phân tích chuyển động té ngã đột ngột.
+2. Phân tích nằm bất động trên sàn nhà quá thời gian an toàn (đặc biệt là bất động sau khi ngã).
 
 ⚙️ CÁCH SỬ DỤNG:
 - Cột bên trái: Bấm "Khởi động" để bật camera và bắt đầu quá trình giám sát AI.

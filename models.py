@@ -99,9 +99,9 @@ class PoseData:
 class DetectionEvent:
     """
     Một sự kiện phát hiện bất thường.
-    Được tạo bởi các detector khi phát hiện dấu hiệu nguy hiểm.
+    Được tạo bởi các detector khi phát hiện dấu hiệu nguy hiểm (té ngã, bất động).
     """
-    event_type: str              # 'fall', 'seizure', 'immobility'
+    event_type: str              # 'fall', 'immobility'
     confidence: float            # 0.0 - 1.0
     severity: str                # 'low', 'medium', 'high', 'critical'
     timestamp: float = field(default_factory=time.time)
@@ -141,7 +141,6 @@ class AlertInfo:
         }
         event_name = {
             'fall': 'NGÃ ĐỘT NGỘT',
-            'seizure': 'CO GIẬT',
             'immobility': 'BẤT ĐỘNG TRÊN SÀN'
         }
 
@@ -150,7 +149,7 @@ class AlertInfo:
         time_str = time.strftime('%H:%M:%S', time.localtime(self.event.timestamp))
 
         msg = (
-            f"{emoji} CẢNH BÁO NGUY CƠ ĐỘT QUỴ {emoji}\n"
+            f"{emoji} CẢNH BÁO ĐỘT QUỴ {emoji}\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"📋 Loại sự kiện: {name}\n"
             f"📊 Mức độ: {self.event.severity.upper()}\n"

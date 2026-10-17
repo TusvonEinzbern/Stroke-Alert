@@ -78,21 +78,6 @@ FALL_GETUP_CONFIRM = 1.0              # Phải đứng thẳng liên tục ≥ 1
 FALL_LOST_TIMEOUT = 5.0               # Mất dấu người ngay sau khi rơi nhanh quá 5 giây → cảnh báo
 
 # ╔══════════════════════════════════════════════════════════╗
-# ║                SEIZURE DETECTION                         ║
-# ║  Co giật = tay/chân dao động nhịp nhàng, tần số cao,     ║
-# ║  trong khi thân người nằm yên một chỗ                    ║
-# ╚══════════════════════════════════════════════════════════╝
-SEIZURE_WINDOW_SECONDS = 3.0          # Cửa sổ trượt phân tích (giây)
-SEIZURE_FREQUENCY_MIN = 2.0           # Tần số dao động tối thiểu (Hz)
-SEIZURE_HYSTERESIS = 0.035            # Biên độ đảo chiều tối thiểu (L) - lọc nhiễu rung landmark
-SEIZURE_MIN_BODY_PARTS = 2            # Số bộ phận dao động đồng thời tối thiểu
-SEIZURE_MIN_DURATION = 1.2            # Phải kéo dài thêm ≥ 1.2 giây mới xác nhận
-SEIZURE_MAX_TORSO_SHIFT = 0.25        # Thân di chuyển > 0.25 L trong cửa sổ → đang đi lại, không phải co giật
-SEIZURE_REQUIRE_LOW_POSTURE = True    # Chỉ xét khi nằm/gục → loại bỏ vỗ tay, tập thể dục, đi bộ
-SEIZURE_MIN_FPS = 8.0                 # FPS thấp hơn → không đủ dữ liệu để đo tần số
-SEIZURE_REPEAT_INTERVAL = 15.0        # Co giật kéo dài → phát lại sự kiện mỗi 15 giây
-
-# ╔══════════════════════════════════════════════════════════╗
 # ║              IMMOBILITY DETECTION                        ║
 # ║  Nằm bất động (ngoài giường/sofa) → leo thang theo thời gian ║
 # ╚══════════════════════════════════════════════════════════╝
@@ -138,7 +123,7 @@ RISK_HOLD_SECONDS = 30.0              # Giữ mức rủi ro trên màn hình tr
 # ╚══════════════════════════════════════════════════════════╝
 ALERT_COOLDOWN = 60                   # Giây giữa 2 cảnh báo CÙNG LOẠI (mức nặng hơn thì gửi ngay)
 ALERT_CONFIRM_SECONDS = 15            # Đếm ngược trước khi gửi: còi tại chỗ, người dùng có thể hủy
-ALERT_IMMEDIATE_TYPES = {"seizure"}   # Các loại gửi NGAY, không đếm ngược
+ALERT_IMMEDIATE_TYPES = {"fall"}      # Các loại gửi NGAY, không đếm ngược
 CANCEL_GESTURE_SECONDS = 2.0          # Giơ 2 tay lên quá đầu trong 2 giây = "Tôi ổn" → hủy cảnh báo
 AUTO_CANCEL_IF_UPRIGHT_SECONDS = 3.0  # Đứng dậy vững trong 3 giây khi đang đếm ngược → hủy
 SEND_INFO_NOTIFICATIONS = True        # Gửi tin "thông tin" (ngã nhưng đã dậy, hủy cảnh báo, mất camera)
@@ -214,13 +199,11 @@ def set_demo_mode(enabled: bool):
     """
     Bật / Tắt Chế độ Trình diễn (Demo Mode):
     - Khi BẬT (True): Nới lỏng các ngưỡng vận tốc, góc nghiêng, thời gian chờ và cho phép
-      mô phỏng co giật / té ngã / bất động ngay khi ngồi trước webcam để test nhanh & lấy số liệu báo cáo.
+      mô phỏng té ngã / bất động ngay khi ngồi trước webcam để test nhanh & lấy số liệu báo cáo.
     - Khi TẮT (False): Khôi phục toàn bộ ngưỡng chuẩn Y tế (Production) chống báo giả.
     """
     global DEMO_MODE
     global LYING_ANGLE, FALL_VELOCITY_THRESHOLD, FALL_RECOVERY_TIMEOUT, FALL_GETUP_CONFIRM
-    global SEIZURE_FREQUENCY_MIN, SEIZURE_HYSTERESIS, SEIZURE_MIN_BODY_PARTS, SEIZURE_MIN_DURATION
-    global SEIZURE_REQUIRE_LOW_POSTURE, SEIZURE_REPEAT_INTERVAL
     global IMMOBILITY_MOVEMENT_THRESHOLD, IMMOBILITY_SEVERITY_STEPS, IMMOBILITY_TIMEOUT
     global CONFIDENCE_THRESHOLD, RISK_HOLD_SECONDS, ALERT_COOLDOWN
     global CANCEL_GESTURE_SECONDS, AUTO_CANCEL_IF_UPRIGHT_SECONDS
@@ -231,13 +214,6 @@ def set_demo_mode(enabled: bool):
         FALL_VELOCITY_THRESHOLD = 0.45
         FALL_RECOVERY_TIMEOUT = 1.0
         FALL_GETUP_CONFIRM = 0.6
-
-        SEIZURE_FREQUENCY_MIN = 1.1
-        SEIZURE_HYSTERESIS = 0.018
-        SEIZURE_MIN_BODY_PARTS = 1
-        SEIZURE_MIN_DURATION = 0.5
-        SEIZURE_REQUIRE_LOW_POSTURE = False
-        SEIZURE_REPEAT_INTERVAL = 4.0
 
         IMMOBILITY_MOVEMENT_THRESHOLD = 0.10
         IMMOBILITY_SEVERITY_STEPS = [
@@ -258,13 +234,6 @@ def set_demo_mode(enabled: bool):
         FALL_VELOCITY_THRESHOLD = 1.2
         FALL_RECOVERY_TIMEOUT = 3.0
         FALL_GETUP_CONFIRM = 1.0
-
-        SEIZURE_FREQUENCY_MIN = 2.0
-        SEIZURE_HYSTERESIS = 0.035
-        SEIZURE_MIN_BODY_PARTS = 2
-        SEIZURE_MIN_DURATION = 1.2
-        SEIZURE_REQUIRE_LOW_POSTURE = True
-        SEIZURE_REPEAT_INTERVAL = 15.0
 
         IMMOBILITY_MOVEMENT_THRESHOLD = 0.08
         IMMOBILITY_SEVERITY_STEPS = [

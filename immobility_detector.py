@@ -100,12 +100,13 @@ class ImmobilityDetector:
         base_conf = 0.60 + 0.35 * min(1.0, duration / max(max_step, 1.0))
         confidence = min(0.98, base_conf)
 
+        prefix = "CẢNH BÁO ĐỘT QUỴ: " if severity in ('high', 'critical') else "Cảnh báo bất động: "
         return DetectionEvent(
             event_type='immobility',
             confidence=confidence,
             severity=severity,
             timestamp=now,
-            description=f"Nằm bất động trên sàn suốt {int(duration)} giây (độ lệch: {displacement_L:.3f} L)."
+            description=f"{prefix}Nằm bất động trên sàn suốt {int(duration)} giây (độ lệch: {displacement_L:.3f} L)."
         )
 
     def _calculate_anchor_displacement(self, current: PoseData) -> float:

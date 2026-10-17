@@ -52,7 +52,7 @@ class FallDetector:
                         confidence=0.85,
                         severity='critical',
                         timestamp=now,
-                        description=f"Phát hiện rơi nhanh ({self.peak_velocity:.2f} L/s) rồi mất dấu khỏi khung hình quá {lost_timeout:.0f}s!"
+                        description=f"CẢNH BÁO ĐỘT QUỴ: Phát hiện rơi nhanh ({self.peak_velocity:.2f} L/s) rồi mất dấu khỏi khung hình quá {lost_timeout:.0f}s!"
                     )
             return None
 
@@ -139,7 +139,7 @@ class FallDetector:
                         confidence=final_conf,
                         severity='critical' if final_conf >= 0.8 else 'high',
                         timestamp=now,
-                        description=f"Phát hiện té ngã đột ngột! Vận tốc rơi: {self.peak_velocity:.2f} L/s, Góc thân: {pose_data.body_angle:.1f}°"
+                        description=f"CẢNH BÁO ĐỘT QUỴ: Phát hiện té ngã đột ngột! Vận tốc rơi: {self.peak_velocity:.2f} L/s, Góc thân: {pose_data.body_angle:.1f}°"
                     )
 
         elif self.state == "CONFIRMED_FALL":

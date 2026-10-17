@@ -1,1389 +1,1479 @@
 <!DOCTYPE html>
-<html lang="vi" class="light">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HealthGuard AI - Dự án Nhập Môn của Người Bất An</title>
     <link rel="icon" type="image/x-icon" href="/static/icon.ico">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'] },
-                    colors: {
-                        primary: 'var(--primary)',
-                        surface: 'var(--surface)',
-                        background: 'var(--background)',
-                        border: 'var(--border)',
-                        textMain: 'var(--text-main)',
-                        textMuted: 'var(--text-muted)',
-                        accent: 'var(--accent)',
-                    },
-                    boxShadow: {
-                        'hard': '4px 4px 0px 0px var(--text-main)',
-                        'hard-sm': '2px 2px 0px 0px var(--text-main)',
-                        'hard-lg': '6px 6px 0px 0px var(--text-main)',
-                    }
-                }
-            }
-        }
+        // Áp theme trước khi render để tránh nháy màn hình
+        if (localStorage.getItem('hg-theme') === 'light') document.documentElement.classList.add('light');
     </script>
     <style>
+        /* ============ DESIGN TOKENS ============ */
         :root {
-            /* Light Mode (Beige/Coffee) */
-            --primary: #a88661;
-            --surface: #fbf9f6;
-            --background: #efe9e1;
-            --border: #d4c5b3;
-            --text-main: #3e2a14;
-            --text-muted: #735f48;
-            --accent: #10b981;
-            --grid-color: #d4c5b3;
+            --bg: #0a0e16;
+            --surface: #111827;
+            --surface-2: #161f30;
+            --surface-3: #1e293b;
+            --hover: rgba(148, 163, 184, .08);
+            --border: rgba(148, 163, 184, .12);
+            --border-strong: rgba(148, 163, 184, .24);
+            --text: #e6ebf5;
+            --muted: #8b97ad;
+            --primary: #22d3ee;
+            --primary-2: #6366f1;
+            --primary-soft: rgba(34, 211, 238, .12);
+            --ok: #10b981;     --ok-soft: rgba(16, 185, 129, .14);
+            --warn: #f59e0b;   --warn-soft: rgba(245, 158, 11, .14);
+            --orange: #f97316; --orange-soft: rgba(249, 115, 22, .14);
+            --danger: #ef4444; --danger-soft: rgba(239, 68, 68, .14);
+            --glow-1: rgba(34, 211, 238, .08);
+            --glow-2: rgba(99, 102, 241, .10);
+            --sidebar-bg: rgba(13, 18, 29, .85);
+            --topbar-bg: rgba(10, 14, 22, .72);
+            --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 10px 30px -15px rgba(0, 0, 0, .6);
+            --radius: 6px;
+            --sidebar-w: 250px;
+            color-scheme: dark;
         }
-        
-        .dark {
-            /* Dark Mode (Espresso/Amber) */
-            --primary: #d97706; 
-            --surface: #1c1917; 
-            --background: #0c0a09; 
-            --border: #44403c; 
-            --text-main: #fef3c7; 
-            --text-muted: #d6d3d1; 
-            --accent: #f59e0b; 
-            --grid-color: #292524;
+        html.light {
+            --bg: #f3f5fa;
+            --surface: #ffffff;
+            --surface-2: #f6f8fc;
+            --surface-3: #e7ebf3;
+            --hover: rgba(15, 23, 42, .05);
+            --border: rgba(15, 23, 42, .08);
+            --border-strong: rgba(15, 23, 42, .16);
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #0891b2;
+            --primary-2: #4f46e5;
+            --primary-soft: rgba(8, 145, 178, .10);
+            --glow-1: rgba(8, 145, 178, .08);
+            --glow-2: rgba(79, 70, 229, .07);
+            --sidebar-bg: rgba(255, 255, 255, .85);
+            --topbar-bg: rgba(243, 245, 250, .8);
+            --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px -18px rgba(15, 23, 42, .18);
+            color-scheme: light;
         }
 
+        /* ============ BASE ============ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background-color: var(--background);
-            color: var(--text-main);
-            background-image: 
-                linear-gradient(var(--grid-color) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-            background-size: 36px 36px;
-            transition: background-color 0.3s, color 0.3s;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--bg); color: var(--text);
+            font-size: 14px; line-height: 1.5; min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color .25s, color .25s;
         }
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(1100px 600px at 0% -10%, var(--glow-1), transparent 60%),
+                radial-gradient(900px 520px at 110% 0%, var(--glow-2), transparent 60%);
+        }
+        button, input { font: inherit; color: inherit; }
+        a { color: inherit; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+        .muted { color: var(--muted); }
+        .hidden { display: none !important; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; border: 2px solid transparent; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background-color: var(--border-strong); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-        .card-ui {
-            background-color: var(--surface);
-            border: 2px solid var(--text-main);
-            box-shadow: 4px 4px 0px 0px var(--text-main);
-            transition: all 0.2s ease;
+        /* ============ LAYOUT ============ */
+        .app { position: relative; z-index: 1; display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+        .sidebar {
+            position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px;
+            padding: 20px 14px; border-right: 1px solid var(--border);
+            background: var(--sidebar-bg); backdrop-filter: blur(14px);
         }
-        
-        .btn-ui {
-            background-color: var(--surface);
-            border: 2px solid var(--text-main);
-            font-weight: 700;
-            text-transform: uppercase;
-            box-shadow: 2px 2px 0px 0px var(--text-main);
-            transition: all 0.1s ease;
+        .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 18px; }
+        .brand-logo { width: 42px; height: 42px; border-radius: 6px; padding: 2px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); flex-shrink: 0; }
+        .brand-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; background: var(--surface); display: block; }
+        .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+        .brand p { font-size: 11px; color: var(--muted); }
+        .ver { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(34, 211, 238, .25); }
+        .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px;
+            border: 1px solid transparent; border-radius: 4px; background: none; color: var(--muted);
+            font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+            position: relative;
         }
-        .btn-ui:hover {
-            transform: translate(-1px, -1px);
-            box-shadow: 3px 3px 0px 0px var(--text-main);
-        }
-        .btn-ui:active {
-            transform: translate(2px, 2px);
-            box-shadow: 0px 0px 0px 0px var(--text-main) !important;
-        }
+        .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-item:hover { background: var(--hover); color: var(--text); }
+        .nav-item.active { background: var(--primary-soft); color: var(--text); font-weight: 600; border-color: rgba(34, 211, 238, .22); }
+        .nav-item.active i { color: var(--primary); }
+        .nav-item.active::before { content: ''; position: absolute; left: -15px; top: 6px; bottom: 6px; width: 3px; border-radius: 0; background: var(--primary); }
+        .nav-item .count { margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 3px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; }
+        .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+        .sys-card { padding: 14px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+        .sys-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+        .sys-row + .sys-row { margin-top: 6px; }
+        .sys-row b { color: var(--text); font-weight: 600; }
 
-        .nav-tab-btn {
-            border: 2px solid var(--text-main);
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            transition: all 0.15s ease;
+        .main { min-width: 0; display: flex; flex-direction: column; }
+        .topbar {
+            position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 14px;
+            padding: 14px 28px; border-bottom: 1px solid var(--border);
+            background: var(--topbar-bg); backdrop-filter: blur(14px);
         }
-        .nav-tab-btn.active {
-            background-color: var(--text-main);
-            color: var(--surface);
-            box-shadow: 3px 3px 0px 0px var(--primary);
-        }
-        .nav-tab-btn:not(.active) {
-            background-color: var(--surface);
-            color: var(--text-main);
-            box-shadow: 2px 2px 0px 0px var(--text-main);
-        }
-        .nav-tab-btn:not(.active):hover {
-            background-color: var(--border);
-        }
+        .page-title h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+        .page-title p { font-size: 12px; color: var(--muted); }
+        .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .clock { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); padding: 0 6px; }
+        .page { padding: 24px 28px 40px; flex: 1; }
+        .view { display: none; }
+        .view.active { display: block; animation: fadeUp .3s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-        .pulse-indicator { animation: pulse-op 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        @keyframes pulse-op { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        /* ============ COMPONENTS ============ */
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .card-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+        .ic { width: 32px; height: 32px; border-radius: 4px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-size: 13px; flex-shrink: 0; border: 1px solid rgba(34, 211, 238, .18); }
+        .card-body { padding: 18px; }
+        .stack { display: flex; flex-direction: column; gap: 20px; }
 
-        /* Splash Screen */
-        #splash-screen {
-            position: fixed; inset: 0; background-color: var(--background);
-            z-index: 9999; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            transition: opacity 0.8s ease-out;
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--border-strong);
+            background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px;
+            cursor: pointer; white-space: nowrap; text-decoration: none;
+            transition: background .15s, border-color .15s, box-shadow .15s, transform .06s, filter .15s;
         }
+        .btn:hover { background: var(--hover); border-color: var(--primary); }
+        .btn:active { transform: translateY(1px); }
+        .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 4px; }
+        .btn-lg { height: 46px; font-size: 14px; border-radius: 4px; }
+        .btn-icon { width: 36px; padding: 0; }
+        .btn-block { width: 100%; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; color: #fff; box-shadow: 0 8px 22px -10px var(--primary); }
+        .btn-primary:hover { background: linear-gradient(135deg, var(--primary), var(--primary-2)); filter: brightness(1.08); border-color: transparent; }
+        .btn-danger { background: var(--danger); border-color: transparent; color: #fff; }
+        .btn-danger:hover { background: #dc2626; border-color: transparent; }
+        .btn-warn { background: var(--warn); border-color: transparent; color: #1c1917; }
+        .btn-warn:hover { background: #d97706; border-color: transparent; }
+        .btn-outline-danger { color: var(--danger); }
+        .btn-outline-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+        .btn.toggle .state-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--surface-3); border: 1px solid var(--border-strong); }
+        .btn.toggle.on { background: var(--primary-soft); border-color: var(--primary); }
+        .btn.toggle.on .state-dot { background: var(--primary); border-color: transparent; box-shadow: 0 0 8px var(--primary); }
+        .btn.toggle.on.warn { background: var(--warn-soft); border-color: var(--warn); }
+        .btn.toggle.on.warn .state-dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
 
-        /* Fullscreen Siren Alert */
-        #siren-overlay {
-            position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-            box-shadow: inset 0 0 100px rgba(220, 38, 38, 0.85);
-            border: 16px solid rgba(220, 38, 38, 0.9);
-            background-color: rgba(220, 38, 38, 0.15);
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; transition: opacity 0.3s;
-        }
-        #siren-overlay.active {
-            opacity: 1; animation: flash-siren 0.8s infinite alternate;
-        }
-        @keyframes flash-siren { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+        .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+        .chip.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(16, 185, 129, .3); }
+        .chip.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(245, 158, 11, .3); }
+        .chip.danger { color: var(--danger); background: var(--danger-soft); border-color: rgba(239, 68, 68, .3); }
+        .chip.primary { color: var(--primary); background: var(--primary-soft); border-color: rgba(34, 211, 238, .3); }
+        .dot { width: 8px; height: 8px; border-radius: 2px; background: currentColor; display: inline-block; flex-shrink: 0; }
+        .dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; } 50% { opacity: .55; box-shadow: 0 0 0 4px transparent; } }
 
-        /* Canvas for Safe Zones */
-        #canvas-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 20;
+        .status-pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(16, 185, 129, .3); }
+        .status-pill.offline { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, .3); }
+
+        .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+        .empty i { font-size: 34px; opacity: .35; display: block; margin-bottom: 10px; }
+
+        /* Form */
+        .field { display: flex; flex-direction: column; gap: 8px; }
+        .field label, .label { font-size: 12px; font-weight: 600; color: var(--text); }
+        .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+        .input {
+            width: 100%; height: 42px; padding: 0 14px; border-radius: 4px;
+            border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+            outline: none; transition: border-color .15s, box-shadow .15s;
         }
+        .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+        .input-wrap { position: relative; }
+        .input-wrap .input { padding-right: 44px; }
+        .input-wrap button { position: absolute; right: 4px; top: 4px; height: 34px; width: 36px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 4px; }
+        .input-wrap button:hover { color: var(--text); background: var(--hover); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; display: inline-block; }
+        .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .switch span { position: absolute; inset: 0; cursor: pointer; border-radius: 4px; background: var(--surface-3); border: 1px solid var(--border-strong); transition: background .2s; }
+        .switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 2px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s; }
+        .switch input:checked + span { background: var(--primary); border-color: var(--primary); }
+        .switch.warn input:checked + span { background: var(--warn); border-color: var(--warn); }
+        .switch input:checked + span::after { transform: translateX(20px); }
+        .switch input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+        .setting-row h4 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 2px; background: var(--surface-3); outline: none; cursor: pointer; }
+        .range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 18px; border-radius: 2px; background: var(--primary); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--primary); }
+        .callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: 4px; border-left: 3px solid var(--primary); font-size: 12px; line-height: 1.55; background: var(--primary-soft); color: var(--text); }
+        .callout i { color: var(--primary); margin-top: 2px; }
+
+        /* ============ LIVE VIEW ============ */
+        .grid-live { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+        .video-card { padding: 12px; }
+        .video-wrap { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; border: 1px solid var(--border); overflow: hidden; user-select: none; }
+        .video-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        #canvas-overlay { position: absolute; pointer-events: none; z-index: 5; touch-action: none; }
         #canvas-overlay.drawing-mode { pointer-events: auto; cursor: crosshair; }
-        
-        /* Timeline line */
-        .timeline-line::before {
-            content: ''; position: absolute; top: 0; bottom: 0;
-            left: 23px; width: 3px; background-color: var(--border);
-        }
+        .hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; z-index: 6; pointer-events: none; }
+        .hud > * { pointer-events: auto; }
+        .hud.top { top: 12px; }
+        .hud.bottom { bottom: 12px; align-items: flex-end; }
+        .hud-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .hud .chip, .hud .btn { background: rgba(8, 10, 16, .75); color: #f1f5f9; border-color: rgba(255,255,255,.16); backdrop-filter: blur(8px); }
+        .hud .btn:hover { background: rgba(8, 10, 16, .92); border-color: var(--primary); }
+        .hud .chip.live .dot { background: #ef4444; }
+        .hud .chip.warnc { background: rgba(245, 158, 11, .92); color: #1c1917; border-color: transparent; }
+        .video-wrap::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, rgba(0,0,0,.5)); pointer-events: none; z-index: 4; }
+        .stream-lost { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; text-align: center; color: #cbd5e1; background: radial-gradient(circle, #111827, #000); }
+        .stream-lost i { font-size: 38px; opacity: .5; margin-bottom: 10px; }
+        .banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+        .banner.warn { background: var(--warn-soft); color: var(--text); border: 1px solid rgba(245,158,11,.35); border-left: 3px solid var(--warn); }
+        .banner.warn i.lead { color: var(--warn); }
+        .demo-panel { padding: 14px; border-radius: 4px; margin-bottom: 12px; background: var(--warn-soft); border: 1px solid rgba(245,158,11,.35); border-left: 3px solid var(--warn); }
+        .demo-panel .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .demo-panel .title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .demo-panel .title i { color: var(--warn); }
+        .demo-panel .desc { font-size: 12px; color: var(--muted); margin: 4px 0 12px; }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--background); }
-        ::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid var(--text-main); }
-        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+        /* Risk card */
+        .risk-card { --risk: var(--ok); --risk-soft: var(--ok-soft); overflow: hidden; position: relative; }
+        .risk-card[data-level="low"] { --risk: var(--warn); --risk-soft: var(--warn-soft); }
+        .risk-card[data-level="medium"] { --risk: var(--orange); --risk-soft: var(--orange-soft); }
+        .risk-card[data-level="high"] { --risk: var(--danger); --risk-soft: var(--danger-soft); }
+        .risk-card[data-level="critical"] { --risk: #dc2626; --risk-soft: rgba(220, 38, 38, .2); animation: critGlow 1s ease-in-out infinite alternate; border-color: #dc2626; }
+        @keyframes critGlow { from { box-shadow: 0 0 0 0 rgba(220,38,38,.0); } to { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
+        .risk-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 160px; background: radial-gradient(260px 140px at 50% 0%, var(--risk-soft), transparent 70%); pointer-events: none; transition: background .4s; }
+        .risk-body { position: relative; padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .ring { position: relative; width: 170px; height: 170px; }
+        .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ring circle { fill: none; stroke-width: 10; stroke-linecap: butt; }
+        .ring-track { stroke: var(--surface-3); }
+        .ring-fill { stroke: var(--risk); stroke-dasharray: 326.73; stroke-dashoffset: 287.5; transition: stroke-dashoffset .7s cubic-bezier(.4,0,.2,1), stroke .4s; filter: drop-shadow(0 0 6px var(--risk)); }
+        .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+        .ring-center i { font-size: 22px; color: var(--risk); margin-bottom: 4px; transition: color .4s; }
+        #risk-badge { font-size: 20px; font-weight: 800; letter-spacing: .02em; }
+        #risk-code { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+        #risk-description { margin-top: 14px; font-size: 13px; color: var(--muted); font-weight: 500; min-height: 20px; }
+        .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; margin-top: 16px; }
+        .levels span { height: 6px; border-radius: 1px; background: var(--surface-3); transition: background .3s; }
+        .levels span.lit { background: var(--risk); }
+        .levels-label { display: flex; justify-content: space-between; width: 100%; font-size: 10px; color: var(--muted); margin-top: 6px; font-weight: 600; letter-spacing: .04em; }
+        #btn-resolve { margin-top: 16px; animation: bounce 1s ease-in-out infinite; }
+        @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .risk-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+        .risk-foot > div { padding: 12px 16px; }
+        .risk-foot > div + div { border-left: 1px solid var(--border); }
+        .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
+        .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+        .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .tile { padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .tile .stat-value { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+        .tile .stat-value .dot { width: 9px; height: 9px; }
+
+        .patient { display: flex; align-items: center; gap: 14px; }
+        .avatar { width: 48px; height: 48px; border-radius: 6px; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); flex-shrink: 0; }
+        .patient h3 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+        .patient .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+        .link-btn { border: 0; background: none; color: var(--primary); font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; }
+        .link-btn:hover { background: var(--primary-soft); }
+        .channels { display: flex; flex-direction: column; gap: 8px; }
+        .channel { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+        .channel .ic { width: 30px; height: 30px; }
+        .channel .name { font-size: 13px; font-weight: 600; }
+        .channel .sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+        .channel .chip { margin-left: auto; }
+
+        /* Timeline */
+        .sev-critical { --c: #ef4444; --c-soft: rgba(239,68,68,.14); }
+        .sev-high { --c: #f43f5e; --c-soft: rgba(244,63,94,.14); }
+        .sev-medium { --c: var(--orange); --c-soft: rgba(249,115,22,.14); }
+        .sev-low { --c: var(--warn); --c-soft: var(--warn-soft); }
+        .sev-normal { --c: var(--ok); --c-soft: var(--ok-soft); }
+        .timeline { list-style: none; padding: 4px 18px 10px; max-height: 380px; overflow: auto; }
+        .tl-item { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; padding: 12px 0; }
+        .tl-item:not(:last-child)::after { content: ''; position: absolute; left: 18px; top: 52px; bottom: -6px; width: 2px; background: var(--border); }
+        .tl-icon { width: 38px; height: 38px; border-radius: 4px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); font-size: 15px; border: 1px solid rgba(255,255,255,.06); }
+        .tl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tl-head h4 { font-size: 13px; font-weight: 700; }
+        .sev-tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 3px; background: var(--c-soft); color: var(--c); text-transform: uppercase; border: 1px solid currentColor; }
+        .tl-time { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+        .tl-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+        .tl-meta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .tl-meta .chip { height: 22px; font-size: 11px; padding: 0 8px; }
+        .conf-bar { width: 60px; height: 4px; background: var(--surface-3); border-radius: 1px; overflow: hidden; display: inline-block; }
+        .conf-bar > span { display: block; height: 100%; background: var(--c); }
+
+        /* ============ BLACKBOX ============ */
+        .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; margin-bottom: 20px; }
+        .page-head h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .page-head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+        .record { overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
+        .record:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+        .record video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; }
+        .record-info { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .record-info h4 { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .record-info p { font-size: 11.5px; color: var(--muted); }
+
+        /* ============ REPORTS ============ */
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .kpi { padding: 18px; display: flex; align-items: center; gap: 14px; }
+        .kpi .ic { width: 44px; height: 44px; border-radius: 6px; font-size: 17px; }
+        .kpi .num { font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+        .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+        .ic.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,.25); }
+        .ic.orange { background: var(--orange-soft); color: var(--orange); border-color: rgba(249,115,22,.25); }
+        .ic.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,.25); }
+        .ic.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(16,185,129,.25); }
+        .grid-reports { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+        .chart-box { position: relative; height: 320px; }
+        .donut-box { position: relative; height: 200px; }
+        .info-list { display: flex; flex-direction: column; }
+        .info-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+        .info-list > div:last-child { border-bottom: 0; }
+        .info-list span { color: var(--muted); }
+        .info-list b { font-weight: 600; text-align: right; word-break: break-all; }
+
+        /* ============ DRAWER ============ */
+        .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, .55); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+        .overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer {
+            position: fixed; top: 0; right: 0; z-index: 101; width: 100%; max-width: 480px; height: 100%;
+            display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border);
+            box-shadow: -20px 0 50px -20px rgba(0,0,0,.5); transform: translateX(100%);
+            transition: transform .3s cubic-bezier(.4,0,.2,1);
+        }
+        .drawer.open { transform: none; }
+        .drawer-head { padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .drawer-head h2 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .drawer-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 14px 20px 0; padding: 4px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+        .seg button { height: 36px; border: 0; border-radius: 3px; background: none; color: var(--muted); font-weight: 600; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s, color .15s; }
+        .seg button:hover { color: var(--text); }
+        .seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+        .seg button.active i { color: var(--primary); }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+        .pane { display: none; flex-direction: column; gap: 18px; }
+        .pane.active { display: flex; animation: fadeUp .25s ease; }
+        .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+        .qr-box { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+        .qr-box .qr { width: 88px; height: 88px; border-radius: 4px; background: #fff; padding: 6px; flex-shrink: 0; display: grid; place-items: center; color: #94a3b8; }
+        .qr-box .qr img { width: 100%; height: 100%; object-fit: contain; }
+        .section-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        /* ============ SIREN / SPLASH / TOAST ============ */
+        #siren-overlay {
+            position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 20px;
+            background: rgba(127, 29, 29, .35); backdrop-filter: blur(4px);
+            opacity: 0; pointer-events: none; transition: opacity .3s;
+        }
+        #siren-overlay::before { content: ''; position: absolute; inset: 0; border: 14px solid rgba(220,38,38,.85); box-shadow: inset 0 0 120px rgba(220,38,38,.8); animation: siren .8s ease-in-out infinite alternate; pointer-events: none; }
+        #siren-overlay.active { opacity: 1; pointer-events: auto; }
+        @keyframes siren { from { opacity: .35; } to { opacity: 1; } }
+        .siren-box { position: relative; width: 100%; max-width: 460px; padding: 30px 26px; border-radius: 6px; text-align: center; background: var(--surface); border: 2px solid rgba(239,68,68,.75); box-shadow: 0 30px 80px -20px rgba(220,38,38,.6); }
+        .siren-icon { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 6px; display: grid; place-items: center; font-size: 32px; color: #fff; background: #dc2626; box-shadow: 0 0 0 8px rgba(220,38,38,.2); animation: bounce .9s ease-in-out infinite; }
+        .siren-box h1 { font-size: 26px; font-weight: 800; color: #ef4444; letter-spacing: .02em; }
+        .siren-box p { font-size: 14px; color: var(--muted); margin: 8px 0 22px; line-height: 1.55; }
+        .siren-actions { display: flex; flex-direction: column; gap: 10px; }
+
+        #splash-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); transition: opacity .5s ease; }
+        #splash-screen img { width: 120px; height: 120px; object-fit: contain; animation: float 2s ease-in-out infinite; filter: drop-shadow(0 10px 30px var(--glow-2)); }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        #splash-screen h1 { font-size: 28px; font-weight: 800; text-align: center; letter-spacing: -.02em; }
+        #splash-screen h1 span { display: block; font-size: 15px; font-weight: 500; color: var(--muted); margin-top: 4px; letter-spacing: 0; }
+        .loader { width: 200px; height: 4px; border-radius: 1px; background: var(--surface-3); overflow: hidden; position: relative; }
+        .loader::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 1px; background: linear-gradient(90deg, var(--primary), var(--primary-2)); animation: load 1.1s ease-in-out infinite; }
+        @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+        #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; min-width: 260px; max-width: 380px; padding: 12px 16px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--primary); box-shadow: 0 16px 40px -12px rgba(0,0,0,.45); font-size: 13px; font-weight: 500; animation: toastIn .3s cubic-bezier(.2,.9,.3,1.2); }
+        .toast i { font-size: 16px; }
+        .toast.success { border-left-color: var(--ok); } .toast.success i { color: var(--ok); }
+        .toast.info { border-left-color: var(--primary); } .toast.info i { color: var(--primary); }
+        .toast.warn { border-left-color: var(--warn); } .toast.warn i { color: var(--warn); }
+        .toast.error { border-left-color: var(--danger); } .toast.error i { color: var(--danger); }
+        .toast.out { animation: toastOut .25s ease forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(20px); } }
+
+        /* ============ MOBILE ============ */
+        .mobile-nav { display: none; }
+        .mobile-brand { display: none; }
+        @media (max-width: 1280px) {
+            .grid-live, .grid-reports { grid-template-columns: 1fr; }
+            .side-col { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+        }
+        @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 900px) {
+            .app { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .topbar { padding: 12px 16px; }
+            .page { padding: 16px 16px 96px; }
+            .page-title { display: none; }
+            .mobile-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+            .mobile-brand img { width: 32px; height: 32px; border-radius: 4px; }
+            .clock, .btn .txt { display: none; }
+            .mobile-nav {
+                display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
+                padding: 6px; border-radius: 6px; background: var(--sidebar-bg); border: 1px solid var(--border-strong); backdrop-filter: blur(16px);
+                box-shadow: 0 16px 40px -12px rgba(0,0,0,.5);
+            }
+            .mobile-nav button { border: 0; background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; position: relative; }
+            .mobile-nav button i { font-size: 17px; }
+            .mobile-nav button.active { color: var(--primary); background: var(--primary-soft); }
+            #toasts { bottom: 96px; left: 16px; right: 16px; }
+            .toast { max-width: none; }
+        }
+        @media (max-width: 520px) { .grid-2, .tiles { grid-template-columns: 1fr 1fr; } .kpi .num { font-size: 22px; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>
 </head>
-<body class="min-h-screen flex flex-col p-3 md:p-5 font-sans">
+<body>
 
-    <!-- Splash Screen -->
+    <!-- ============ SPLASH ============ -->
     <div id="splash-screen">
-        <img src="/static/icon.png?v=999" alt="Bocchi in Trash Can" class="w-44 h-44 object-contain mb-6 animate-bounce drop-shadow-md">
-        <h1 class="text-3xl md:text-5xl font-extrabold text-textMain tracking-widest uppercase mb-4 text-center border-4 border-textMain p-6 md:p-8 bg-surface shadow-hard">
-            Dự Án Nhập Môn<br/><span class="text-xl md:text-2xl mt-3 block text-textMuted font-bold">của Người Bất An</span>
-        </h1>
-        <div class="w-64 h-2.5 bg-border mt-6 relative overflow-hidden border-2 border-textMain">
-            <div class="absolute top-0 left-0 h-full bg-textMain animate-pulse" style="width: 100%"></div>
-        </div>
-        <p class="mt-4 text-xs font-bold tracking-widest uppercase text-textMuted">Đang nạp AI bảo vệ y tế...</p>
+        <img src="/static/icon.png?v=999" alt="HealthGuard">
+        <h1>Dự Án Nhập Môn<span>của Người Bất An</span></h1>
+        <div class="loader"></div>
+        <p class="muted" style="font-size:12px">Đang khởi động AI bảo vệ y tế...</p>
     </div>
 
-    <!-- Visual Siren Overlay -->
-    <div id="siren-overlay">
-        <div class="text-center p-8 bg-surface border-4 border-red-600 shadow-hard-lg max-w-lg">
-            <i class="fa-solid fa-triangle-exclamation text-6xl text-red-600 animate-bounce mb-4"></i>
-            <h1 class="text-4xl md:text-5xl font-black text-red-600 uppercase tracking-widest mb-2">CẢNH BÁO NGUY CẤP</h1>
-            <p class="text-sm font-bold text-textMain uppercase tracking-wider mb-6">Phát hiện sự cố té ngã / đột quỵ! Đang phát còi hú và gửi tin khẩn cấp.</p>
-            <button id="btn-resolve-overlay" class="btn-ui w-full py-4 bg-red-600 text-white font-black text-base hover:bg-red-700 tracking-widest shadow-hard">
-                <i class="fa-solid fa-check-double mr-2"></i> TÔI ĐÃ XỬ LÝ (TẮT CÒI)
-            </button>
+    <!-- ============ SIREN OVERLAY ============ -->
+    <div id="siren-overlay" role="alertdialog" aria-labelledby="siren-title">
+        <div class="siren-box">
+            <div class="siren-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h1 id="siren-title">CẢNH BÁO NGUY CẤP</h1>
+            <p>Phát hiện sự cố <b>té ngã / nghi đột quỵ</b>! Hệ thống đang phát còi hú và gửi tin khẩn cấp tới người thân.</p>
+            <div class="siren-actions">
+                <a id="btn-call-sos" href="#" class="btn btn-lg btn-block hidden"><i class="fa-solid fa-phone"></i> Gọi người thân: <span id="sos-phone-text"></span></a>
+                <button id="btn-resolve-overlay" class="btn btn-danger btn-lg btn-block"><i class="fa-solid fa-check-double"></i> TÔI ĐÃ XỬ LÝ (TẮT CÒI)</button>
+            </div>
         </div>
     </div>
 
-    <!-- Toast Notification Popup -->
-    <div id="toast-msg" class="fixed bottom-6 right-6 z-[200] hidden px-5 py-3 bg-textMain text-surface border-2 border-primary shadow-hard font-bold text-sm tracking-wide transition-all transform translate-y-4">
-        <span id="toast-text">Thông báo</span>
-    </div>
+    <div id="toasts" aria-live="polite"></div>
 
-    <!-- Header & Navigation -->
-    <header class="card-ui px-5 py-3 mb-5 flex flex-wrap gap-4 justify-between items-center sticky top-0 z-50 bg-surface">
-        <!-- Logo & Branding -->
-        <div class="flex items-center gap-3">
-            <div class="w-11 h-11 flex items-center justify-center p-1 bg-background border-2 border-textMain shadow-hard-sm">
-                <img src="/static/icon.png?v=999" class="w-full h-full object-contain">
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-xl font-extrabold tracking-tight text-textMain uppercase">HealthGuard AI</h1>
-                    <span class="text-[10px] font-black uppercase bg-primary text-surface px-1.5 py-0.5 border border-textMain">v2.5</span>
-                </div>
-                <p class="text-[11px] text-textMuted font-bold uppercase tracking-wider">Hệ thống bảo vệ & phát hiện đột quỵ</p>
-            </div>
-        </div>
-
-        <!-- Central Category Navigation Tabs (Mục riêng biệt) -->
-        <nav class="flex items-center gap-2 overflow-x-auto py-1">
-            <button id="nav-tab-live" class="nav-tab-btn active px-4 py-2 text-xs md:text-sm flex items-center gap-2">
-                <i class="fa-solid fa-video text-primary"></i> <span>Giám Sát</span>
-            </button>
-            <button id="nav-tab-blackbox" class="nav-tab-btn px-4 py-2 text-xs md:text-sm flex items-center gap-2">
-                <i class="fa-solid fa-tape text-primary"></i> <span>Hộp Đen</span>
-                <span id="nav-bb-count" class="hidden px-1.5 py-0.2 text-[10px] bg-red-600 text-white font-bold border border-textMain">0</span>
-            </button>
-            <button id="nav-tab-reports" class="nav-tab-btn px-4 py-2 text-xs md:text-sm flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-primary"></i> <span>Hồ Sơ & Báo Cáo</span>
-            </button>
-        </nav>
-
-        <!-- Right Quick Actions -->
-        <div class="flex items-center gap-2 md:gap-3">
-            <!-- Quick Demo / Defense Mode Toggle Button -->
-            <button id="quick-demo-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-2" title="Bật/Tắt Chế độ Trình Diễn (Nới lỏng điều kiện cảnh báo để test & lấy số liệu bảo vệ)">
-                <i class="fa-solid fa-flask-vial"></i>
-                <span id="quick-demo-text" class="hidden sm:inline">Trình Diễn: TẮT</span>
-            </button>
-
-            <!-- Quick Privacy Toggle Button -->
-            <button id="quick-privacy-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-2" title="Bật/Tắt chế độ che giấu hình ảnh thật (chỉ vẽ khung xương)">
-                <i class="fa-solid fa-ghost"></i>
-                <span id="quick-privacy-text" class="hidden sm:inline">Riêng Tư: TẮT</span>
-            </button>
-
-            <!-- Night / Day Theme -->
-            <button id="theme-toggle" class="btn-ui px-3 py-2 text-xs flex items-center gap-1.5" title="Chuyển chế độ Sáng/Tối">
-                <i class="fa-solid fa-moon"></i> <span class="hidden sm:inline">Night</span>
-            </button>
-
-            <!-- Settings Drawer Toggle -->
-            <button id="settings-toggle" class="btn-ui px-3.5 py-2 text-xs flex items-center gap-1.5 bg-primary text-surface" title="Mở bảng cài đặt">
-                <i class="fa-solid fa-sliders"></i> <span>Cài Đặt</span>
-            </button>
-
-            <!-- Online Signal Badge -->
-            <div class="flex items-center gap-1.5 px-3 py-2 bg-border border-2 border-textMain shadow-hard-sm">
-                <span id="system-dot" class="w-2.5 h-2.5 bg-accent border border-textMain pulse-indicator rounded-full"></span>
-                <span id="system-status-text" class="text-xs font-black text-textMain uppercase tracking-wider">ONLINE</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- MAIN BODY WITH TAB VIEWS -->
-    <main class="flex-grow relative z-10 flex flex-col">
-
-        <!-- ========================================== -->
-        <!-- MỤC 1: TAB GIÁM SÁT TRỰC TIẾP (LIVE FEED) -->
-        <!-- ========================================== -->
-        <section id="view-live" class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-grow">
-            
-            <!-- Left: Video & Controls (8 cols) -->
-            <div class="lg:col-span-8 flex flex-col gap-5">
-                <div class="card-ui p-2.5 flex flex-col relative overflow-hidden bg-surface">
-                    
-                    <!-- Video Top Toolbar -->
-                    <div class="flex justify-between items-center mb-2 px-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2.5 py-1 bg-surface border-2 border-textMain text-xs font-bold text-textMain uppercase tracking-wider flex items-center shadow-hard-sm">
-                                <span class="w-2 h-2 rounded-full bg-red-600 animate-ping mr-2 inline-block"></span>
-                                Live Feed
-                            </span>
-                            <span id="fps-badge" class="px-2.5 py-1 bg-background border-2 border-textMain text-xs font-bold font-mono text-textMain shadow-hard-sm">-- FPS</span>
-                            <span id="demo-badge" class="hidden px-2.5 py-1 bg-[#f59e0b] text-[#1c1917] border-2 border-textMain text-xs font-black uppercase tracking-wider shadow-hard-sm animate-pulse">
-                                <i class="fa-solid fa-flask-vial mr-1"></i> Chế Độ Trình Diễn (Nhạy Cao)
-                            </span>
-                            <span id="privacy-badge" class="hidden px-2.5 py-1 bg-textMain text-surface border-2 border-textMain text-xs font-bold uppercase tracking-wider shadow-hard-sm">
-                                <i class="fa-solid fa-ghost mr-1"></i> Privacy Mode
-                            </span>
-                        </div>
-                        
-                        <div class="flex items-center gap-2">
-                            <button id="btn-draw-zone" class="btn-ui px-2.5 py-1 text-xs text-textMain bg-[#f59e0b] hover:bg-[#d97706]" title="Vẽ vùng giường hoặc sofa an toàn">
-                                <i class="fa-solid fa-pen-ruler mr-1"></i> Vẽ Vùng An Toàn
-                            </button>
-                            <button id="btn-clear-zone" class="btn-ui px-2 py-1 text-xs text-red-600 border-red-600 hover:bg-red-50" title="Xóa tất cả vùng an toàn">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                            <button id="btn-pip" class="btn-ui px-2.5 py-1 text-xs text-textMain" title="Thu nhỏ cửa sổ nổi trên màn hình">
-                                <i class="fa-solid fa-clone mr-1"></i> PiP
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Demo / Defense Mode Control Bar (Revealed when Demo Mode is ON) -->
-                    <div id="demo-control-panel" class="hidden mb-2 p-3 bg-[#fef3c7] dark:bg-[#292524] border-2 border-textMain shadow-hard-sm flex flex-col gap-2">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div class="text-xs font-black text-[#3e2a14] dark:text-[#fef3c7] uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles text-[#d97706]"></i>
-                                <span>Chế độ Trình Diễn / Bảo Vệ Đang Bật (Đã nới lỏng ngưỡng AI & ghi nhận số liệu nhanh)</span>
-                            </div>
-                            <span class="text-[10px] font-bold text-[#735f48] dark:text-[#d6d3d1] uppercase">
-                                Cử chỉ: Cúi/nghiêng người = Ngã (1s) • Lắc tay = Co giật • Run cổ tay = TIA • Gục yên 6s = Bất động
-                            </span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#d4c5b3] dark:border-[#44403c]">
-                            <span class="text-[10px] font-black uppercase text-textMuted mr-1">Kích hoạt nhanh (Lấy số liệu & Test):</span>
-                            <button onclick="triggerDemoEvent('fall')" class="btn-ui px-2.5 py-1 text-[11px] bg-red-600 text-white hover:bg-red-700">
-                                <i class="fa-solid fa-person-falling-burst mr-1"></i> Test Té Ngã
-                            </button>
-                            <button onclick="triggerDemoEvent('seizure')" class="btn-ui px-2.5 py-1 text-[11px] bg-purple-700 text-white hover:bg-purple-800">
-                                <i class="fa-solid fa-bolt-lightning mr-1"></i> Test Co Giật
-                            </button>
-                            <button onclick="triggerDemoEvent('tia_ataxia')" class="btn-ui px-2.5 py-1 text-[11px] bg-[#ea580c] text-white hover:bg-orange-700">
-                                <i class="fa-solid fa-hand-dots mr-1"></i> Test Tiền Đột Quỵ (TIA)
-                            </button>
-                            <button onclick="triggerDemoEvent('immobility')" class="btn-ui px-2.5 py-1 text-[11px] bg-[#d97706] text-white hover:bg-amber-700">
-                                <i class="fa-solid fa-bed-pulse mr-1"></i> Test Bất Động
-                            </button>
-                            <button onclick="triggerDemoEvent('reset')" class="btn-ui px-2.5 py-1 text-[11px] bg-surface text-textMain ml-auto">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Xóa Báo Động
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Drawing Banner Hint -->
-                    <div id="drawing-instruction" class="hidden mb-2 px-3 py-2 bg-[#f59e0b] text-[#1c1917] border-2 border-textMain text-xs font-black uppercase tracking-wider shadow-hard-sm animate-pulse flex justify-between items-center">
-                        <span><i class="fa-solid fa-crosshairs mr-2"></i> Kéo chuột trên khung hình để vẽ vùng giường/sofa an toàn</span>
-                        <span class="text-[10px] underline">Thả chuột để lưu</span>
-                    </div>
-
-                    <!-- Video Viewport -->
-                    <div class="w-full aspect-video bg-black border-2 border-textMain overflow-hidden flex items-center justify-center relative select-none shadow-inner">
-                        <img id="video-stream" class="w-full h-full object-cover" src="/api/video_feed" draggable="false" crossorigin="anonymous">
-                        <canvas id="canvas-overlay"></canvas>
-                    </div>
-                </div>
-
-                <!-- Live Event Timeline -->
-                <div class="card-ui flex flex-col flex-grow bg-surface">
-                    <div class="px-5 py-3 border-b-2 border-textMain flex flex-wrap gap-2 justify-between items-center bg-border">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-timeline text-primary text-base"></i>
-                            <h2 class="text-sm font-black text-textMain uppercase tracking-wider">Dòng Thời Gian Sự Kiện</h2>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-black text-surface bg-textMain px-2.5 py-1 border border-textMain shadow-hard-sm" id="alerts-count">0 CẢNH BÁO</span>
-                        </div>
-                    </div>
-                    <div class="p-5 overflow-y-auto max-h-[320px] relative timeline-line" id="events-timeline">
-                        <div class="text-center text-textMuted font-bold uppercase text-xs mt-3 tracking-widest bg-background border-2 border-textMain p-3 inline-block relative z-10 left-1/2 transform -translate-x-1/2">
-                            AI đang hoạt động và theo dõi cử chỉ...
-                        </div>
-                    </div>
+    <div class="app">
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo"><img src="/static/icon.png?v=999" alt=""></div>
+                <div>
+                    <h1>HealthGuard <span class="ver">v3.0</span></h1>
+                    <p>Phát hiện té ngã &amp; đột quỵ</p>
                 </div>
             </div>
 
-            <!-- Right: Telemetry & Medical Profile Glance (4 cols) -->
-            <div class="lg:col-span-4 flex flex-col gap-5">
-                
-                <!-- Patient Card Glance -->
-                <div class="card-ui p-4 bg-background flex flex-col gap-2">
-                    <div class="flex justify-between items-center border-b-2 border-textMain pb-2">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-user-shield text-primary"></i>
-                            <span class="text-xs font-black text-textMain uppercase tracking-widest">Bệnh Nhân Đang Theo Dõi</span>
-                        </div>
-                        <button id="btn-edit-patient-shortcut" class="text-xs font-bold text-primary hover:underline uppercase">
-                            Sửa <i class="fa-solid fa-pen-to-square"></i>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-3 pt-1">
-                        <div class="w-12 h-12 bg-surface border-2 border-textMain flex items-center justify-center font-black text-xl text-primary shadow-hard-sm">
-                            <i class="fa-solid fa-hospital-user"></i>
-                        </div>
-                        <div class="flex-grow">
-                            <h3 id="glance-patient-name" class="font-extrabold text-base text-textMain uppercase leading-tight">Chưa cập nhật</h3>
-                            <div class="flex items-center gap-2 text-xs font-bold text-textMuted mt-0.5">
-                                <span id="glance-patient-age">-- tuổi</span>
-                                <span>•</span>
-                                <span id="glance-patient-phone" class="font-mono text-textMain"><i class="fa-solid fa-phone mr-1"></i>--</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="nav-label">Điều hướng</div>
+            <nav style="display:flex;flex-direction:column;gap:2px">
+                <button class="nav-item active" data-view="live"><i class="fa-solid fa-video"></i> Giám sát trực tiếp</button>
+                <button class="nav-item" data-view="blackbox"><i class="fa-solid fa-film"></i> Hộp đen sự cố <span class="count hidden" data-bb-count>0</span></button>
+                <button class="nav-item" data-view="reports"><i class="fa-solid fa-chart-pie"></i> Hồ sơ &amp; Báo cáo</button>
+            </nav>
+
+            <div class="nav-label">Hệ thống</div>
+            <button class="nav-item" data-open-settings="patient"><i class="fa-solid fa-sliders"></i> Cài đặt</button>
+            <button class="nav-item" id="theme-toggle"><i class="fa-solid fa-moon"></i> <span>Giao diện tối</span></button>
+
+            <div class="sidebar-foot">
+                <div class="sys-card">
+                    <div class="sys-row"><span>Trạng thái</span><b id="side-status" style="color:var(--ok)">Đang kết nối...</b></div>
+                    <div class="sys-row"><span>Vận hành</span><b class="mono" id="side-uptime">00:00:00</b></div>
+                    <div class="sys-row"><span>Khung hình</span><b class="mono" id="side-fps">-- FPS</b></div>
                 </div>
+            </div>
+        </aside>
 
-                <!-- Main Risk Level Display Card -->
-                <div class="card-ui p-6 flex flex-col items-center justify-center text-center relative overflow-hidden bg-surface">
-                    <div class="w-full flex justify-between items-center border-b-2 border-textMain pb-2 mb-4">
-                        <span class="text-[11px] uppercase tracking-widest font-black text-textMuted">Tình trạng đánh giá</span>
-                        <span class="text-[10px] font-bold uppercase bg-background px-2 py-0.5 border border-border">AI Model v2</span>
-                    </div>
-
-                    <div id="risk-badge" class="px-6 py-4 text-3xl font-black bg-accent text-surface border-4 border-textMain shadow-hard w-full uppercase tracking-widest transition-colors duration-300">
-                        SAFE
-                    </div>
-                    <p id="risk-description" class="text-xs text-textMuted mt-4 font-extrabold uppercase tracking-wider">Trạng thái sinh hoạt an toàn</p>
-                    
-                    <!-- Action Resolve Button (Hidden unless critical) -->
-                    <button id="btn-resolve" class="hidden mt-5 w-full btn-ui py-3.5 bg-red-600 text-white hover:bg-red-700 font-black tracking-widest text-sm shadow-[4px_4px_0px_0px_#3e2a14] animate-bounce">
-                        <i class="fa-solid fa-check-double mr-2"></i> ĐÃ XỬ LÝ SỰ CỐ
+        <!-- ============ MAIN ============ -->
+        <div class="main">
+            <header class="topbar">
+                <div class="mobile-brand"><img src="/static/icon.png?v=999" alt=""> HealthGuard</div>
+                <div class="page-title">
+                    <h2 id="page-title">Giám sát trực tiếp</h2>
+                    <p id="page-sub">Theo dõi tư thế &amp; cảnh báo theo thời gian thực</p>
+                </div>
+                <div class="topbar-actions">
+                    <span class="clock" id="clock">--:--:--</span>
+                    <button id="quick-demo-toggle" class="btn toggle warn" title="Bật/Tắt Chế độ Trình Diễn (nới lỏng ngưỡng cảnh báo để test & lấy số liệu)">
+                        <span class="state-dot"></span><i class="fa-solid fa-flask-vial"></i><span class="txt">Trình diễn</span>
                     </button>
+                    <button id="quick-privacy-toggle" class="btn toggle" title="Bật/Tắt chế độ riêng tư (chỉ vẽ khung xương)">
+                        <span class="state-dot"></span><i class="fa-solid fa-user-secret"></i><span class="txt">Riêng tư</span>
+                    </button>
+                    <div class="status-pill" id="status-pill"><span class="dot pulse"></span><span id="system-status-text">ONLINE</span></div>
                 </div>
+            </header>
 
-                <!-- Telemetry 2x2 Grid -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="card-ui p-4 flex flex-col gap-1.5 bg-surface">
-                        <div class="flex items-center text-primary border-b border-border pb-1">
-                            <i class="fa-solid fa-satellite-dish text-xs mr-2"></i>
-                            <span class="text-[10px] font-black uppercase tracking-widest">Tín hiệu Camera</span>
+            <main class="page">
+                <!-- ================= LIVE ================= -->
+                <section id="view-live" class="view active">
+                    <div class="grid-live">
+                        <div class="stack">
+                            <div class="card video-card">
+                                <div id="demo-control-panel" class="demo-panel hidden">
+                                    <div class="title"><i class="fa-solid fa-wand-magic-sparkles"></i> Chế độ Trình Diễn đang bật</div>
+                                    <div class="desc">Đã nới lỏng ngưỡng AI. Cử chỉ: cúi/nghiêng người = té ngã (1s) • nằm yên 6s = bất động (cảnh báo đột quỵ)</div>
+                                    <div class="row">
+                                        <button class="btn btn-sm btn-danger" data-demo="fall"><i class="fa-solid fa-person-falling-burst"></i> Test té ngã</button>
+                                        <button class="btn btn-sm btn-warn" data-demo="immobility"><i class="fa-solid fa-bed-pulse"></i> Test bất động</button>
+                                        <button class="btn btn-sm" data-demo="reset" style="margin-left:auto"><i class="fa-solid fa-rotate-left"></i> Xóa báo động</button>
+                                    </div>
+                                </div>
+
+                                <div id="drawing-instruction" class="banner warn hidden">
+                                    <span><i class="fa-solid fa-crosshairs lead"></i>&nbsp; Kéo chuột / ngón tay trên khung hình để vẽ vùng giường/sofa an toàn</span>
+                                    <button class="btn btn-sm" id="btn-cancel-draw">Hủy (Esc)</button>
+                                </div>
+
+                                <div class="video-wrap" id="video-wrap">
+                                    <img id="video-stream" src="/api/video_feed" draggable="false" crossorigin="anonymous" alt="Camera trực tiếp">
+                                    <canvas id="canvas-overlay"></canvas>
+                                    <div class="stream-lost hidden" id="stream-lost">
+                                        <div><i class="fa-solid fa-video-slash"></i><div style="font-weight:600">Mất tín hiệu camera</div><div style="font-size:12px;opacity:.7">Đang thử kết nối lại...</div></div>
+                                    </div>
+                                    <div class="hud top">
+                                        <div class="hud-group">
+                                            <span class="chip live"><span class="dot pulse"></span>LIVE</span>
+                                            <span class="chip mono" id="fps-badge">-- FPS</span>
+                                            <span class="chip warnc hidden" id="demo-badge"><i class="fa-solid fa-flask-vial"></i> Trình diễn</span>
+                                            <span class="chip hidden" id="privacy-badge"><i class="fa-solid fa-user-secret"></i> Riêng tư</span>
+                                        </div>
+                                        <div class="hud-group">
+                                            <button id="btn-draw-zone" class="btn btn-sm" title="Vẽ vùng giường hoặc sofa an toàn"><i class="fa-solid fa-vector-square"></i><span class="txt">Vùng an toàn</span></button>
+                                            <button id="btn-clear-zone" class="btn btn-sm btn-icon" title="Xóa tất cả vùng an toàn" style="width:30px"><i class="fa-solid fa-trash-can"></i></button>
+                                            <button id="btn-pip" class="btn btn-sm btn-icon" title="Cửa sổ nổi (PiP)" style="width:30px"><i class="fa-solid fa-clone"></i></button>
+                                            <button id="btn-fullscreen" class="btn btn-sm btn-icon" title="Toàn màn hình" style="width:30px"><i class="fa-solid fa-expand"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="hud bottom">
+                                        <span class="chip" id="hud-person"><i class="fa-solid fa-person"></i> Đang tìm người...</span>
+                                        <span class="chip mono" id="hud-zones"><i class="fa-solid fa-vector-square"></i> 0 vùng</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-head">
+                                    <div class="card-title"><span class="ic"><i class="fa-solid fa-timeline"></i></span> Dòng thời gian sự kiện</div>
+                                    <span class="chip primary" id="alerts-count">0 cảnh báo đã gửi</span>
+                                </div>
+                                <ul class="timeline" id="events-timeline">
+                                    <li class="empty"><i class="fa-solid fa-shield-heart"></i>AI đang hoạt động và theo dõi cử chỉ...<br><span style="font-size:12px">Chưa ghi nhận sự kiện bất thường.</span></li>
+                                </ul>
+                            </div>
                         </div>
-                        <span id="camera-conn" class="text-lg font-black text-textMain uppercase">Active</span>
+
+                        <!-- Right column -->
+                        <div class="stack side-col">
+                            <div class="card risk-card" id="risk-card" data-level="normal">
+                                <div class="card-head">
+                                    <div class="card-title"><span class="ic"><i class="fa-solid fa-heart-pulse"></i></span> Đánh giá nguy cơ</div>
+                                    <span class="chip">AI Model v2</span>
+                                </div>
+                                <div class="risk-body">
+                                    <div class="ring">
+                                        <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-fill" id="risk-ring" cx="60" cy="60" r="52"/></svg>
+                                        <div class="ring-center">
+                                            <i id="risk-icon" class="fa-solid fa-shield-heart"></i>
+                                            <span id="risk-badge">AN TOÀN</span>
+                                            <span id="risk-code">SAFE</span>
+                                        </div>
+                                    </div>
+                                    <p id="risk-description">Trạng thái sinh hoạt an toàn</p>
+                                    <div class="levels" id="risk-levels"><span></span><span></span><span></span><span></span><span></span></div>
+                                    <div class="levels-label"><span>An toàn</span><span>Khẩn cấp</span></div>
+                                    <button id="btn-resolve" class="btn btn-danger btn-lg btn-block hidden"><i class="fa-solid fa-check-double"></i> ĐÃ XỬ LÝ SỰ CỐ</button>
+                                </div>
+                                <div class="risk-foot">
+                                    <div><div class="stat-label"><i class="fa-regular fa-clock"></i> Vận hành</div><div class="stat-value mono" id="uptime-val">00:00:00</div></div>
+                                    <div><div class="stat-label"><i class="fa-regular fa-bell"></i> Cảnh báo</div><div class="stat-value mono" id="alerts-total">0</div></div>
+                                </div>
+                            </div>
+
+                            <div class="tiles">
+                                <div class="tile">
+                                    <div class="stat-label"><i class="fa-solid fa-satellite-dish"></i> Camera</div>
+                                    <div class="stat-value"><span class="dot" id="camera-dot" style="color:var(--muted)"></span><span id="camera-conn">--</span></div>
+                                </div>
+                                <div class="tile">
+                                    <div class="stat-label"><i class="fa-solid fa-street-view"></i> Mục tiêu AI</div>
+                                    <div class="stat-value"><span class="dot" id="person-dot" style="color:var(--muted)"></span><span id="person-det">--</span></div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-head">
+                                    <div class="card-title"><span class="ic"><i class="fa-solid fa-hospital-user"></i></span> Bệnh nhân theo dõi</div>
+                                    <button class="link-btn" data-open-settings="patient"><i class="fa-solid fa-pen"></i> Sửa</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="patient">
+                                        <div class="avatar" id="patient-avatar"><i class="fa-solid fa-user"></i></div>
+                                        <div style="min-width:0">
+                                            <h3 id="glance-patient-name">Chưa cập nhật</h3>
+                                            <div class="meta"><span id="glance-patient-age">-- tuổi</span><span class="mono" id="glance-patient-phone"><i class="fa-solid fa-phone"></i> --</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-head">
+                                    <div class="card-title"><span class="ic"><i class="fa-solid fa-tower-broadcast"></i></span> Kênh báo động</div>
+                                    <button class="link-btn" data-open-settings="alerts"><i class="fa-solid fa-gear"></i> Cấu hình</button>
+                                </div>
+                                <div class="card-body channels">
+                                    <div class="channel"><span class="ic"><i class="fa-solid fa-mobile-screen"></i></span><div style="min-width:0"><div class="name">Ntfy (Điện thoại)</div><div class="sub" id="text-ntfy-status">Chưa cấu hình</div></div><span class="chip" id="badge-ntfy-status">TẮT</span></div>
+                                    <div class="channel"><span class="ic"><i class="fa-solid fa-envelope"></i></span><div style="min-width:0"><div class="name">Email</div><div class="sub" id="text-email-status">Chưa cấu hình</div></div><span class="chip" id="badge-email-status">TẮT</span></div>
+                                    <div class="channel"><span class="ic"><i class="fa-solid fa-volume-high"></i></span><div><div class="name">Còi hú trên máy</div><div class="sub">Phát tại trình duyệt &amp; PC</div></div><span class="chip ok">BẬT</span></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                </section>
 
-                    <div class="card-ui p-4 flex flex-col gap-1.5 bg-surface">
-                        <div class="flex items-center text-primary border-b border-border pb-1">
-                            <i class="fa-solid fa-street-view text-xs mr-2"></i>
-                            <span class="text-[10px] font-black uppercase tracking-widest">Mục tiêu AI</span>
-                        </div>
-                        <span id="person-det" class="text-lg font-black text-textMain uppercase">Trống</span>
-                    </div>
-                </div>
-
-                <!-- System Uptime Card -->
-                <div class="card-ui p-4 flex justify-between items-center bg-textMain text-surface">
-                    <div class="flex items-center">
-                        <div class="w-9 h-9 bg-surface text-textMain flex items-center justify-center mr-3 border border-primary shadow-hard-sm">
-                            <i class="fa-solid fa-clock-rotate-left"></i>
-                        </div>
+                <!-- ================= BLACKBOX ================= -->
+                <section id="view-blackbox" class="view">
+                    <div class="card page-head">
                         <div>
-                            <span class="text-[10px] font-black uppercase tracking-widest text-border block">Thời gian vận hành</span>
-                            <span id="uptime-val" class="font-mono text-xl font-black tracking-tight">00:00:00</span>
+                            <h3><span class="ic danger"><i class="fa-solid fa-film"></i></span> Hộp đen sự cố</h3>
+                            <p>Tự động ghi lại đoạn video 5 giây (150 khung hình) trước và trong thời điểm xảy ra sự cố.</p>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center">
+                            <span class="chip" id="bb-summary">0 bản ghi</span>
+                            <button id="btn-refresh-records" class="btn"><i class="fa-solid fa-arrows-rotate"></i> Làm mới</button>
                         </div>
                     </div>
-                    <span class="text-[10px] font-bold text-accent uppercase bg-[#1c1917] px-2 py-1 border border-border">Continuous</span>
-                </div>
-
-                <!-- Notification Channels Status Glance -->
-                <div class="card-ui p-4 bg-border flex flex-col gap-3 mt-auto">
-                    <span class="text-[10px] font-black text-textMain uppercase tracking-widest">Các kênh báo động đang bật</span>
-                    <div class="flex flex-wrap gap-2 text-xs font-bold">
-                        <span id="badge-ntfy-status" class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
-                            <i class="fa-solid fa-mobile-screen text-primary"></i> <span id="text-ntfy-status">Ntfy (Di động)</span>
-                        </span>
-                        <span id="badge-email-status" class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
-                            <i class="fa-solid fa-envelope text-primary"></i> <span id="text-email-status">Email</span>
-                        </span>
-                        <span class="px-2.5 py-1 bg-surface border border-textMain shadow-hard-sm text-textMain flex items-center gap-1.5">
-                            <i class="fa-solid fa-volume-high text-primary"></i> Còi hú PC
-                        </span>
+                    <div class="records-grid" id="records-grid">
+                        <div class="card empty" style="grid-column:1/-1"><i class="fa-solid fa-film"></i>Chưa có bản ghi sự cố nào.</div>
                     </div>
-                </div>
+                </section>
 
-            </div>
-        </section>
-
-
-        <!-- ========================================== -->
-        <!-- MỤC 2: TAB HỘP ĐEN SỰ CỐ (BLACKBOX VIEW)  -->
-        <!-- ========================================== -->
-        <section id="view-blackbox" class="hidden flex-col gap-5 flex-grow">
-            <div class="card-ui p-5 bg-surface flex flex-wrap gap-4 justify-between items-center">
-                <div>
-                    <h2 class="text-xl font-black text-textMain uppercase tracking-wider flex items-center gap-3">
-                        <i class="fa-solid fa-tape text-red-600 text-2xl"></i>
-                        Hộp Đen Sự Cố (Blackbox Replay)
-                    </h2>
-                    <p class="text-xs font-bold text-textMuted uppercase tracking-wider mt-1">
-                        Tự động ghi lại đoạn video 5 giây (150 khung hình) trước và trong thời điểm xảy ra sự cố đột quỵ / té ngã
-                    </p>
-                </div>
-                <button id="btn-refresh-records" class="btn-ui px-4 py-2 text-xs flex items-center gap-2 bg-background">
-                    <i class="fa-solid fa-arrows-rotate"></i> Làm mới danh sách
-                </button>
-            </div>
-
-            <!-- Video Grid -->
-            <div class="card-ui p-6 bg-surface flex-grow flex flex-col">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="records-grid">
-                    <div class="col-span-full py-16 text-center text-textMuted font-bold uppercase tracking-widest">
-                        <i class="fa-solid fa-film text-5xl mb-3 opacity-40 block"></i>
-                        Chưa có bản ghi sự cố nào trong bộ nhớ.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- ========================================== -->
-        <!-- MỤC 3: TAB HỒ SƠ & BÁO CÁO (REPORTS & STATS) -->
-        <!-- ========================================== -->
-        <section id="view-reports" class="hidden flex-col gap-5 flex-grow">
-            
-            <!-- Top Controls & Export Bar -->
-            <div class="card-ui p-5 bg-surface flex flex-wrap gap-4 justify-between items-center">
-                <div>
-                    <h2 class="text-xl font-black text-textMain uppercase tracking-wider flex items-center gap-3">
-                        <i class="fa-solid fa-chart-line text-primary text-2xl"></i>
-                        Hồ Sơ Y Tế & Thống Kê Sự Cố
-                    </h2>
-                    <p class="text-xs font-bold text-textMuted uppercase tracking-wider mt-1">
-                        Dữ liệu lưu trữ an toàn cục bộ trong cơ sở dữ liệu SQLite
-                    </p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <a href="/api/export_csv" class="btn-ui px-5 py-2.5 text-xs text-textMain bg-primary text-surface font-extrabold flex items-center gap-2 shadow-hard hover:bg-[#8f6e49]">
-                        <i class="fa-solid fa-file-csv text-base"></i> TẢI BÁO CÁO EXCEL (CSV)
-                    </a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Left: 7-Day Chart (8 cols) -->
-                <div class="lg:col-span-8 card-ui p-5 bg-surface flex flex-col">
-                    <div class="flex justify-between items-center border-b-2 border-textMain pb-3 mb-4">
-                        <h3 class="text-sm font-black text-textMain uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-primary"></i> Tần Suất Sự Cố (7 Ngày Gần Nhất)
-                        </h3>
-                        <span class="text-xs font-bold text-textMuted uppercase">Phân loại theo mức độ</span>
-                    </div>
-                    <div class="w-full h-80 relative">
-                        <canvas id="stats-chart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Right: Detailed Medical Profile Summary (4 cols) -->
-                <div class="lg:col-span-4 flex flex-col gap-5">
-                    <div class="card-ui p-5 bg-background flex flex-col gap-4">
-                        <div class="border-b-2 border-textMain pb-2 flex justify-between items-center">
-                            <h3 class="text-xs font-black text-textMain uppercase tracking-widest flex items-center gap-2">
-                                <i class="fa-solid fa-address-card text-primary"></i> Thông Tin Bệnh Nhân
-                            </h3>
-                            <button id="btn-edit-patient-from-reports" class="text-xs font-bold text-primary hover:underline uppercase">
-                                Cài đặt <i class="fa-solid fa-gear"></i>
-                            </button>
+                <!-- ================= REPORTS ================= -->
+                <section id="view-reports" class="view">
+                    <div class="card page-head">
+                        <div>
+                            <h3><span class="ic"><i class="fa-solid fa-chart-line"></i></span> Hồ sơ y tế &amp; thống kê</h3>
+                            <p>Dữ liệu lưu trữ an toàn cục bộ trong cơ sở dữ liệu SQLite.</p>
                         </div>
+                        <a href="/api/export_csv" class="btn btn-primary"><i class="fa-solid fa-file-csv"></i> Tải báo cáo Excel (CSV)</a>
+                    </div>
 
-                        <div class="flex flex-col gap-3 text-sm">
-                            <div>
-                                <span class="text-[10px] font-bold text-textMuted uppercase block">Họ và tên:</span>
-                                <span id="rep-patient-name" class="font-extrabold text-base text-textMain uppercase">Chưa cập nhật</span>
+                    <div class="kpis">
+                        <div class="card kpi"><span class="ic"><i class="fa-solid fa-layer-group"></i></span><div><div class="num" id="kpi-total">0</div><div class="lbl">Tổng sự cố 7 ngày</div></div></div>
+                        <div class="card kpi"><span class="ic danger"><i class="fa-solid fa-truck-medical"></i></span><div><div class="num" id="kpi-critical">0</div><div class="lbl">Khẩn cấp</div></div></div>
+                        <div class="card kpi"><span class="ic orange"><i class="fa-solid fa-triangle-exclamation"></i></span><div><div class="num" id="kpi-high">0</div><div class="lbl">Nguy cơ cao</div></div></div>
+                        <div class="card kpi"><span class="ic warn"><i class="fa-solid fa-circle-exclamation"></i></span><div><div class="num" id="kpi-medium">0</div><div class="lbl">Trung bình / thấp</div></div></div>
+                    </div>
+
+                    <div class="grid-reports">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="ic"><i class="fa-solid fa-chart-column"></i></span> Tần suất sự cố (7 ngày gần nhất)</div>
+                                <span class="chip">Phân loại theo mức độ</span>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <span class="text-[10px] font-bold text-textMuted uppercase block">Độ tuổi:</span>
-                                    <span id="rep-patient-age" class="font-extrabold text-textMain">-- tuổi</span>
+                            <div class="card-body"><div class="chart-box"><canvas id="stats-chart"></canvas></div></div>
+                        </div>
+                        <div class="stack">
+                            <div class="card">
+                                <div class="card-head"><div class="card-title"><span class="ic"><i class="fa-solid fa-chart-pie"></i></span> Phân bố mức độ</div></div>
+                                <div class="card-body"><div class="donut-box"><canvas id="donut-chart"></canvas></div></div>
+                            </div>
+                            <div class="card">
+                                <div class="card-head">
+                                    <div class="card-title"><span class="ic"><i class="fa-solid fa-address-card"></i></span> Thông tin bệnh nhân</div>
+                                    <button class="link-btn" data-open-settings="patient"><i class="fa-solid fa-gear"></i> Cài đặt</button>
                                 </div>
-                                <div>
-                                    <span class="text-[10px] font-bold text-textMuted uppercase block">Số điện thoại khẩn cấp:</span>
-                                    <span id="rep-patient-phone" class="font-mono font-extrabold text-textMain">--</span>
+                                <div class="card-body">
+                                    <div class="info-list">
+                                        <div><span>Họ và tên</span><b id="rep-patient-name">Chưa cập nhật</b></div>
+                                        <div><span>Tuổi</span><b id="rep-patient-age">--</b></div>
+                                        <div><span>SĐT khẩn cấp</span><b class="mono" id="rep-patient-phone">--</b></div>
+                                        <div><span>Email nhận cảnh báo</span><b class="mono" id="rep-patient-email" style="font-size:12px">Chưa cấu hình</b></div>
+                                    </div>
+                                    <div class="callout" style="margin-top:14px"><i class="fa-solid fa-circle-info"></i><span>Có thể xuất báo cáo ra CSV và gửi trực tiếp cho bác sĩ chuyên khoa để theo dõi xu hướng phục hồi.</span></div>
                                 </div>
                             </div>
-                            <div>
-                                <span class="text-[10px] font-bold text-textMuted uppercase block">Email nhận cảnh báo:</span>
-                                <span id="rep-patient-email" class="font-mono text-xs font-bold text-textMain">Chưa cấu hình</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 bg-surface border-2 border-textMain text-xs font-bold text-textMain mt-2 leading-relaxed">
-                            <i class="fa-solid fa-circle-info text-primary mr-1"></i> Báo cáo này có thể xuất ra file CSV và gửi trực tiếp cho bác sĩ chuyên khoa hoặc nhân viên y tế để theo dõi xu hướng phục hồi.
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
+                </section>
+            </main>
+        </div>
+    </div>
 
-    </main>
+    <!-- Mobile bottom nav -->
+    <nav class="mobile-nav">
+        <button class="active" data-view="live"><i class="fa-solid fa-video"></i>Giám sát</button>
+        <button data-view="blackbox"><i class="fa-solid fa-film"></i>Hộp đen</button>
+        <button data-view="reports"><i class="fa-solid fa-chart-pie"></i>Báo cáo</button>
+        <button data-open-settings="patient"><i class="fa-solid fa-sliders"></i>Cài đặt</button>
+    </nav>
 
-
-    <!-- ==================================================== -->
-    <!-- CÀI ĐẶT HỆ THỐNG (SETTINGS DRAWER VỚI CÁC MỤC RÕ RÀNG) -->
-    <!-- ==================================================== -->
-    <div id="settings-overlay" class="fixed inset-0 bg-black/60 z-[100] hidden backdrop-blur-sm transition-opacity"></div>
-    <aside id="settings-drawer" class="fixed top-0 right-0 w-full max-w-lg h-full bg-surface border-l-4 border-textMain shadow-[-10px_0px_0px_0px_rgba(0,0,0,0.25)] z-[101] transform translate-x-full flex flex-col transition-transform duration-300">
-        
-        <!-- Drawer Header -->
-        <div class="p-5 border-b-4 border-textMain flex justify-between items-center bg-background">
+    <!-- ============ SETTINGS DRAWER ============ -->
+    <div id="settings-overlay" class="overlay"></div>
+    <aside id="settings-drawer" class="drawer" aria-label="Cài đặt hệ thống">
+        <div class="drawer-head">
             <div>
-                <h2 class="text-xl font-black text-textMain uppercase tracking-widest flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-primary"></i> Cài Đặt Hệ Thống
-                </h2>
-                <p class="text-[11px] font-bold text-textMuted uppercase tracking-wider mt-0.5">Tùy biến thông số AI & Kênh liên lạc</p>
+                <h2><span class="ic"><i class="fa-solid fa-sliders"></i></span> Cài đặt hệ thống</h2>
+                <p>Tùy biến thông số AI &amp; kênh liên lạc</p>
             </div>
-            <button id="close-settings" class="w-10 h-10 btn-ui flex justify-center items-center text-textMain hover:bg-textMain hover:text-surface">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
+            <button id="close-settings" class="btn btn-icon btn-ghost" title="Đóng (Esc)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="seg">
+            <button class="active" data-tab="patient"><i class="fa-solid fa-user-tag"></i> Bệnh nhân</button>
+            <button data-tab="alerts"><i class="fa-solid fa-tower-broadcast"></i> Cảnh báo</button>
+            <button data-tab="ai"><i class="fa-solid fa-microchip"></i> AI &amp; Camera</button>
         </div>
 
-        <!-- Categorized Tabs Navigation inside Drawer -->
-        <div class="flex border-b-2 border-textMain bg-border">
-            <button id="sett-tab-btn-patient" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase border-r-2 border-textMain text-center bg-surface text-textMain">
-                <i class="fa-solid fa-user-tag block mb-1 text-sm text-primary"></i> Bệnh Nhân
-            </button>
-            <button id="sett-tab-btn-alerts" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase border-r-2 border-textMain text-center bg-border text-textMuted">
-                <i class="fa-solid fa-tower-broadcast block mb-1 text-sm text-primary"></i> Cảnh Báo
-            </button>
-            <button id="sett-tab-btn-ai" class="flex-1 py-3 px-2 text-xs font-extrabold uppercase text-center bg-border text-textMuted">
-                <i class="fa-solid fa-microchip block mb-1 text-sm text-primary"></i> AI & Camera
-            </button>
-        </div>
-
-        <!-- Drawer Content Body (Tabbed Panes) -->
-        <div class="p-6 flex flex-col gap-6 overflow-y-auto flex-grow bg-surface">
-            
-            <!-- PANE 1: HỒ SƠ BỆNH NHÂN -->
-            <div id="sett-pane-patient" class="flex flex-col gap-5">
-                <div class="bg-background p-3 border-2 border-textMain text-xs font-bold">
-                    <i class="fa-solid fa-id-card text-primary mr-1"></i> Thông tin bệnh nhân sẽ tự động đính kèm vào các bức thư cảnh báo khẩn cấp gửi cho người thân.
+        <div class="drawer-body">
+            <!-- PANE: PATIENT -->
+            <div class="pane active" id="sett-pane-patient">
+                <div class="callout"><i class="fa-solid fa-id-card"></i><span>Thông tin bệnh nhân sẽ tự động đính kèm vào các thư cảnh báo khẩn cấp gửi cho người thân.</span></div>
+                <div class="field">
+                    <label for="set-patient-name">Họ và tên bệnh nhân</label>
+                    <input type="text" id="set-patient-name" class="input" placeholder="Ví dụ: Nguyễn Văn An">
                 </div>
-
-                <div class="flex flex-col gap-2">
-                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Họ và Tên Bệnh Nhân</label>
-                    <input type="text" id="set-patient-name" placeholder="Ví dụ: Nguyễn Văn An" class="w-full p-3 bg-background border-2 border-textMain font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="flex flex-col gap-2">
-                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Tuổi</label>
-                        <input type="text" id="set-patient-age" placeholder="Ví dụ: 72" class="w-full p-3 bg-background border-2 border-textMain font-mono font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="set-patient-age">Tuổi</label>
+                        <input type="number" min="0" max="130" id="set-patient-age" class="input mono" placeholder="72">
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">SĐT Người Thân (SOS)</label>
-                        <input type="text" id="set-emergency-phone" placeholder="0901234567" class="w-full p-3 bg-background border-2 border-textMain font-mono font-bold text-sm text-textMain outline-none focus:ring-2 ring-primary">
+                    <div class="field">
+                        <label for="set-emergency-phone">SĐT người thân (SOS)</label>
+                        <input type="tel" id="set-emergency-phone" class="input mono" placeholder="0901234567">
                     </div>
                 </div>
             </div>
 
-            <!-- PANE 2: KÊNH CẢNH BÁO KHẨN CẤP -->
-            <div id="sett-pane-alerts" class="hidden flex flex-col gap-5">
-                
-                <!-- Email Section -->
-                <div class="flex flex-col gap-3">
-                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
-                        <i class="fa-solid fa-envelope text-primary"></i> Email Người Nhận Cảnh Báo
-                    </label>
-                    <input type="email" id="set-receiver-email" placeholder="nhap_email_nguoi_than@gmail.com" class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
+            <!-- PANE: ALERTS -->
+            <div class="pane" id="sett-pane-alerts">
+                <div class="section-title"><i class="fa-solid fa-envelope"></i> Email</div>
+                <div class="field">
+                    <label for="set-receiver-email">Email người nhận cảnh báo</label>
+                    <input type="email" id="set-receiver-email" class="input mono" placeholder="email_nguoi_than@gmail.com">
                 </div>
-
-                <!-- SMTP Config Box -->
-                <div class="card-ui p-4 bg-background flex flex-col gap-3">
-                    <div class="flex items-center justify-between border-b border-border pb-1">
-                        <span class="text-xs font-black text-textMain uppercase tracking-wider">Cấu hình gửi thư (SMTP Gmail)</span>
-                        <span class="text-[10px] text-textMuted font-bold uppercase">Tùy chọn</span>
+                <div class="field">
+                    <label for="set-smtp-user">Tài khoản gửi (SMTP Gmail) <span class="muted" style="font-weight:400">— tùy chọn</span></label>
+                    <input type="email" id="set-smtp-user" class="input mono" placeholder="bot@gmail.com">
+                </div>
+                <div class="field">
+                    <label for="set-smtp-pass">Mật khẩu ứng dụng (App Password)</label>
+                    <div class="input-wrap">
+                        <input type="password" id="set-smtp-pass" class="input mono" placeholder="xxxx xxxx xxxx xxxx">
+                        <button type="button" id="toggle-pass" title="Hiện/ẩn"><i class="fa-solid fa-eye"></i></button>
                     </div>
-                    <input type="email" id="set-smtp-user" placeholder="Tài khoản gửi (vd: bot@gmail.com)" class="w-full p-2.5 bg-surface border-2 border-textMain font-mono text-xs text-textMain outline-none">
-                    <input type="password" id="set-smtp-pass" placeholder="Mật khẩu ứng dụng (Google App Password)" class="w-full p-2.5 bg-surface border-2 border-textMain font-mono text-xs text-textMain outline-none">
-                    <p class="text-[10px] text-textMuted font-bold leading-normal">
-                        *Lưu ý: Bạn cần tạo Mật khẩu ứng dụng (App Password) trong phần Bảo mật tài khoản Google để Gmail cho phép gửi mail tự động.
-                    </p>
+                    <span class="hint">Tạo App Password trong phần Bảo mật tài khoản Google để Gmail cho phép gửi thư tự động.</span>
                 </div>
 
-                <!-- Ntfy Section -->
-                <div class="flex flex-col gap-3 border-t-2 border-border pt-4">
-                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
-                        <i class="fa-solid fa-mobile-screen-button text-primary"></i> Kênh Thông Báo Điện Thoại (Ntfy)
-                    </label>
-                    <input type="text" id="set-ntfy" placeholder="Tên chủ đề bí mật..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                    
-                    <div class="card-ui p-4 bg-border flex items-center gap-4 mt-1">
-                        <div class="flex-grow">
-                            <h4 class="text-xs font-black text-textMain uppercase tracking-wider">Quét mã QR trên điện thoại</h4>
-                            <p class="text-[10px] text-textMain mt-1 font-bold uppercase tracking-wider leading-relaxed">
-                                Cài app Ntfy trên iOS / Android rồi quét mã này để nhận chuông báo động ngay cả khi khóa máy.
-                            </p>
-                        </div>
-                        <div class="w-20 h-20 border-2 border-textMain shadow-[2px_2px_0px_0px_var(--text-main)] bg-white p-1 flex-shrink-0">
-                            <img id="ntfy-qr" src="" alt="QR Code" class="w-full h-full object-contain">
-                        </div>
-                    </div>
+                <div class="section-title" style="margin-top:6px"><i class="fa-solid fa-mobile-screen-button"></i> Ntfy</div>
+                <div class="field">
+                    <label for="set-ntfy">Chủ đề thông báo điện thoại</label>
+                    <input type="text" id="set-ntfy" class="input mono" placeholder="ten-chu-de-bi-mat">
                 </div>
-
-            </div>
-
-            <!-- PANE 3: AI & CAMERA -->
-            <div id="sett-pane-ai" class="hidden flex flex-col gap-5">
-                
-                <!-- Immobility Threshold -->
-                <div class="flex flex-col gap-2">
-                    <div class="flex justify-between items-center">
-                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Thời gian phát hiện Bất Động</label>
-                        <span id="val-immobility" class="text-base font-black text-primary font-mono">10s</span>
-                    </div>
-                    <input type="range" id="set-immobility" min="3" max="180" step="1" class="w-full h-2.5 bg-border appearance-none border-2 border-textMain accent-primary cursor-pointer">
-                    <span class="text-[10px] text-textMuted font-bold uppercase">Sau số giây này nếu người nằm yên dưới sàn sẽ kích hoạt báo động.</span>
-                </div>
-
-                <!-- Camera Source -->
-                <div class="flex flex-col gap-2 border-t-2 border-border pt-4">
-                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Nguồn Camera (Camera Source)</label>
-                    <input type="text" id="set-camera-src" placeholder="0 hoặc đường dẫn video/RTSP..." class="w-full p-3 bg-background border-2 border-textMain font-mono text-sm text-textMain outline-none focus:ring-2 ring-primary">
-                    <span class="text-[10px] text-textMuted font-bold uppercase">Nhập `0` cho Webcam máy tính, hoặc đường dẫn file MP4 mô phỏng.</span>
-                </div>
-
-                <!-- Demo / Defense Mode Switch -->
-                <div class="flex items-center justify-between border-t-2 border-border pt-4">
+                <div class="qr-box">
+                    <div class="qr" id="ntfy-qr-box"><img id="ntfy-qr" alt="QR" class="hidden"><i class="fa-solid fa-qrcode" id="ntfy-qr-ph" style="font-size:30px"></i></div>
                     <div>
-                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
-                            <i class="fa-solid fa-flask-vial text-[#d97706]"></i> Chế Độ Trình Diễn / Bảo Vệ (Demo)
-                        </label>
-                        <p class="text-[10px] text-textMuted font-bold uppercase mt-0.5">Nới lỏng ngưỡng AI & hiện bảng nút mô phỏng để test và lấy số liệu báo cáo</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="set-demo" class="sr-only peer">
-                        <div class="w-14 h-7 bg-border border-2 border-textMain peer-focus:outline-none peer-checked:bg-[#f59e0b] after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-textMain after:border-2 after:border-textMain after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-7"></div>
-                    </label>
-                </div>
-
-                <!-- Privacy Mode Switch -->
-                <div class="flex items-center justify-between border-t-2 border-border pt-4">
-                    <div>
-                        <label class="text-xs font-extrabold text-textMain uppercase tracking-widest flex items-center gap-2">
-                            <i class="fa-solid fa-ghost text-primary"></i> Chế Độ Riêng Tư (Privacy)
-                        </label>
-                        <p class="text-[10px] text-textMuted font-bold uppercase mt-0.5">Chỉ hiển thị khung xương que, bôi đen hình ảnh người thật</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="set-privacy" class="sr-only peer">
-                        <div class="w-14 h-7 bg-border border-2 border-textMain peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-textMain after:border-2 after:border-textMain after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-7"></div>
-                    </label>
-                </div>
-
-                <!-- Safe Zones Section -->
-                <div class="border-t-2 border-border pt-4 flex flex-col gap-2.5">
-                    <label class="text-xs font-extrabold text-textMain uppercase tracking-widest">Quản Lý Vùng An Toàn (Giường / Ghế)</label>
-                    <p class="text-[10px] text-textMuted font-bold uppercase">AI sẽ bỏ qua trạng thái nằm nghỉ nếu người nằm trong các vùng này.</p>
-                    <div class="grid grid-cols-2 gap-3 mt-1">
-                        <button id="btn-draw-zone-drawer" class="btn-ui p-2.5 text-xs bg-[#f59e0b] text-[#1c1917] hover:bg-[#d97706]">
-                            <i class="fa-solid fa-pen-ruler mr-1"></i> Vẽ Vùng Mới
-                        </button>
-                        <button id="btn-clear-zone-drawer" class="btn-ui p-2.5 text-xs text-red-600 border-red-600 hover:bg-red-50">
-                            <i class="fa-solid fa-trash mr-1"></i> Xóa Hết Vùng
-                        </button>
+                        <div style="font-weight:600;font-size:13px">Quét mã QR trên điện thoại</div>
+                        <div class="hint" style="margin-top:4px">Cài app Ntfy (iOS / Android) rồi quét mã để nhận chuông báo động kể cả khi khóa máy.</div>
                     </div>
                 </div>
-
             </div>
 
+            <!-- PANE: AI -->
+            <div class="pane" id="sett-pane-ai">
+                <div class="field">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span class="label">Thời gian phát hiện bất động</span>
+                        <span class="chip primary mono" id="val-immobility">10s</span>
+                    </div>
+                    <input type="range" id="set-immobility" class="range" min="3" max="180" step="1">
+                    <span class="hint" id="immobility-hint">Nếu người nằm yên dưới sàn quá số giây này, hệ thống sẽ kích hoạt báo động.</span>
+                </div>
+                <div class="field">
+                    <label for="set-camera-src">Nguồn camera</label>
+                    <input type="text" id="set-camera-src" class="input mono" placeholder="0 hoặc đường dẫn video / RTSP...">
+                    <span class="hint">Nhập <code class="mono">0</code> cho webcam máy tính, hoặc đường dẫn file MP4 / luồng RTSP.</span>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <h4><i class="fa-solid fa-flask-vial" style="color:var(--warn)"></i> Chế độ Trình Diễn (Demo)</h4>
+                        <p class="hint">Nới lỏng ngưỡng AI &amp; hiện bảng nút mô phỏng để test, lấy số liệu</p>
+                    </div>
+                    <label class="switch warn"><input type="checkbox" id="set-demo"><span></span></label>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <h4><i class="fa-solid fa-user-secret" style="color:var(--primary)"></i> Chế độ Riêng tư</h4>
+                        <p class="hint">Chỉ hiển thị khung xương, che hình ảnh người thật</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="set-privacy"><span></span></label>
+                </div>
+                <div class="section-title" style="margin-top:6px"><i class="fa-solid fa-vector-square"></i> Vùng an toàn (giường / ghế)</div>
+                <p class="hint" style="margin-top:-8px">AI sẽ bỏ qua trạng thái nằm nghỉ nếu người nằm trong các vùng này. Hiện có <b id="zones-count-drawer">0</b> vùng.</p>
+                <div class="grid-2">
+                    <button id="btn-draw-zone-drawer" class="btn btn-warn"><i class="fa-solid fa-pen-ruler"></i> Vẽ vùng mới</button>
+                    <button id="btn-clear-zone-drawer" class="btn btn-outline-danger"><i class="fa-solid fa-trash-can"></i> Xóa hết vùng</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Drawer Footer Save Button -->
-        <div class="p-5 border-t-4 border-textMain bg-background">
-            <button id="btn-save-settings" class="btn-ui w-full py-4 bg-textMain text-surface hover:bg-primary font-black tracking-widest text-base shadow-hard">
-                <i class="fa-solid fa-floppy-disk mr-2"></i> LƯU VÀ ÁP DỤNG CÀI ĐẶT
-            </button>
+        <div class="drawer-foot">
+            <button class="btn btn-lg" id="btn-cancel-settings" style="flex:0 0 auto">Hủy</button>
+            <button id="btn-save-settings" class="btn btn-primary btn-lg" style="flex:1"><i class="fa-solid fa-floppy-disk"></i> Lưu &amp; áp dụng</button>
         </div>
     </aside>
 
-    <!-- Hidden Video Element for PiP -->
-    <video id="hidden-pip-video" muted autoplay playsinline style="position:fixed; top:-9999px; width:10px; height:10px;"></video>
+    <video id="hidden-pip-video" muted autoplay playsinline style="position:fixed;top:-9999px;width:10px;height:10px"></video>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // 1. Splash Screen Fadeout
-        setTimeout(() => {
-            const splash = document.getElementById('splash-screen');
-            if(splash) {
-                splash.style.opacity = '0';
-                setTimeout(() => splash.remove(), 800);
-            }
-        }, 1800);
+    (() => {
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        const $$ = (sel) => document.querySelectorAll(sel);
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const setText = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+        const api = (url, body) => fetch(url, body === undefined ? undefined : {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        }).then(r => r.json());
 
-        // Toast Helper
-        function showToast(msg) {
-            const toast = document.getElementById('toast-msg');
-            const txt = document.getElementById('toast-text');
-            txt.innerText = msg;
-            toast.classList.remove('hidden');
-            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        /* ---------- Splash ---------- */
+        const splashStart = performance.now();
+        let splashGone = false;
+        function hideSplash() {
+            if (splashGone) return; splashGone = true;
+            const wait = Math.max(0, 700 - (performance.now() - splashStart));
+            setTimeout(() => { const s = $('splash-screen'); s.style.opacity = '0'; setTimeout(() => s.remove(), 500); }, wait);
+        }
+        setTimeout(hideSplash, 2500);
+
+        /* ---------- Toast ---------- */
+        const TOAST_ICON = { success: 'fa-circle-check', info: 'fa-circle-info', warn: 'fa-triangle-exclamation', error: 'fa-circle-xmark' };
+        function showToast(msg, type = 'success') {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<i class="fa-solid ${TOAST_ICON[type] || TOAST_ICON.info}"></i><span>${esc(msg)}</span>`;
+            $('toasts').appendChild(el);
+            setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 3200);
         }
 
-        // 2. Tab Navigation Logic (Live, Blackbox, Reports)
-        const tabLiveBtn = document.getElementById('nav-tab-live');
-        const tabBlackboxBtn = document.getElementById('nav-tab-blackbox');
-        const tabReportsBtn = document.getElementById('nav-tab-reports');
+        /* ---------- Clock ---------- */
+        const clockEl = $('clock');
+        const tickClock = () => setText(clockEl, new Date().toLocaleTimeString('vi-VN', { hour12: false }));
+        tickClock(); setInterval(tickClock, 1000);
 
-        const viewLive = document.getElementById('view-live');
-        const viewBlackbox = document.getElementById('view-blackbox');
-        const viewReports = document.getElementById('view-reports');
-
-        function switchMainTab(target) {
-            [tabLiveBtn, tabBlackboxBtn, tabReportsBtn].forEach(b => b.classList.remove('active'));
-            viewLive.classList.add('hidden');
-            viewBlackbox.classList.add('hidden');
-            viewReports.classList.add('hidden');
-
-            if(target === 'live') {
-                tabLiveBtn.classList.add('active');
-                viewLive.classList.remove('hidden');
-            } else if(target === 'blackbox') {
-                tabBlackboxBtn.classList.add('active');
-                viewBlackbox.classList.remove('hidden');
-                loadBlackboxRecords();
-            } else if(target === 'reports') {
-                tabReportsBtn.classList.add('active');
-                viewReports.classList.remove('hidden');
-                loadStatsChart();
-            }
+        /* ---------- Theme ---------- */
+        const html = document.documentElement;
+        const themeBtn = $('theme-toggle');
+        function renderThemeBtn() {
+            const light = html.classList.contains('light');
+            themeBtn.innerHTML = light
+                ? '<i class="fa-solid fa-moon"></i> <span>Giao diện tối</span>'
+                : '<i class="fa-solid fa-sun"></i> <span>Giao diện sáng</span>';
         }
-
-        tabLiveBtn.onclick = () => switchMainTab('live');
-        tabBlackboxBtn.onclick = () => switchMainTab('blackbox');
-        tabReportsBtn.onclick = () => switchMainTab('reports');
-
-        // Shortcut links to settings
-        document.getElementById('btn-edit-patient-shortcut').onclick = () => {
-            openSettings();
-            switchSettingsTab('patient');
+        themeBtn.onclick = () => {
+            html.classList.toggle('light');
+            localStorage.setItem('hg-theme', html.classList.contains('light') ? 'light' : 'dark');
+            renderThemeBtn();
+            if (currentView === 'reports') loadStats();
+            drawAllZones();
         };
-        document.getElementById('btn-edit-patient-from-reports').onclick = () => {
-            openSettings();
-            switchSettingsTab('patient');
+        renderThemeBtn();
+
+        /* ---------- Navigation ---------- */
+        const VIEWS = {
+            live: ['Giám sát trực tiếp', 'Theo dõi tư thế & cảnh báo theo thời gian thực'],
+            blackbox: ['Hộp đen sự cố', 'Xem lại các đoạn video ghi tự động khi có sự cố'],
+            reports: ['Hồ sơ & Báo cáo', 'Thống kê sự cố và thông tin bệnh nhân'],
         };
+        let currentView = 'live';
+        function switchView(v) {
+            if (!VIEWS[v]) v = 'live';
+            currentView = v;
+            $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+            $$('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+            setText($('page-title'), VIEWS[v][0]); setText($('page-sub'), VIEWS[v][1]);
+            if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+            if (v === 'blackbox') loadRecords();
+            if (v === 'reports') loadStats();
+            if (v === 'live') requestAnimationFrame(layoutCanvas);
+        }
+        $$('[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 
-        // 3. Settings Drawer Tab Navigation
-        const settBtnPatient = document.getElementById('sett-tab-btn-patient');
-        const settBtnAlerts = document.getElementById('sett-tab-btn-alerts');
-        const settBtnAi = document.getElementById('sett-tab-btn-ai');
-
-        const settPanePatient = document.getElementById('sett-pane-patient');
-        const settPaneAlerts = document.getElementById('sett-pane-alerts');
-        const settPaneAi = document.getElementById('sett-pane-ai');
-
+        /* ---------- Settings drawer ---------- */
+        const drawer = $('settings-drawer'), overlay = $('settings-overlay');
+        function openSettings(tab) { if (tab) switchSettingsTab(tab); drawer.classList.add('open'); overlay.classList.add('open'); }
+        function closeSettings() { drawer.classList.remove('open'); overlay.classList.remove('open'); }
         function switchSettingsTab(tab) {
-            [settBtnPatient, settBtnAlerts, settBtnAi].forEach(b => {
-                b.classList.remove('bg-surface', 'text-textMain');
-                b.classList.add('bg-border', 'text-textMuted');
-            });
-            settPanePatient.classList.add('hidden');
-            settPaneAlerts.classList.add('hidden');
-            settPaneAi.classList.add('hidden');
-
-            if(tab === 'patient') {
-                settBtnPatient.classList.add('bg-surface', 'text-textMain');
-                settPanePatient.classList.remove('hidden');
-            } else if(tab === 'alerts') {
-                settBtnAlerts.classList.add('bg-surface', 'text-textMain');
-                settPaneAlerts.classList.remove('hidden');
-            } else if(tab === 'ai') {
-                settBtnAi.classList.add('bg-surface', 'text-textMain');
-                settPaneAi.classList.remove('hidden');
-            }
+            $$('.seg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'sett-pane-' + tab));
         }
+        $$('.seg button').forEach(b => b.addEventListener('click', () => switchSettingsTab(b.dataset.tab)));
+        $$('[data-open-settings]').forEach(b => b.addEventListener('click', () => openSettings(b.dataset.openSettings)));
+        $('close-settings').onclick = closeSettings;
+        $('btn-cancel-settings').onclick = () => { closeSettings(); applySettings(settings); };
+        overlay.onclick = closeSettings;
+        $('toggle-pass').onclick = () => {
+            const inp = $('set-smtp-pass'); const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            $('toggle-pass').innerHTML = `<i class="fa-solid ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        };
 
-        settBtnPatient.onclick = () => switchSettingsTab('patient');
-        settBtnAlerts.onclick = () => switchSettingsTab('alerts');
-        settBtnAi.onclick = () => switchSettingsTab('ai');
+        const rangeImm = $('set-immobility');
+        rangeImm.oninput = () => setText($('val-immobility'), rangeImm.value + 's');
 
-        // 4. Web Audio Context (Siren)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        let sirenInterval;
-        let isSirenPlaying = false;
-        
-        function playSirenTone(freq, type, duration) {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.18, audioCtx.currentTime); 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
+        function setQr(topic) {
+            const img = $('ntfy-qr');
+            if (topic) {
+                img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent('https://ntfy.sh/' + topic);
+                img.classList.remove('hidden'); $('ntfy-qr-ph').classList.add('hidden');
+            } else { img.classList.add('hidden'); $('ntfy-qr-ph').classList.remove('hidden'); }
         }
-        
-        function toggleWebSiren(play) {
-            if (play && !isSirenPlaying) {
-                isSirenPlaying = true;
-                let high = true;
-                sirenInterval = setInterval(() => {
-                    playSirenTone(high ? 800 : 600, 'square', 0.4);
-                    high = !high;
-                }, 400);
-            } else if (!play && isSirenPlaying) {
-                isSirenPlaying = false;
-                clearInterval(sirenInterval);
-            }
+        let qrTimer;
+        $('set-ntfy').addEventListener('input', e => { clearTimeout(qrTimer); qrTimer = setTimeout(() => setQr(e.target.value.trim()), 500); });
+
+        /* ---------- Demo & Privacy ---------- */
+        const setDemoCb = $('set-demo'), setPrivacyCb = $('set-privacy');
+        function updateDemoUI(on) {
+            setDemoCb.checked = on;
+            $('quick-demo-toggle').classList.toggle('on', on);
+            $('demo-badge').classList.toggle('hidden', !on);
+            $('demo-control-panel').classList.toggle('hidden', !on);
+            rangeImm.disabled = on;
+            setText($('immobility-hint'), on
+                ? 'Đang ở chế độ Trình Diễn: ngưỡng bất động được cố định ở mức nhạy cao.'
+                : 'Nếu người nằm yên dưới sàn quá số giây này, hệ thống sẽ kích hoạt báo động.');
         }
-        
-        document.body.addEventListener('click', () => {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-        }, {once: true});
+        function updatePrivacyUI(on) {
+            setPrivacyCb.checked = on;
+            $('quick-privacy-toggle').classList.toggle('on', on);
+            $('privacy-badge').classList.toggle('hidden', !on);
+        }
+        $('quick-demo-toggle').onclick = async () => {
+            const on = !setDemoCb.checked; updateDemoUI(on);
+            try {
+                await api('/api/settings', { demo_mode: on });
+                showToast(on ? 'Đã BẬT chế độ Trình Diễn (nới lỏng ngưỡng & mở bảng test)' : 'Đã TẮT chế độ Trình Diễn (khôi phục ngưỡng chuẩn y tế)', on ? 'warn' : 'success');
+                loadSettings();
+            } catch { updateDemoUI(!on); showToast('Không thể đổi chế độ', 'error'); }
+        };
+        $('quick-privacy-toggle').onclick = async () => {
+            const on = !setPrivacyCb.checked; updatePrivacyUI(on);
+            try {
+                await api('/api/settings', { privacy_mode: on });
+                showToast(on ? 'Đã bật chế độ riêng tư (chỉ hiện khung xương)' : 'Đã tắt chế độ riêng tư (hiện camera thật)', 'info');
+            } catch { updatePrivacyUI(!on); showToast('Không thể đổi chế độ', 'error'); }
+        };
 
-        // 5. Picture-in-Picture (PiP)
-        const btnPip = document.getElementById('btn-pip');
-        const videoEl = document.getElementById('video-stream');
-
-        btnPip.onclick = async () => {
-            if (window.documentPictureInPicture) {
-                try {
-                    const pipWindow = await window.documentPictureInPicture.requestWindow({
-                        width: 640,
-                        height: 480
-                    });
-                    
-                    const pipCanvasLocal = document.createElement('canvas');
-                    pipCanvasLocal.width = 640; pipCanvasLocal.height = 480;
-                    pipCanvasLocal.style.width = '100%';
-                    pipCanvasLocal.style.height = '100%';
-                    pipCanvasLocal.style.objectFit = 'cover';
-                    pipWindow.document.body.style.margin = '0';
-                    pipWindow.document.body.appendChild(pipCanvasLocal);
-                    const pipCtxLocal = pipCanvasLocal.getContext('2d');
-                    
-                    function pipLoopLocal() {
-                        pipCtxLocal.drawImage(videoEl, 0, 0, pipCanvasLocal.width, pipCanvasLocal.height);
-                        safeZones.forEach(z => {
-                            const w = pipCanvasLocal.width; const h = pipCanvasLocal.height;
-                            pipCtxLocal.fillStyle = "rgba(16, 185, 129, 0.2)";
-                            pipCtxLocal.strokeStyle = "#10b981";
-                            pipCtxLocal.lineWidth = 2;
-                            pipCtxLocal.strokeRect(z.x1*w, z.y1*h, (z.x2-z.x1)*w, (z.y2-z.y1)*h);
-                        });
-                        if (!pipWindow.closed) requestAnimationFrame(pipLoopLocal);
-                    }
-                    pipLoopLocal();
-                } catch (err) {
-                    alert("Lỗi PiP: " + err.message);
+        async function triggerDemoEvent(evType) {
+            try {
+                await api('/api/demo_trigger', { event_type: evType });
+                if (evType === 'reset') { resolveAlert(); showToast('Đã xóa trạng thái báo động hiện tại!'); }
+                else {
+                    const labels = { fall: 'Té ngã đột ngột (CRITICAL)', immobility: 'Bất động kéo dài (CRITICAL)' };
+                    showToast('Đã kích hoạt thử nghiệm: ' + (labels[evType] || evType), 'warn');
+                    setTimeout(refresh, 300);
                 }
-            } else {
-                alert("Trình duyệt Edge của bạn không hỗ trợ Document PiP!");
-            }
-        };
+            } catch { showToast('Không gửi được lệnh thử nghiệm', 'error'); }
+        }
+        $$('[data-demo]').forEach(b => b.addEventListener('click', () => triggerDemoEvent(b.dataset.demo)));
 
-        // 6. Dark / Light Mode Toggle
-        const themeBtn = document.getElementById('theme-toggle');
-        const htmlNode = document.documentElement;
-        themeBtn.addEventListener('click', () => {
-            htmlNode.classList.toggle('dark');
-            const isDark = htmlNode.classList.contains('dark');
-            themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i> <span class="hidden sm:inline">Day</span>' : '<i class="fa-solid fa-moon"></i> <span class="hidden sm:inline">Night</span>';
-        });
+        /* ---------- Load / apply / save settings ---------- */
+        let settings = {};
+        function initials(name) {
+            const parts = name.trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return '';
+            return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
+        }
+        function applySettings(d) {
+            if (!d) return;
+            rangeImm.value = d.immobility_timeout ?? 10;
+            setText($('val-immobility'), rangeImm.value + 's');
+            $('set-ntfy').value = d.ntfy_topic || '';
+            $('set-camera-src').value = d.camera_source ?? '';
+            $('set-patient-name').value = d.patient_name || '';
+            $('set-patient-age').value = d.patient_age || '';
+            $('set-emergency-phone').value = d.emergency_phone || '';
+            $('set-receiver-email').value = d.receiver_email || '';
+            $('set-smtp-user').value = d.smtp_user || '';
+            $('set-smtp-pass').value = d.smtp_pass || '';
+            updatePrivacyUI(d.privacy_mode === true);
+            updateDemoUI(d.demo_mode === true);
+            setQr(d.ntfy_topic || '');
 
-        // 7. Settings Drawer Open / Close
-        const settingsDrawer = document.getElementById('settings-drawer');
-        const settingsOverlay = document.getElementById('settings-overlay');
-        const openSettings = () => { 
-            settingsDrawer.style.transform = 'translateX(0)'; 
-            settingsOverlay.classList.remove('hidden'); 
-        };
-        const closeSettings = () => { 
-            settingsDrawer.style.transform = 'translateX(100%)'; 
-            settingsOverlay.classList.add('hidden'); 
-        };
-        document.getElementById('settings-toggle').onclick = openSettings;
-        document.getElementById('close-settings').onclick = closeSettings;
-        settingsOverlay.onclick = closeSettings;
+            const name = d.patient_name || '', age = d.patient_age || '', phone = d.emergency_phone || '', email = d.receiver_email || '';
+            setText($('glance-patient-name'), name || 'Chưa cập nhật');
+            setText($('glance-patient-age'), age ? age + ' tuổi' : '-- tuổi');
+            $('glance-patient-phone').innerHTML = `<i class="fa-solid fa-phone"></i> ${esc(phone || '--')}`;
+            const ini = initials(name);
+            $('patient-avatar').innerHTML = ini ? esc(ini) : '<i class="fa-solid fa-user"></i>';
+            setText($('rep-patient-name'), name || 'Chưa cập nhật');
+            setText($('rep-patient-age'), age ? age + ' tuổi' : '--');
+            setText($('rep-patient-phone'), phone || '--');
+            setText($('rep-patient-email'), email || 'Chưa cấu hình');
 
-        // Settings Form Elements
-        const rangeImm = document.getElementById('set-immobility');
-        const valImm = document.getElementById('val-immobility');
-        rangeImm.oninput = (e) => { valImm.innerText = e.target.value + 's'; };
+            const sos = $('btn-call-sos');
+            if (phone) { sos.href = 'tel:' + phone.replace(/\s+/g, ''); setText($('sos-phone-text'), phone); sos.classList.remove('hidden'); }
+            else sos.classList.add('hidden');
 
-        // Demo / Defense Mode Quick Toggle Header Button
-        const quickDemoBtn = document.getElementById('quick-demo-toggle');
-        const quickDemoText = document.getElementById('quick-demo-text');
-        const setDemoCb = document.getElementById('set-demo');
-        const demoBadge = document.getElementById('demo-badge');
-        const demoControlPanel = document.getElementById('demo-control-panel');
+            setChannel('ntfy', !!d.ntfy_topic, d.ntfy_topic ? 'ntfy.sh/' + d.ntfy_topic : 'Chưa cấu hình');
+            setChannel('email', !!email, email || 'Chưa cấu hình');
 
-        function updateDemoUI(isDemo) {
-            setDemoCb.checked = isDemo;
-            if(isDemo) {
-                quickDemoText.innerText = "Trình Diễn: BẬT";
-                quickDemoBtn.classList.add('bg-[#f59e0b]', 'text-[#1c1917]');
-                demoBadge.classList.remove('hidden');
-                demoControlPanel.classList.remove('hidden');
-            } else {
-                quickDemoText.innerText = "Trình Diễn: TẮT";
-                quickDemoBtn.classList.remove('bg-[#f59e0b]', 'text-[#1c1917]');
-                demoBadge.classList.add('hidden');
-                demoControlPanel.classList.add('hidden');
-            }
+            safeZones = Array.isArray(d.safe_zones) ? d.safe_zones : [];
+            drawAllZones();
+        }
+        function setChannel(key, on, sub) {
+            setText($('text-' + key + '-status'), sub);
+            const b = $('badge-' + key + '-status');
+            b.className = 'chip ' + (on ? 'ok' : '');
+            setText(b, on ? 'BẬT' : 'TẮT');
+        }
+        async function loadSettings() {
+            try { settings = await api('/api/settings'); applySettings(settings); } catch { /* offline */ }
         }
 
-        quickDemoBtn.onclick = () => {
-            const newState = !setDemoCb.checked;
-            updateDemoUI(newState);
-            fetch('/api/settings', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ demo_mode: newState })
-            }).then(() => {
-                showToast(newState
-                    ? "Đã BẬT Chế độ Trình Diễn (Nới lỏng điều kiện cảnh báo & mở bảng Test)"
-                    : "Đã TẮT Chế độ Trình Diễn (Khôi phục ngưỡng chuẩn Y tế)");
-            });
-        };
-
-        setDemoCb.onchange = () => {
-            updateDemoUI(setDemoCb.checked);
-        };
-
-        function triggerDemoEvent(evType) {
-            fetch('/api/demo_trigger', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ event_type: evType })
-            }).then(() => {
-                if (evType === 'reset') {
-                    resolveAlert();
-                    showToast("Đã xóa trạng thái báo động hiện tại!");
-                } else {
-                    const labels = {
-                        'fall': 'Té Ngã Đột Ngột (CRITICAL)',
-                        'seizure': 'Co Giật Toàn Thân (CRITICAL)',
-                        'tia_ataxia': 'Tiền Đột Quỵ - TIA (HIGH)',
-                        'immobility': 'Bất Động Kéo Dài (CRITICAL)'
-                    };
-                    showToast("Đã kích hoạt thử nghiệm: " + (labels[evType] || evType));
-                    setTimeout(updateDashboard, 300);
-                }
-            });
-        }
-
-        // Privacy Quick Toggle Header Button
-        const quickPrivacyBtn = document.getElementById('quick-privacy-toggle');
-        const quickPrivacyText = document.getElementById('quick-privacy-text');
-        const setPrivacyCb = document.getElementById('set-privacy');
-        const privacyBadge = document.getElementById('privacy-badge');
-
-        function updatePrivacyUI(isPrivacy) {
-            setPrivacyCb.checked = isPrivacy;
-            if(isPrivacy) {
-                quickPrivacyText.innerText = "Riêng Tư: BẬT";
-                quickPrivacyBtn.classList.add('bg-textMain', 'text-surface');
-                privacyBadge.classList.remove('hidden');
-            } else {
-                quickPrivacyText.innerText = "Riêng Tư: TẮT";
-                quickPrivacyBtn.classList.remove('bg-textMain', 'text-surface');
-                privacyBadge.classList.add('hidden');
-            }
-        }
-
-        quickPrivacyBtn.onclick = () => {
-            const newState = !setPrivacyCb.checked;
-            updatePrivacyUI(newState);
-            // Save immediately via API
-            fetch('/api/settings', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ privacy_mode: newState })
-            }).then(() => {
-                showToast(newState ? "Đã bật chế độ riêng tư (Chỉ hiện khung xương)" : "Đã tắt chế độ riêng tư (Hiện camera thật)");
-            });
-        };
-
-        setPrivacyCb.onchange = () => {
-            updatePrivacyUI(setPrivacyCb.checked);
-        };
-
-        // Populate Settings on Load
-        fetch('/api/settings').then(r=>r.json()).then(data => {
-            rangeImm.value = data.immobility_timeout;
-            valImm.innerText = data.immobility_timeout + 's';
-            document.getElementById('set-ntfy').value = data.ntfy_topic || '';
-            document.getElementById('set-camera-src').value = data.camera_source !== undefined ? data.camera_source : '';
-            
-            updatePrivacyUI(data.privacy_mode === true);
-            updateDemoUI(data.demo_mode === true);
-
-            const pName = data.patient_name || '';
-            const pAge = data.patient_age || '';
-            const pPhone = data.emergency_phone || '';
-            const pEmail = data.receiver_email || '';
-
-            document.getElementById('set-patient-name').value = pName;
-            document.getElementById('set-patient-age').value = pAge;
-            document.getElementById('set-emergency-phone').value = pPhone;
-            document.getElementById('set-receiver-email').value = pEmail;
-            document.getElementById('set-smtp-user').value = data.smtp_user || '';
-            document.getElementById('set-smtp-pass').value = data.smtp_pass || '';
-
-            // Update Glance & Reports
-            document.getElementById('glance-patient-name').innerText = pName || 'Chưa cập nhật';
-            document.getElementById('glance-patient-age').innerText = pAge ? pAge + ' tuổi' : '-- tuổi';
-            document.getElementById('glance-patient-phone').innerHTML = pPhone ? `<i class="fa-solid fa-phone mr-1"></i>${pPhone}` : '--';
-
-            document.getElementById('rep-patient-name').innerText = pName || 'Chưa cập nhật';
-            document.getElementById('rep-patient-age').innerText = pAge ? pAge + ' tuổi' : '-- tuổi';
-            document.getElementById('rep-patient-phone').innerText = pPhone || '--';
-            document.getElementById('rep-patient-email').innerText = pEmail || 'Chưa cấu hình';
-
-            // Channel pills
-            if(data.ntfy_topic) {
-                document.getElementById('text-ntfy-status').innerText = `Ntfy: ${data.ntfy_topic}`;
-                document.getElementById('badge-ntfy-status').classList.add('border-accent');
-            }
-            if(pEmail) {
-                document.getElementById('text-email-status').innerText = `Email: Bật`;
-                document.getElementById('badge-email-status').classList.add('border-accent');
-            }
-
-            if(data.ntfy_topic) {
-                document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + data.ntfy_topic;
-            }
-            if(data.safe_zones) { 
-                safeZones = data.safe_zones; 
-                setTimeout(drawAllZones, 1000); 
-            }
-        }).catch(()=>{});
-
-        // Save Settings Action
-        document.getElementById('btn-save-settings').onclick = () => {
+        $('btn-save-settings').onclick = async () => {
+            const btn = $('btn-save-settings');
             const payload = {
-                immobility_timeout: parseInt(rangeImm.value),
-                ntfy_topic: document.getElementById('set-ntfy').value,
-                camera_source: document.getElementById('set-camera-src').value,
+                immobility_timeout: parseInt(rangeImm.value, 10),
+                ntfy_topic: $('set-ntfy').value.trim(),
+                camera_source: $('set-camera-src').value.trim(),
                 privacy_mode: setPrivacyCb.checked,
-                demo_mode: setDemoCb.checked,
-                patient_name: document.getElementById('set-patient-name').value,
-                patient_age: document.getElementById('set-patient-age').value,
-                emergency_phone: document.getElementById('set-emergency-phone').value,
-                receiver_email: document.getElementById('set-receiver-email').value,
-                smtp_user: document.getElementById('set-smtp-user').value,
-                smtp_pass: document.getElementById('set-smtp-pass').value,
-                safe_zones: safeZones
+                patient_name: $('set-patient-name').value.trim(),
+                patient_age: $('set-patient-age').value.trim(),
+                emergency_phone: $('set-emergency-phone').value.trim(),
+                receiver_email: $('set-receiver-email').value.trim(),
+                smtp_user: $('set-smtp-user').value.trim(),
+                smtp_pass: $('set-smtp-pass').value,
+                safe_zones: safeZones,
             };
-            fetch('/api/settings', { 
-                method: 'POST', 
-                headers: {'Content-Type':'application/json'}, 
-                body: JSON.stringify(payload) 
-            })
-            .then(() => {
-                showToast("Đã lưu thành công tất cả cài đặt!");
-                if(payload.ntfy_topic) {
-                    document.getElementById('ntfy-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://ntfy.sh/" + payload.ntfy_topic;
+            // Chỉ gửi demo_mode khi thực sự thay đổi (tránh reset báo động không cần thiết)
+            if (setDemoCb.checked !== (settings.demo_mode === true)) payload.demo_mode = setDemoCb.checked;
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
+            try {
+                const res = await api('/api/settings', payload);
+                if (res && res.camera_warning) {
+                    showToast(res.camera_warning, 'warn');
+                } else {
+                    showToast('Đã lưu thành công tất cả cài đặt!');
                 }
                 closeSettings();
-                setTimeout(() => window.location.reload(), 1200);
-            });
+                await loadSettings();
+            } catch { showToast('Lưu cài đặt thất bại', 'error'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu &amp; áp dụng'; }
         };
 
-        // 8. Safe Zones Canvas Drawing
-        const canvas = document.getElementById('canvas-overlay');
-        const ctx = canvas.getContext('2d');
-        let drawingMode = false; let isDrawing = false; let startX = 0, startY = 0; let safeZones = [];
-        
-        function resizeCanvas() { 
-            if(videoEl && canvas) {
-                canvas.width = videoEl.clientWidth; 
-                canvas.height = videoEl.clientHeight; 
-                drawAllZones(); 
+        /* ---------- Video stream / canvas zones ---------- */
+        const videoEl = $('video-stream'), wrap = $('video-wrap');
+        const canvas = $('canvas-overlay'), ctx = canvas.getContext('2d');
+        let safeZones = [], drawingMode = false, isDrawing = false, startX = 0, startY = 0, cssW = 0, cssH = 0;
+
+        function layoutCanvas() {
+            const cw = wrap.clientWidth, ch = wrap.clientHeight;
+            if (!cw || !ch) return;
+            const iw = videoEl.naturalWidth || 16, ih = videoEl.naturalHeight || 9;
+            const s = Math.min(cw / iw, ch / ih);
+            const w = Math.round(iw * s), h = Math.round(ih * s);
+            const left = Math.round((cw - w) / 2), top = Math.round((ch - h) / 2);
+            if (w === cssW && h === cssH && canvas.style.left === left + 'px' && canvas.style.top === top + 'px') return;
+            cssW = w; cssH = h;
+            const dpr = window.devicePixelRatio || 1;
+            Object.assign(canvas.style, { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+            canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawAllZones();
+        }
+        new ResizeObserver(layoutCanvas).observe(wrap);
+        let lastNatural = '';
+        setInterval(() => { // phát hiện đổi độ phân giải nguồn camera (rẻ, không vẽ lại nếu không đổi)
+            const k = videoEl.naturalWidth + 'x' + videoEl.naturalHeight;
+            if (k !== lastNatural) { lastNatural = k; cssW = 0; layoutCanvas(); }
+        }, 1500);
+
+        function drawZone(z, w, h, preview) {
+            const x = z.x1 * w, y = z.y1 * h, zw = (z.x2 - z.x1) * w, zh = (z.y2 - z.y1) * h;
+            ctx.fillStyle = preview ? 'rgba(16,185,129,.30)' : 'rgba(16,185,129,.16)';
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+            ctx.fillRect(x, y, zw, zh); ctx.strokeRect(x, y, zw, zh); ctx.setLineDash([]);
+            if (!preview) {
+                ctx.font = "700 11px 'JetBrains Mono', Inter, sans-serif";
+                const label = 'VÙNG AN TOÀN', tw = ctx.measureText(label).width;
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(x + 8, y + 8, tw + 16, 22);
+                ctx.fillStyle = '#fff'; ctx.fillText(label, x + 16, y + 23);
             }
         }
-        window.addEventListener('resize', resizeCanvas);
-        videoEl.onload = resizeCanvas;
-        setInterval(resizeCanvas, 2000);
-
-        function triggerDrawZone() {
-            closeSettings(); 
-            drawingMode = true; 
-            canvas.classList.add('drawing-mode');
-            document.getElementById('drawing-instruction').classList.remove('hidden');
-            switchMainTab('live');
+        function drawAllZones(preview) {
+            ctx.clearRect(0, 0, cssW, cssH);
+            safeZones.forEach(z => drawZone(z, cssW, cssH, false));
+            if (preview) drawZone(preview, cssW, cssH, true);
+            const hz = $('hud-zones'), zHtml = `<i class="fa-solid fa-vector-square"></i> ${safeZones.length} vùng`;
+            if (hz.innerHTML !== zHtml) hz.innerHTML = zHtml;
+            setText($('zones-count-drawer'), String(safeZones.length));
         }
 
-        document.getElementById('btn-draw-zone').onclick = triggerDrawZone;
-        document.getElementById('btn-draw-zone-drawer').onclick = triggerDrawZone;
+        function startDrawing() {
+            closeSettings(); switchView('live');
+            drawingMode = true; canvas.classList.add('drawing-mode');
+            $('drawing-instruction').classList.remove('hidden');
+            requestAnimationFrame(layoutCanvas);
+        }
+        function stopDrawing() {
+            drawingMode = false; isDrawing = false; canvas.classList.remove('drawing-mode');
+            $('drawing-instruction').classList.add('hidden'); drawAllZones();
+        }
+        async function saveZones(msg) {
+            try { await api('/api/settings', { safe_zones: safeZones }); settings.safe_zones = safeZones; if (msg) showToast(msg); }
+            catch { showToast('Không lưu được vùng an toàn', 'error'); }
+        }
+        function clearZones() {
+            if (!safeZones.length) return showToast('Chưa có vùng an toàn nào', 'info');
+            if (!confirm('Xóa tất cả ' + safeZones.length + ' vùng an toàn?')) return;
+            safeZones = []; drawAllZones(); saveZones('Đã xóa tất cả vùng an toàn!');
+        }
+        $('btn-draw-zone').onclick = startDrawing;
+        $('btn-draw-zone-drawer').onclick = startDrawing;
+        $('btn-cancel-draw').onclick = stopDrawing;
+        $('btn-clear-zone').onclick = clearZones;
+        $('btn-clear-zone-drawer').onclick = clearZones;
 
-        function triggerClearZone() {
-            safeZones = []; 
-            drawAllZones(); 
-            document.getElementById('btn-save-settings').click();
-            showToast("Đã xóa tất cả vùng an toàn!");
+        const relPos = (e) => { const r = canvas.getBoundingClientRect(); return [Math.min(Math.max(e.clientX - r.left, 0), r.width), Math.min(Math.max(e.clientY - r.top, 0), r.height)]; };
+        canvas.addEventListener('pointerdown', e => {
+            if (!drawingMode) return;
+            isDrawing = true; canvas.setPointerCapture(e.pointerId); [startX, startY] = relPos(e);
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (!isDrawing) return;
+            const [x, y] = relPos(e);
+            drawAllZones({ x1: Math.min(startX, x) / cssW, y1: Math.min(startY, y) / cssH, x2: Math.max(startX, x) / cssW, y2: Math.max(startY, y) / cssH });
+        });
+        canvas.addEventListener('pointerup', e => {
+            if (!isDrawing) return;
+            const [x, y] = relPos(e);
+            const z = { x1: Math.min(startX, x) / cssW, y1: Math.min(startY, y) / cssH, x2: Math.max(startX, x) / cssW, y2: Math.max(startY, y) / cssH };
+            stopDrawing();
+            if (z.x2 - z.x1 > 0.05 && z.y2 - z.y1 > 0.05) { safeZones.push(z); drawAllZones(); saveZones('Đã lưu vùng an toàn mới!'); }
+            else showToast('Vùng quá nhỏ, hãy kéo rộng hơn', 'warn');
+        });
+
+        // Tự kết nối lại khi mất luồng camera
+        let streamRetry;
+        videoEl.addEventListener('error', () => {
+            $('stream-lost').classList.remove('hidden');
+            clearTimeout(streamRetry);
+            streamRetry = setTimeout(() => { videoEl.src = '/api/video_feed?t=' + Date.now(); }, 3000);
+        });
+        videoEl.addEventListener('load', () => { $('stream-lost').classList.add('hidden'); layoutCanvas(); });
+
+        $('btn-fullscreen').onclick = () => {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else wrap.requestFullscreen?.().catch(() => showToast('Không thể bật toàn màn hình', 'error'));
+        };
+
+        /* ---------- Picture-in-Picture ---------- */
+        $('btn-pip').onclick = async () => {
+            if (!window.documentPictureInPicture) return showToast('Trình duyệt không hỗ trợ Document PiP', 'error');
+            try {
+                const pip = await window.documentPictureInPicture.requestWindow({ width: 640, height: 360 });
+                const c = document.createElement('canvas'); c.width = 640; c.height = 360;
+                Object.assign(c.style, { width: '100%', height: '100%', objectFit: 'contain', background: '#000' });
+                pip.document.body.style.cssText = 'margin:0;background:#000';
+                pip.document.body.appendChild(c);
+                const pctx = c.getContext('2d');
+                (function loop() {
+                    if (pip.closed) return;
+                    try { pctx.drawImage(videoEl, 0, 0, c.width, c.height); } catch { }
+                    pctx.strokeStyle = '#10b981'; pctx.lineWidth = 2;
+                    safeZones.forEach(z => pctx.strokeRect(z.x1 * c.width, z.y1 * c.height, (z.x2 - z.x1) * c.width, (z.y2 - z.y1) * c.height));
+                    pip.requestAnimationFrame(loop);
+                })();
+            } catch (err) { showToast('Lỗi PiP: ' + err.message, 'error'); }
+        };
+
+        /* ---------- Siren (Web Audio) ---------- */
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = AudioCtx ? new AudioCtx() : null;
+        let sirenInterval = null;
+        function tone(freq, dur) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'square'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+            o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+        function toggleWebSiren(play) {
+            if (play && !sirenInterval) { let hi = true; sirenInterval = setInterval(() => { tone(hi ? 800 : 600, 0.4); hi = !hi; }, 400); }
+            else if (!play && sirenInterval) { clearInterval(sirenInterval); sirenInterval = null; }
+        }
+        document.addEventListener('pointerdown', () => { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }, { once: true });
+
+        /* ---------- Risk & status rendering ---------- */
+        const RISK = {
+            normal:   { label: 'AN TOÀN',   code: 'SAFE',     desc: 'Trạng thái sinh hoạt an toàn',            icon: 'fa-shield-heart',            step: 1 },
+            low:      { label: 'LƯU Ý',     code: 'NOTICE',   desc: 'Phát hiện nằm yên trên sàn',               icon: 'fa-eye',                     step: 2 },
+            medium:   { label: 'CẢNH BÁO',  code: 'WARNING',  desc: 'Cần chú ý: bất động kéo dài',              icon: 'fa-circle-exclamation',      step: 3 },
+            high:     { label: 'NGUY HIỂM', code: 'DANGER',   desc: 'Nguy cơ đột quỵ cao: té ngã / bất động',   icon: 'fa-triangle-exclamation',    step: 4 },
+            critical: { label: 'KHẨN CẤP',  code: 'CRITICAL', desc: 'CẢNH BÁO ĐỘT QUỴ: TÉ NGÃ & BẤT ĐỘNG!',     icon: 'fa-truck-medical',           step: 5 },
+        };
+        const CIRC = 326.73;
+        let lastLevel = null, isCritical = false;
+
+        function renderRisk(level) {
+            if (level === lastLevel) return;
+            lastLevel = level;
+            const r = RISK[level] || RISK.normal;
+            $('risk-card').dataset.level = level;
+            setText($('risk-badge'), r.label); setText($('risk-code'), r.code); setText($('risk-description'), r.desc);
+            $('risk-icon').className = 'fa-solid ' + r.icon;
+            $('risk-ring').style.strokeDashoffset = String(CIRC * (1 - Math.max(0.12, r.step / 5)));
+            $$('#risk-levels span').forEach((s, i) => s.classList.toggle('lit', i < r.step));
         }
 
-        document.getElementById('btn-clear-zone').onclick = triggerClearZone;
-        document.getElementById('btn-clear-zone-drawer').onclick = triggerClearZone;
-
-        canvas.onmousedown = (e) => {
-            if(!drawingMode) return;
-            isDrawing = true; const rect = canvas.getBoundingClientRect();
-            startX = e.clientX - rect.left; startY = e.clientY - rect.top;
-        };
-        canvas.onmousemove = (e) => {
-            if(!isDrawing) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left; const mouseY = e.clientY - rect.top;
-            drawAllZones();
-            ctx.fillStyle = "rgba(16, 185, 129, 0.4)"; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
-            ctx.fillRect(startX, startY, mouseX - startX, mouseY - startY);
-            ctx.strokeRect(startX, startY, mouseX - startX, mouseY - startY);
-            ctx.setLineDash([]);
-        };
-        canvas.onmouseup = (e) => {
-            if(!isDrawing) return;
-            isDrawing = false; const rect = canvas.getBoundingClientRect();
-            const endX = e.clientX - rect.left; const endY = e.clientY - rect.top;
-            const w = canvas.width; const h = canvas.height;
-            const x1 = Math.min(startX, endX) / w; const x2 = Math.max(startX, endX) / w;
-            const y1 = Math.min(startY, endY) / h; const y2 = Math.max(startY, endY) / h;
-            
-            if((x2 - x1) > 0.05 && (y2 - y1) > 0.05) safeZones.push({x1, y1, x2, y2});
-            drawingMode = false; canvas.classList.remove('drawing-mode');
-            document.getElementById('drawing-instruction').classList.add('hidden');
-            drawAllZones();
-            document.getElementById('btn-save-settings').click(); 
-        };
-
-        function drawAllZones() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const w = canvas.width; const h = canvas.height;
-            safeZones.forEach(z => {
-                const zX = z.x1 * w; const zY = z.y1 * h; const zW = (z.x2 - z.x1) * w; const zH = (z.y2 - z.y1) * h;
-                ctx.fillStyle = "rgba(16, 185, 129, 0.2)"; ctx.strokeStyle = "#10b981"; ctx.setLineDash([5, 5]); ctx.lineWidth = 3;
-                ctx.fillRect(zX, zY, zW, zH); ctx.strokeRect(zX, zY, zW, zH); ctx.setLineDash([]);
-                ctx.fillStyle = "#10b981"; ctx.font = "bold 13px 'Space Grotesk', sans-serif"; ctx.fillText("VÙNG AN TOÀN", zX + 8, zY + 20);
-            });
-        }
-
-        // 9. Blackbox Incident Replay Logic
-        function loadBlackboxRecords() {
-            fetch('/api/records').then(r=>r.json()).then(data => {
-                const grid = document.getElementById('records-grid');
-                const bbBadge = document.getElementById('nav-bb-count');
-                
-                if(!data || data.length === 0) {
-                    bbBadge.classList.add('hidden');
-                    grid.innerHTML = `
-                    <div class="col-span-full py-16 text-center text-textMuted font-bold uppercase tracking-widest">
-                        <i class="fa-solid fa-film text-5xl mb-3 opacity-40 block"></i>
-                        Chưa có bản ghi sự cố nào trong bộ nhớ.
-                    </div>`;
-                    return;
-                }
-                
-                bbBadge.innerText = data.length;
-                bbBadge.classList.remove('hidden');
-
-                let html = '';
-                data.forEach(url => {
-                    const filename = url.split('/').pop();
-                    const ts = filename.replace('incident_', '').replace('.mp4', '');
-                    const dateStr = !isNaN(ts) ? new Date(parseInt(ts)*1000).toLocaleString('vi-VN') : filename;
-                    html += `
-                    <div class="card-ui p-3 bg-background flex flex-col gap-2">
-                        <div class="bg-red-600 text-white px-3 py-1.5 text-xs font-black uppercase tracking-wider flex justify-between items-center shadow-hard-sm">
-                            <span><i class="fa-solid fa-triangle-exclamation mr-1"></i> CRITICAL REPLAY</span>
-                            <span class="font-mono">${dateStr}</span>
-                        </div>
-                        <video src="${url}" controls class="w-full aspect-video border-2 border-textMain bg-black shadow-inner"></video>
-                        <div class="flex justify-between items-center pt-1">
-                            <span class="text-[10px] font-bold text-textMuted uppercase">Clip 5 giây trước & sau sự cố</span>
-                            <a href="${url}" download class="btn-ui px-3 py-1 text-[11px] bg-surface hover:bg-border text-textMain flex items-center gap-1">
-                                <i class="fa-solid fa-download"></i> Tải về
-                            </a>
-                        </div>
-                    </div>`;
-                });
-                grid.innerHTML = html;
-            }).catch(()=>{});
-        }
-
-        document.getElementById('btn-refresh-records').onclick = () => {
-            loadBlackboxRecords();
-            showToast("Đã làm mới danh sách hộp đen!");
-        };
-
-        // 10. Reports & Statistics Chart Logic
-        let chartInstance = null;
-        function loadStatsChart() {
-            fetch('/api/stats').then(r=>r.json()).then(data => {
-                const labels = Object.keys(data);
-                const criticalData = labels.map(l => data[l].critical || 0);
-                const highData = labels.map(l => data[l].high || 0);
-                const medData = labels.map(l => data[l].medium || 0);
-                
-                const ctx = document.getElementById('stats-chart').getContext('2d');
-                if(chartInstance) chartInstance.destroy();
-                
-                chartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: labels.length > 0 ? labels : ['Hôm nay'],
-                        datasets: [
-                            { label: 'CRITICAL (Té ngã / Khẩn cấp)', data: criticalData.length > 0 ? criticalData : [0], backgroundColor: '#dc2626', borderWidth: 2, borderColor: '#3e2a14' },
-                            { label: 'HIGH (Cảnh báo cao)', data: highData.length > 0 ? highData : [0], backgroundColor: '#ea580c', borderWidth: 2, borderColor: '#3e2a14' },
-                            { label: 'MEDIUM (Bất thường nhẹ)', data: medData.length > 0 ? medData : [0], backgroundColor: '#f59e0b', borderWidth: 2, borderColor: '#3e2a14' }
-                        ]
-                    },
-                    options: {
-                        responsive: true, 
-                        maintainAspectRatio: false,
-                        scales: { 
-                            x: { stacked: true, grid: { color: 'rgba(0,0,0,0.05)' } }, 
-                            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } } 
-                        },
-                        plugins: { 
-                            legend: { labels: { font: { family: 'Space Grotesk', weight: 'bold', size: 12 } } } 
-                        }
-                    }
-                });
-            }).catch(()=>{});
-        }
-
-        // 11. Real-time Status Polling & Risk Alerts
-        const riskConfig = {
-            'normal': { class: 'bg-accent text-surface', text: 'SAFE', desc: 'Trạng thái sinh hoạt an toàn', color: 'bg-accent' },
-            'low': { class: 'bg-[#f59e0b] text-[#1c1917]', text: 'NOTICE', desc: 'Có dị thường chuyển động nhẹ', color: 'bg-[#f59e0b]' },
-            'medium': { class: 'bg-[#f97316] text-[#fbf9f6]', text: 'WARNING', desc: 'Cần chú ý: Nằm yên quá lâu', color: 'bg-[#f97316]' },
-            'high': { class: 'bg-[#ef4444] text-[#fbf9f6]', text: 'DANGER', desc: 'Nguy cơ cao: Xác nhận ngã', color: 'bg-[#ef4444]' },
-            'critical': { class: 'bg-[#dc2626] text-[#fbf9f6] animate-pulse', text: 'CRITICAL', desc: 'TÌNH TRẠNG NGUY CẤP: CO GIẬT / ĐỘT QUỴ!', color: 'bg-[#dc2626]' }
-        };
-
-        let isCritical = false;
-        
-        function resolveAlert(fromUserClick = false) {
-            document.getElementById('siren-overlay').classList.remove('active');
+        function resolveAlert(fromUser = false) {
+            $('siren-overlay').classList.remove('active');
             toggleWebSiren(false);
             isCritical = false;
-            document.getElementById('btn-resolve').classList.add('hidden');
-            if (fromUserClick === true) {
-                fetch('/api/demo_trigger', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ event_type: 'reset' })
-                }).catch(()=>{});
+            $('btn-resolve').classList.add('hidden');
+            if (fromUser) {
+                api('/api/demo_trigger', { event_type: 'reset' }).catch(() => { });
+                showToast('Đã xử lý sự cố. Còi hú đã tắt.');
             }
-            showToast("Đã xử lý sự cố. Còi hú đã tắt.");
+        }
+        $('btn-resolve').onclick = () => resolveAlert(true);
+        $('btn-resolve-overlay').onclick = () => resolveAlert(true);
+
+        function fmtUptime(sec) {
+            sec = Math.floor(sec || 0);
+            const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+            const p = (n) => String(n).padStart(2, '0');
+            return (d ? d + 'd ' : '') + `${p(h)}:${p(m)}:${p(s)}`;
+        }
+        function setDot(id, color) { const el = $(id); if (el.style.color !== color) el.style.color = color; }
+
+        function renderStatus(d) {
+            const fps = `${(d.fps || 0).toFixed(0)} FPS`;
+            setText($('fps-badge'), fps); setText($('side-fps'), fps);
+            const up = fmtUptime(d.uptime_seconds);
+            setText($('uptime-val'), up); setText($('side-uptime'), up);
+            setText($('alerts-total'), String(d.total_alerts_sent || 0));
+            setText($('alerts-count'), `${d.total_alerts_sent || 0} cảnh báo đã gửi`);
+
+            setText($('camera-conn'), d.camera_connected ? 'Hoạt động' : 'Mất kết nối');
+            setDot('camera-dot', d.camera_connected ? 'var(--ok)' : 'var(--danger)');
+            setText($('person-det'), d.person_detected ? 'Có người' : 'Trống');
+            setDot('person-dot', d.person_detected ? 'var(--primary)' : 'var(--muted)');
+            $('hud-person').innerHTML = d.person_detected
+                ? '<i class="fa-solid fa-person" style="color:#22d3ee"></i> Đã phát hiện người'
+                : '<i class="fa-solid fa-person-circle-question"></i> Không có người trong khung';
+
+            const level = d.current_risk_level || 'normal';
+            renderRisk(level);
+            if (level === 'critical' && !isCritical) {
+                isCritical = true;
+                $('siren-overlay').classList.add('active');
+                $('btn-resolve').classList.remove('hidden');
+                toggleWebSiren(true);
+            } else if (level !== 'critical' && isCritical) resolveAlert();
         }
 
-        document.getElementById('btn-resolve').onclick = () => resolveAlert(true);
-        document.getElementById('btn-resolve-overlay').onclick = () => resolveAlert(true);
-
-        function updateDashboard() {
-            fetch('/api/status').then(r=>r.json()).then(data => {
-                if(data.error) return;
-                document.getElementById('camera-conn').innerText = data.camera_connected ? "ON" : "OFF";
-                document.getElementById('person-det').innerText = data.person_detected ? "Có người" : "Trống";
-                document.getElementById('fps-badge').innerText = `${data.fps.toFixed(0)} FPS`;
-                document.getElementById('uptime-val').innerText = new Date(data.uptime_seconds * 1000).toISOString().substr(11, 8);
-                document.getElementById('alerts-count').innerText = `${data.total_alerts_sent} CẢNH BÁO`;
-                
-                const rLevel = data.current_risk_level || 'normal';
-                const rc = riskConfig[rLevel];
-                document.getElementById('risk-badge').className = `px-6 py-4 text-3xl font-black border-4 border-textMain shadow-hard w-full uppercase tracking-widest ${rc.class} transition-colors duration-300`;
-                document.getElementById('risk-badge').innerText = rc.text;
-                document.getElementById('risk-description').innerText = rc.desc;
-                
-                if(rLevel === 'critical' && !isCritical) {
-                    isCritical = true;
-                    document.getElementById('siren-overlay').classList.add('active');
-                    document.getElementById('btn-resolve').classList.remove('hidden');
-                    toggleWebSiren(true);
-                } else if (rLevel !== 'critical' && isCritical) {
-                    resolveAlert();
-                }
-            }).catch(()=>{});
-
-            fetch('/api/events').then(r=>r.json()).then(data => {
-                if(data.error) return;
-                const timeline = document.getElementById('events-timeline');
-                const history = data.history || [];
-                if(history.length === 0) return;
-                
-                let html = '';
-                history.sort((a,b)=>b.timestamp - a.timestamp);
-                history.forEach(ev => {
-                    const timeStr = new Date(ev.timestamp * 1000).toLocaleTimeString('en-US',{hour12:false});
-                    const colorClass = riskConfig[ev.severity] ? riskConfig[ev.severity].color : 'bg-accent';
-                    html += `
-                    <div class="relative pl-8 mb-5 group">
-                        <div class="absolute -left-[9px] top-1 w-4.5 h-4.5 ${colorClass} border-4 border-surface shadow-[0_0_0_2px_var(--text-main)] rounded-full z-10 group-hover:scale-125 transition-transform"></div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] font-bold text-textMuted font-mono bg-background px-2 py-0.5 border border-border">${timeStr}</span>
-                            <span class="text-[9px] font-black bg-textMain text-surface px-1.5 py-0.5 uppercase">${ev.severity}</span>
-                            <span class="text-[9px] font-bold text-textMuted font-mono">${(ev.confidence*100).toFixed(0)}% ACC</span>
+        const EVENT_META = {
+            fall: { label: 'Té ngã đột ngột', icon: 'fa-person-falling-burst' },
+            immobility: { label: 'Bất động kéo dài', icon: 'fa-bed-pulse' },
+            seizure: { label: 'Nghi co giật', icon: 'fa-wave-square' },
+            neurological: { label: 'Dấu hiệu thần kinh', icon: 'fa-brain' },
+        };
+        const SEV_LABEL = { critical: 'Khẩn cấp', high: 'Cao', medium: 'Trung bình', low: 'Thấp', normal: 'Bình thường' };
+        function relTime(ts) {
+            const s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+            if (s < 60) return s + ' giây trước';
+            if (s < 3600) return Math.floor(s / 60) + ' phút trước';
+            if (s < 86400) return Math.floor(s / 3600) + ' giờ trước';
+            return Math.floor(s / 86400) + ' ngày trước';
+        }
+        let lastEventsSig = '';
+        function renderEvents(data) {
+            const history = (data.history || []).slice().sort((a, b) => b.timestamp - a.timestamp);
+            const sig = history.map(e => e.timestamp + e.severity).join('|');
+            if (sig === lastEventsSig) return; // không đổi → không render lại DOM
+            lastEventsSig = sig;
+            if (!history.length) return;
+            $('events-timeline').innerHTML = history.map(ev => {
+                const meta = EVENT_META[ev.event_type] || { label: String(ev.event_type || 'Sự kiện').replace(/_/g, ' '), icon: 'fa-circle-exclamation' };
+                const sev = RISK[ev.severity] ? ev.severity : 'normal';
+                const t = new Date(ev.timestamp * 1000);
+                const conf = Math.round((ev.confidence || 0) * 100);
+                return `<li class="tl-item sev-${sev}">
+                    <div class="tl-icon"><i class="fa-solid ${meta.icon}"></i></div>
+                    <div style="min-width:0">
+                        <div class="tl-head">
+                            <h4>${esc(meta.label)}</h4><span class="sev-tag">${esc(SEV_LABEL[sev])}</span>
+                            <span class="tl-time" title="${esc(relTime(ev.timestamp))}">${t.toLocaleTimeString('vi-VN', { hour12: false })}</span>
                         </div>
-                        <h4 class="text-xs font-black text-textMain uppercase">
-                            ${ev.event_type.replace('_',' ')}
-                        </h4>
-                        <p class="text-xs font-bold text-textMain opacity-90 mt-0.5 leading-snug">${ev.description}</p>
-                    </div>`;
-                });
-                timeline.innerHTML = html;
-            }).catch(()=>{});
+                        ${ev.description ? `<div class="tl-desc">${esc(ev.description)}</div>` : ''}
+                        <div class="tl-meta">
+                            <span class="chip">Độ tin cậy <span class="conf-bar"><span style="width:${conf}%"></span></span> ${conf}%</span>
+                            ${ev.suppressed ? `<span class="chip warn"><i class="fa-solid fa-filter"></i> Đã lọc: ${esc(ev.suppression_reason || 'môi trường')}</span>` : ''}
+                        </div>
+                    </div>
+                </li>`;
+            }).join('');
         }
-        setInterval(updateDashboard, 1500);
-        updateDashboard();
 
-        // 12. Heartbeat to keep backend alive
-        setInterval(() => {
-            fetch('/api/heartbeat', { method: 'POST' }).catch(()=>{});
-        }, 2000);
+        function setOnline(on) {
+            const pill = $('status-pill');
+            pill.classList.toggle('offline', !on);
+            setText($('system-status-text'), on ? 'ONLINE' : 'MẤT KẾT NỐI');
+            const side = $('side-status');
+            setText(side, on ? 'Đang hoạt động' : 'Mất kết nối');
+            side.style.color = on ? 'var(--ok)' : 'var(--danger)';
+        }
+
+        /* ---------- Polling (thích ứng) ---------- */
+        let inflight = false;
+        async function refresh() {
+            if (inflight) return; inflight = true;
+            try {
+                const [st, ev] = await Promise.all([api('/api/status'), api('/api/events')]);
+                setOnline(true);
+                if (!st.error) renderStatus(st);
+                if (!ev.error) renderEvents(ev);
+            } catch { setOnline(false); }
+            finally { inflight = false; hideSplash(); }
+        }
+        (function loop() {
+            refresh().finally(() => setTimeout(loop, document.hidden ? 4000 : 1500));
+        })();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+        // Heartbeat giữ backend hoạt động
+        setInterval(() => fetch('/api/heartbeat', { method: 'POST' }).catch(() => { }), 2000);
+
+        /* ---------- Blackbox ---------- */
+        function updateBbBadges(n) {
+            $$('[data-bb-count]').forEach(b => { b.textContent = n; b.classList.toggle('hidden', !n); });
+            setText($('bb-summary'), `${n} bản ghi`);
+        }
+        let lastRecordsSig = '';
+        async function loadRecords(force) {
+            try {
+                const data = await api('/api/records');
+                updateBbBadges(data.length);
+                const sig = data.join('|');
+                if (!force && sig === lastRecordsSig) return;
+                lastRecordsSig = sig;
+                const grid = $('records-grid');
+                if (!data.length) { grid.innerHTML = '<div class="card empty" style="grid-column:1/-1"><i class="fa-solid fa-film"></i>Chưa có bản ghi sự cố nào.</div>'; return; }
+                grid.innerHTML = data.map(url => {
+                    const file = url.split('/').pop();
+                    const ts = parseInt(file.replace('incident_', '').replace('.mp4', ''), 10);
+                    const ok = !isNaN(ts);
+                    const date = ok ? new Date(ts * 1000) : null;
+                    return `<div class="card record">
+                        <video src="${esc(url)}" controls preload="metadata"></video>
+                        <div class="record-info">
+                            <div style="min-width:0">
+                                <h4><span class="dot" style="color:var(--danger)"></span>${ok ? date.toLocaleString('vi-VN', { hour12: false }) : esc(file)}</h4>
+                                <p>${ok ? relTime(ts) + ' • ' : ''}Clip 5 giây quanh sự cố</p>
+                            </div>
+                            <a href="${esc(url)}" download class="btn btn-sm" title="Tải về"><i class="fa-solid fa-download"></i></a>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch { /* offline */ }
+        }
+        $('btn-refresh-records').onclick = () => loadRecords(true).then(() => showToast('Đã làm mới danh sách hộp đen!', 'info'));
+
+        /* ---------- Reports (Chart.js tải lười) ---------- */
+        let chartLibPromise = null, barChart = null, donutChart = null;
+        function loadChartLib() {
+            if (window.Chart) return Promise.resolve();
+            if (!chartLibPromise) chartLibPromise = new Promise((res, rej) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+                s.onload = res; s.onerror = () => { chartLibPromise = null; rej(); };
+                document.head.appendChild(s);
+            });
+            return chartLibPromise;
+        }
+        const pad = (n) => String(n).padStart(2, '0');
+        async function loadStats() {
+            try {
+                const [data] = await Promise.all([api('/api/stats'), loadChartLib()]);
+                const days = [];
+                for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+                const keys = days.map(d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+                const labels = days.map((d, i) => i === 6 ? 'Hôm nay' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
+                const series = (k) => keys.map(key => (data[key] && data[key][k]) || 0);
+                const crit = series('critical'), high = series('high'), med = series('medium'), low = series('low');
+                const sum = (a) => a.reduce((x, y) => x + y, 0);
+                const tC = sum(crit), tH = sum(high), tM = sum(med), tL = sum(low);
+                setText($('kpi-total'), String(tC + tH + tM + tL));
+                setText($('kpi-critical'), String(tC)); setText($('kpi-high'), String(tH)); setText($('kpi-medium'), String(tM + tL));
+
+                const cs = getComputedStyle(html);
+                const muted = cs.getPropertyValue('--muted').trim(), grid = cs.getPropertyValue('--border').trim(), surface = cs.getPropertyValue('--surface').trim();
+                Chart.defaults.font.family = 'Inter, sans-serif'; Chart.defaults.color = muted;
+                const COLORS = { critical: '#ef4444', high: '#f43f5e', medium: '#f97316', low: '#f59e0b' };
+                const ds = (label, d, c) => ({ label, data: d, backgroundColor: c, borderRadius: 2, borderSkipped: false, maxBarThickness: 38 });
+
+                barChart?.destroy();
+                barChart = new Chart($('stats-chart'), {
+                    type: 'bar',
+                    data: { labels, datasets: [ds('Khẩn cấp', crit, COLORS.critical), ds('Cao', high, COLORS.high), ds('Trung bình', med, COLORS.medium), ds('Thấp', low, COLORS.low)] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { stacked: true, grid: { display: false } },
+                            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid }, border: { display: false } },
+                        },
+                        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'rect', boxWidth: 10, padding: 16 } } },
+                    },
+                });
+
+                donutChart?.destroy();
+                const total = tC + tH + tM + tL;
+                donutChart = new Chart($('donut-chart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: total ? ['Khẩn cấp', 'Cao', 'Trung bình', 'Thấp'] : ['Chưa có dữ liệu'],
+                        datasets: [{ data: total ? [tC, tH, tM, tL] : [1], backgroundColor: total ? [COLORS.critical, COLORS.high, COLORS.medium, COLORS.low] : [grid], borderColor: surface, borderWidth: 3 }],
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '68%',
+                        plugins: { legend: { position: 'right', labels: { usePointStyle: true, pointStyle: 'rect', boxWidth: 10 } }, tooltip: { enabled: !!total } },
+                    },
+                });
+            } catch { showToast('Không tải được thống kê', 'error'); }
+        }
+
+        /* ---------- Keyboard shortcuts ---------- */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (drawingMode) return stopDrawing();
+                if (drawer.classList.contains('open')) return closeSettings();
+            }
+            if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === '1') switchView('live');
+            else if (e.key === '2') switchView('blackbox');
+            else if (e.key === '3') switchView('reports');
+            else if (e.key === ',') openSettings();
+        });
+
+        /* ---------- Init ---------- */
+        loadSettings();
+        loadRecords();
+        switchView((location.hash || '#live').slice(1));
+    })();
     </script>
 </body>
 </html>

@@ -34,15 +34,17 @@ def create_app(engine_ref):
             return jsonify({'error': 'Events not available'})
 
     def generate_frames():
+        last_frame_id = None
         while True:
-            with lock:
-                if engine_ref and hasattr(engine_ref, 'latest_frame') and engine_ref.latest_frame is not None:
-                    # Encode frame as JPEG
-                    ret, buffer = cv2.imencode('.jpg', engine_ref.latest_frame, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
-                    if ret:
-                        frame = buffer.tobytes()
-                        yield (b'--frame\r\n'
-                               b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+            frame_ref = getattr(engine_ref, 'latest_frame', None) if engine_ref else None
+            # Chỉ encode khi engine đã sinh frame mới (tránh encode lặp lại cùng 1 khung hình)
+            if frame_ref is not None and id(frame_ref) != last_frame_id:
+                last_frame_id = id(frame_ref)
+                ret, buffer = cv2.imencode('.jpg', frame_ref, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+                if ret:
+                    frame = buffer.tobytes()
+                    yield (b'--frame\r\n'
+                           b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
             time.sleep(0.02)  # Max ~50fps for smooth dashboard stream
 
     @app.route('/api/video_feed')
@@ -66,7 +68,7 @@ def create_app(engine_ref):
                     camera_src = engine_ref.camera.source
 
                 return jsonify({
-                    'immobility_timeout': app_config.IMMOBILITY_SEVERITY_STEPS[-1][0],
+                    'immobility_timeout': next((s for s, lvl in app_config.IMMOBILITY_SEVERITY_STEPS if lvl == 'high'), app_config.IMMOBILITY_SEVERITY_STEPS[-1][0]),
                     'sound_enabled': getattr(app_config, 'SOUND_ALERT_ENABLED', True),
                     'ntfy_topic': getattr(app_config, 'NTFY_TOPIC', ''),
                     'safe_zones': safe_zones,
@@ -115,30 +117,37 @@ def create_app(engine_ref):
                 if 'smtp_user' in data: app_config.SMTP_USER = data['smtp_user']
                 if 'smtp_pass' in data: app_config.SMTP_PASS = data['smtp_pass']
 
+                camera_warning = ""
                 if 'camera_source' in data:
                     if engine_ref and hasattr(engine_ref, 'camera'):
-                        new_src = data['camera_source']
-                        if str(new_src).isdigit():
-                            new_src = int(new_src)
-                        if engine_ref.camera.source != new_src:
-                            engine_ref.camera.source = new_src
-                            engine_ref.camera.connect()
-                            # Lưu vào file config.py để lưu trữ vĩnh viễn
-                            app_config.CAMERA_SOURCE = new_src
-                            try:
-                                with open('config.py', 'r', encoding='utf-8') as f:
-                                    content = f.read()
-                                import re
-                                if isinstance(new_src, int):
-                                    content = re.sub(r'CAMERA_SOURCE\s*=\s*.*', f'CAMERA_SOURCE = {new_src}', content)
-                                else:
-                                    content = re.sub(r'CAMERA_SOURCE\s*=\s*.*', f'CAMERA_SOURCE = "{new_src}"', content)
-                                with open('config.py', 'w', encoding='utf-8') as f:
-                                    f.write(content)
-                            except Exception as e:
-                                print("Lỗi lưu config:", e)
-                            
-                return jsonify({'status': 'ok', 'demo_mode': getattr(app_config, 'DEMO_MODE', False)})
+                        new_src = str(data['camera_source']).strip()
+                        if new_src != "":
+                            parsed_src = int(new_src) if new_src.isdigit() else new_src
+                            if engine_ref.camera.active_source != parsed_src:
+                                engine_ref.camera.source = parsed_src
+                                engine_ref.camera.connect(allow_fallback=True)
+                                camera_warning = getattr(engine_ref.camera, 'last_error', '')
+                                active_src = engine_ref.camera.active_source
+                                app_config.CAMERA_SOURCE = active_src
+                                try:
+                                    with open('config.py', 'r', encoding='utf-8') as f:
+                                        content = f.read()
+                                    import re
+                                    if isinstance(active_src, int):
+                                        content = re.sub(r'CAMERA_SOURCE\s*=\s*.*', f'CAMERA_SOURCE = {active_src}', content)
+                                    else:
+                                        content = re.sub(r'CAMERA_SOURCE\s*=\s*.*', f'CAMERA_SOURCE = "{active_src}"', content)
+                                    with open('config.py', 'w', encoding='utf-8') as f:
+                                        f.write(content)
+                                except Exception as e:
+                                    print("Lỗi lưu config:", e)
+
+                return jsonify({
+                    'status': 'ok',
+                    'demo_mode': getattr(app_config, 'DEMO_MODE', False),
+                    'active_camera_source': getattr(engine_ref.camera, 'active_source', app_config.CAMERA_SOURCE) if (engine_ref and hasattr(engine_ref, 'camera')) else app_config.CAMERA_SOURCE,
+                    'camera_warning': camera_warning
+                })
 
     @app.route('/api/demo_trigger', methods=['POST'])
     def demo_trigger():

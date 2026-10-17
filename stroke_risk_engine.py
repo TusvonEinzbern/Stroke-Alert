@@ -8,7 +8,6 @@ import logging
 
 from pose_estimator import PoseEstimator
 from fall_detector import FallDetector
-from neurological_detector import NeurologicalDetector
 from immobility_detector import ImmobilityDetector
 from environment_analyzer import EnvironmentAnalyzer
 from alert_manager import AlertManager
@@ -24,8 +23,10 @@ RANK_TO_SEVERITY = {0: 'normal', 1: 'low', 2: 'medium', 3: 'high', 4: 'critical'
 
 class StrokeRiskEngine:
     """
-    Hệ thống điều phối chính, kết nối các detector và đánh giá rủi ro tổng thể:
-    - Tích hợp Post-Fall Escalation (tự động nâng cấp mức nguy hiểm nếu bất động sau khi ngã)
+    Hệ thống điều phối chính, tập trung vào phân tích chuyển động té ngã và bất động để cảnh báo đột quỵ:
+    - Tích hợp FallDetector (phân tích vận tốc rơi và tư thế ngã đột ngột)
+    - Tích hợp ImmobilityDetector (phân tích nằm bất động kéo dài trên sàn)
+    - Tích hợp Post-Fall Escalation (tự động nâng cấp mức nguy hiểm cảnh báo đột quỵ nếu bất động sau khi ngã)
     - Tích hợp Risk Hold Latch (giữ mức cảnh báo trên giao diện trong RISK_HOLD_SECONDS để tránh nhấp nháy)
     - Tích hợp cử chỉ SOS / Hủy cảnh báo (giơ 2 tay qua đầu hoặc tự đứng dậy vững vàng)
     - Vẽ trạng thái trực quan (bao gồm cả trường hợp ngã khuất khung hình camera)
@@ -33,7 +34,6 @@ class StrokeRiskEngine:
     def __init__(self):
         self.pose_estimator = PoseEstimator()
         self.fall_detector = FallDetector()
-        self.seizure_detector = NeurologicalDetector()
         self.immobility_detector = ImmobilityDetector()
         self.environment_analyzer = EnvironmentAnalyzer()
         self.alert_manager = AlertManager()
@@ -59,23 +59,20 @@ class StrokeRiskEngine:
             os.makedirs('static/records')
 
     def trigger_demo_event(self, event_type: str):
-        """Kích hoạt nhanh sự kiện mô phỏng phục vụ trình diễn / lấy số liệu báo cáo."""
+        """Kích hoạt nhanh sự kiện mô phỏng té ngã / bất động phục vụ trình diễn & lấy số liệu báo cáo."""
         now = time.time()
         if event_type == 'reset':
             self.held_risk_level = 'normal'
             self.held_risk_until = 0.0
             self.held_events = []
             self.fall_detector.reset()
-            self.seizure_detector.reset()
             self.immobility_detector.reset()
             self.pending_demo_event = None
             return
 
         presets = {
-            'fall': ('fall', 0.94, 'critical', 'Phát hiện té ngã đột ngột! Vận tốc rơi: 1.65 L/s, Góc thân: 24.5° [Demo]'),
-            'seizure': ('seizure', 0.96, 'critical', 'Phát hiện co giật toàn thân (3 bộ phận dao động mạnh, 14 lần đảo chiều) [Demo]'),
-            'tia_ataxia': ('tia_ataxia', 0.88, 'high', 'Cảnh báo Tiền Đột Quỵ (TIA): Phát hiện cổ tay rung giật mất kiểm soát tại chỗ [Demo]'),
-            'immobility': ('immobility', 0.91, 'critical', 'Nằm bất động trên sàn suốt 15 giây (độ lệch: 0.012 L) [Demo]'),
+            'fall': ('fall', 0.94, 'critical', 'CẢNH BÁO ĐỘT QUỴ: Phát hiện té ngã đột ngột! Vận tốc rơi: 1.65 L/s, Góc thân: 24.5° [Demo]'),
+            'immobility': ('immobility', 0.91, 'critical', 'CẢNH BÁO ĐỘT QUỴ: Nằm bất động trên sàn suốt 15 giây sau ngã (độ lệch: 0.012 L) [Demo]'),
         }
         if event_type in presets:
             ev_type, conf, sev, desc = presets[event_type]
@@ -88,7 +85,7 @@ class StrokeRiskEngine:
             )
 
     def process_frame(self, frame: np.ndarray) -> dict:
-        """Xử lý một frame ảnh qua toàn bộ pipeline phát hiện."""
+        """Xử lý một frame ảnh qua pipeline phân tích chuyển động ngã và bất động."""
         self.frame_buffer.append(frame.copy())
         self.frame_count += 1
         current_time = time.time()
@@ -117,12 +114,11 @@ class StrokeRiskEngine:
         if self.status.person_detected:
             annotated_frame = self.pose_estimator.draw_landmarks(annotated_frame, pose_data)
 
-        # 2a. Luôn chạy các module phát hiện (kể cả khi mất dấu người để FallDetector bắt sự kiện rơi khuất góc)
+        # 2a. Chạy các module phân tích chuyển động ngã và bất động
         fall_event = self.fall_detector.update(pose_data, frame)
-        seizure_event = self.seizure_detector.update(pose_data, frame)
         immobility_event = self.immobility_detector.update(pose_data, frame)
 
-        raw_events = [e for e in (fall_event, seizure_event, immobility_event) if e is not None]
+        raw_events = [e for e in (fall_event, immobility_event) if e is not None]
         if self.pending_demo_event is not None:
             raw_events.append(self.pending_demo_event)
             self.pending_demo_event = None
@@ -134,13 +130,12 @@ class StrokeRiskEngine:
             self.held_events = []
             raw_events = []
 
-        # 2c. Phân tích môi trường (chặn báo giả khi nằm trên giường/sofa, trừ co giật toàn thân hoặc khi bật DEMO_MODE)
+        # 2c. Phân tích môi trường (chặn báo giả khi nằm nghỉ trên giường/sofa, trừ khi bật DEMO_MODE)
         demo_mode = getattr(config, 'DEMO_MODE', False)
         env_result = self.environment_analyzer.analyze(frame, pose_data) if (self.status.person_detected and not demo_mode) else {}
 
         filtered_events = []
         for event in raw_events:
-            # Co giật (seizure) hoặc TIA không bị chặn bởi giường/sofa vì co giật trên giường vẫn nguy hiểm
             if env_result.get('suppress_alert', False) and event.event_type in ('fall', 'immobility'):
                 event.suppressed = True
                 event.suppression_reason = env_result.get('reason', 'Đã chặn do nằm trong vùng an toàn')
@@ -150,7 +145,7 @@ class StrokeRiskEngine:
 
         events = filtered_events
 
-        # 2d. Post-Fall Escalation: Nếu vừa ngã trong vòng 5 phút mà nằm bất động -> nâng 1 cấp nguy hiểm
+        # 2d. Post-Fall Escalation: Nếu vừa ngã trong vòng 5 phút mà nằm bất động -> nâng cấp cảnh báo đột quỵ
         for event in events:
             if event.event_type == 'fall':
                 self.last_fall_time = current_time
@@ -159,9 +154,9 @@ class StrokeRiskEngine:
                     new_rank = min(4, SEVERITY_RANK.get(event.severity, 1) + 1)
                     event.severity = RANK_TO_SEVERITY[new_rank]
                     event.confidence = min(0.99, event.confidence + 0.15)
-                    event.description += " (Nguy cấp: Bất động sau cú ngã!)"
+                    event.description += " (Nguy cơ Đột Quỵ Cao: Bất động sau cú ngã!)"
 
-        # 2e. Multi-signal boost (tăng độ tin cậy nếu có nhiều dấu hiệu cùng lúc)
+        # 2e. Multi-signal boost (tăng độ tin cậy nếu phát hiện cả ngã và bất động cùng lúc)
         if len(events) >= 2:
             for event in events:
                 event.confidence = min(1.0, event.confidence + config.MULTI_SIGNAL_BOOST)
@@ -350,7 +345,6 @@ class StrokeRiskEngine:
     def reset(self):
         """Khởi động lại toàn bộ các bộ dò và trạng thái."""
         self.fall_detector.reset()
-        self.seizure_detector.reset()
         self.immobility_detector.reset()
         self.status = SystemStatus(is_running=True)
         self.frame_count = 0
