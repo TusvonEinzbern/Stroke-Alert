@@ -1,0 +1,81 @@
+% ============================================================================
+% 08_conclusion.tex — Phần VIII: Kết luận & Hướng phát triển + Trang kết
+% ============================================================================
+
+\begin{frame}{Phần VIII: Kết luận và Hướng phát triển}
+  \sectiondivider{VIII}{Kết luận \& Hướng phát triển}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Tổng kết kết quả đạt được trên 3 phương diện: Lý thuyết, Thực hành và Kỹ năng nhóm.
+      \item Đánh giá mức độ hoàn thành (\textbf{$\sim 90\%$ mục tiêu ban đầu}).
+      \item Đề xuất 4 hướng nâng cấp thành sản phẩm y tế phổ cập thực thụ.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{VIII.1. Kết luận chung}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{hustcard}{Kết quả chuyên môn đạt được}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Về lý thuyết:} Làm chủ bài toán thị giác máy tính y tế, chuẩn hóa chiều dài xương $L$, kết hợp FSM + neo điểm mốc + phân tích ngữ cảnh đồ vật.
+          \item \textbf{Về thực hành:} Tích hợp thành công \texttt{MediaPipe Pose Full} + \texttt{EfficientDet-Lite0} đa luồng, Flask MJPEG, Desktop GUI, SQLite3 ($>280$ log) và Ntfy.sh/SMTP.
+          \item \textbf{Kết quả định lượng:} Đạt \textbf{50/50 (100\%)} trên bộ kịch bản kiểm thử ở \textbf{21,0--33,1 FPS}.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{bluecard}{Kỹ năng nhóm \& Tự đánh giá}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item Rèn luyện quy trình kỹ thuật bài bản từ khảo sát Google Forms (72 lượt phản hồi), lập kế hoạch SMART 11 tuần đến thực nghiệm đóng vai tại phòng lab.
+          \item Hoàn thiện đầy đủ báo cáo LaTeX (`31` trang), bảng test Excel, video demo và bộ slide thuyết trình.
+          \item \textbf{Mức độ hoàn thành:} Tự đánh giá đạt khoảng \textbf{90\%} mục tiêu ban đầu.
+        \end{itemize}
+      \end{bluecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{VIII.2. Hướng phát triển trong tương lai}
+  \vspace*{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{hustcard}{1. Camera IP hồng ngoại \& Định vị cấp cứu}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Camera IP hồng ngoại (Night Vision):} Khắc phục triệt để giới hạn giám sát ban đêm khi tắt đèn ($< 15\%$ ánh sáng).
+          \item \textbf{Tích hợp định vị cơ sở y tế gần nhất:} Mở rộng biến \texttt{AUTO\_FIND\_FACILITIES} trong \texttt{config.py} để gửi kèm liên kết bản đồ cấp cứu và bổ sung Telegram Bot song song Ntfy/Email.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{bluecard}{2. Edge AI tiết kiệm điện \& Đa đối tượng}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Chạy trên phần cứng nhúng 24/24:} Tối ưu suy luận TFLite để triển khai trên \textbf{Raspberry Pi 5} hoặc \textbf{NVIDIA Jetson Orin Nano} thay cho laptop.
+          \item \textbf{Theo dõi nhiều người (\texttt{MAX\_POSES > 1}):} Bổ sung Multi-Person Tracking gán ID từng người để nhận diện chính xác khi phòng có 2--3 người cùng lúc.
+        \end{itemize}
+      \end{bluecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+{
+\usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{bg_closing.png}}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=center, text=HustCrimson, font=\bfseries\fontsize{20}{24}\selectfont, text width=9.6cm, align=center]
+      at ([xshift=2.95cm,yshift=1.15cm]current page.center)
+      {XIN CHÂN THÀNH CẢM ƠN!};
+    \node[anchor=center, text=HustDarkText, font=\bfseries\fontsize{11.5}{15}\selectfont, text width=9.6cm, align=center]
+      at ([xshift=2.95cm,yshift=0.25cm]current page.center)
+      {Thầy/Cô và các bạn đã lắng nghe phần trình bày};
+    \draw[HustAmber, line width=2.2pt]
+      ([xshift=0.25cm,yshift=-0.25cm]current page.center) -- ([xshift=5.65cm,yshift=-0.25cm]current page.center);
+    \node[anchor=center, text=HustMutedText, font=\fontsize{9.5}{13}\selectfont, text width=9.6cm, align=center]
+      at ([xshift=2.95cm,yshift=-0.90cm]current page.center)
+      {\textbf{404 NOT FOUND (Nhóm 6) — Lớp ET LUH 01 K71} (\texttt{ET2000Q})\\Trường Điện -- Điện tử, Đại học Bách khoa Hà Nội};
+  \end{tikzpicture}
+\end{frame}
+}

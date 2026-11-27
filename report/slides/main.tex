@@ -1,0 +1,61 @@
+\PassOptionsToClass{t,aspectratio=169,10pt,hyperref={unicode=true,pdfencoding=auto}}{beamer}
+\documentclass{beamer}
+
+% 1. Fonts FIRST (XeLaTeX + Windows TrueType Vietnamese coverage)
+\usepackage{fontspec}
+\setsansfont{Arial}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\usefonttheme{professionalfonts}
+
+% 2. Vietnamese Babel AFTER fontspec
+\usepackage[vietnamese,shorthands=off]{babel}
+
+% 3. Core Math, Tables, Graphics, TikZ & Boxes
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{multicol}
+\usepackage{pifont}
+\usepackage{listings}
+\usepackage{adjustbox}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc,shadows,babel}
+
+% 4. Custom HUST Crimson 16:9 Theme (matched to Drive PPTX template)
+\usepackage{theme/hustbeamer}
+
+\graphicspath{{images/}}
+
+\hypersetup{
+  pdftitle={Hệ thống phát hiện sớm nguy cơ đột quỵ qua camera - HealthGuard AI},
+  pdfauthor={404 Not Found (Nhóm 6) - Lớp ET LUH 01 K71 (ET2000Q) - ĐH Bách Khoa Hà Nội},
+  pdfsubject={Đồ án môn học: Nhập môn Kĩ thuật Điện tử - Viễn thông - Trường Điện - Điện tử (HUST)}
+}
+
+\title{HỆ THỐNG PHÁT HIỆN SỚM NGUY CƠ ĐỘT QUỴ QUA CAMERA}
+\subtitle{HealthGuard AI — Ứng dụng Trí tuệ Nhân tạo (Nhập môn Kĩ thuật Điện tử -- Viễn thông)}
+\author{404 Not Found (Nhóm 6) — Lớp ET LUH 01 K71 (ET2000Q)}
+\institute{Trường Điện -- Điện tử, Đại học Bách khoa Hà Nội}
+\date{Hà Nội, 10/2026}
+
+\begin{document}
+
+\input{sections/00_frontmatter}
+\input{sections/01_intro}
+\input{sections/02_func_analysis}
+\input{sections/03_plan}
+\input{sections/04_tech_choice}
+\input{sections/05_design_deploy}
+\input{sections/06_testing}
+\input{sections/07_experiment}
+\input{sections/08_conclusion}
+
+\end{document}

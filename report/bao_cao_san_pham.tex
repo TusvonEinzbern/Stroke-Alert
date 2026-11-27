@@ -1,0 +1,1663 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================================
+% THU VIEN CHUAN (TUONG THICH TEX LIVE / OVERLEAF PDFLATEX)
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx} % Font Times New Roman
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.0cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{chngcntr}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, shadows.blur, fit, backgrounds}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\sloppy
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.0cm, itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.0cm, itemsep=2pt, topsep=2pt, parsep=0pt}
+
+% Danh so bang va hinh theo PHAN (1.1, 1.2, 2.1...) va de chu thich IN NGHIENG BEN DUOI
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\captionsetup{font=small, labelfont={bf,it}, textfont=it, skip=5pt, justification=centering}
+
+% Kieu cot bang chong tran
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\graphicspath{{images/}{report/images/}{./}}
+
+% Mau sac nhe nhang cho bang & so do
+\definecolor{hdrbg}{RGB}{236, 242, 248}
+\definecolor{winbg}{RGB}{217, 237, 247}
+\definecolor{codebg}{RGB}{30, 32, 42}
+\definecolor{codehdr}{RGB}{44, 47, 60}
+\definecolor{codefg}{RGB}{230, 235, 245}
+\definecolor{codekw}{RGB}{198, 120, 221}
+\definecolor{codestr}{RGB}{152, 195, 121}
+\definecolor{codecmt}{RGB}{127, 138, 163}
+\definecolor{codenum}{RGB}{209, 154, 102}
+
+% Dinh dang code card kieu cua so macOS toi
+\lstdefinestyle{darkpy}{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize\color{codefg},
+    keywordstyle=\color{codekw}\bfseries,
+    stringstyle=\color{codestr},
+    commentstyle=\color{codecmt}\itshape,
+    numberstyle=\tiny\color{codecmt},
+    numbers=left,
+    numbersep=8pt,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    frame=none,
+    backgroundcolor=\color{codebg},
+    morekeywords={True,False,None,as,with,def,class,return,if,elif,else,for,while,try,except,import,from}
+}
+
+\newtcolorbox{codecard}[1]{
+    enhanced,
+    colback=codebg,
+    colframe=codehdr,
+    boxrule=0.8pt,
+    arc=6pt,
+    left=6pt,
+    right=6pt,
+    top=2pt,
+    bottom=3pt,
+    title={%
+        \tikz[baseline=-0.6ex]{
+            \fill[red!80!black] (0,0) circle (3pt);
+            \fill[yellow!85!orange] (0.38,0) circle (3pt);
+            \fill[green!70!black] (0.76,0) circle (3pt);
+        }\hspace{0.5cm}\texttt{\footnotesize\color{codefg!85}#1}%
+    },
+    colbacktitle=codehdr,
+    toptitle=3.5pt,
+    bottomtitle=3.5pt
+}
+
+% ============================================================================
+% DINH DANG TIEU DE "PHAN 1.", "1.1.", "1.1.1." GIONG BAO CAO MAU
+% ============================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\centering}
+  {PHẦN \thesection.}
+  {0.45em}
+  {\MakeUppercase}
+\titlespacing*{\section}{0pt}{10pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\raggedright}
+  {\thesubsection.}
+  {0.45em}
+  {}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape\raggedright}
+  {\thesubsubsection.}
+  {0.4em}
+  {}
+\titlespacing*{\subsubsection}{0pt}{5pt}{3pt}
+
+% Muc luc co dau cham noi (dot leaders)
+\renewcommand{\cftsecpresnum}{PHẦN }
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{5.2em}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftsubsubsecnumwidth}{3.3em}
+\setcounter{tocdepth}{3}
+
+% ============================================================================
+% HEADER / FOOTER SO TRANG "- 1 -", "- 2 -" GIONG MAU
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{- \thepage\ -}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[C]{- \thepage\ -}
+}
+\setlength{\footskip}{1.0cm}
+
+\begin{document}
+
+% ============================================================================
+% TRANG BIA (KHONG DANH SO TRANG)
+% ============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=1.2pt]
+        ($(current page.north west) + (2.0cm,-1.6cm)$)
+        rectangle
+        ($(current page.south east) + (-1.6cm,1.6cm)$);
+    \draw[line width=0.4pt]
+        ($(current page.north west) + (2.15cm,-1.75cm)$)
+        rectangle
+        ($(current page.south east) + (-1.75cm,1.75cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    \vspace*{0.2cm}
+    {\large \textnormal{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[0.15cm]
+    {\Large \textbf{TRƯỜNG ĐIỆN -- ĐIỆN TỬ}}\\[0.65cm]
+
+    \IfFileExists{images/logo_hust.jpg}{%
+        \includegraphics[height=3.1cm]{images/logo_hust.jpg}%
+    }{%
+        \includegraphics[height=3.1cm]{logo_hust.jpg}%
+    }\\[0.9cm]
+
+    {\LARGE \textnormal{ĐỒ ÁN MÔN HỌC}}\\[0.20cm]
+    {\Large \textbf{NHẬP MÔN KĨ THUẬT ĐIỆN TỬ -- VIỄN THÔNG}}\\[0.75cm]
+\end{center}
+
+\begin{center}
+    {\large \textbf{Đề tài:}}\\[0.25cm]
+    {\Large \textbf{HỆ THỐNG PHÁT HIỆN SỚM NGUY CƠ ĐỘT QUỴ}}\\[0.15cm]
+    {\Large \textbf{QUA CAMERA ỨNG DỤNG TRÍ TUỆ NHÂN TẠO}}\\[0.12cm]
+    {\normalsize \textbf{(STROKE RISK DETECTION SYSTEM -- HEALTHGUARD AI)}}\\[0.75cm]
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}L{4.2cm} L{4.6cm} L{3.6cm}@{}}
+    {\normalsize Nhóm thực hiện:} & \multicolumn{2}{@{}l@{}}{\normalsize \textbf{404 NOT FOUND (NHÓM 6)}} \\[0.10cm]
+    {\normalsize Lớp / Mã học phần:} & \multicolumn{2}{@{}l@{}}{\normalsize \textbf{ET LUH 01 K71} \;(ET2000Q -- 171521)} \\[0.18cm]
+    {\normalsize Sinh viên thực hiện:} & {\small NGUYỄN THANH TÚ} & {\small MSSV: 202614086} \\[0.06cm]
+                                        & {\small VŨ MINH KHÔI} & {\small MSSV: 202613589} \\[0.06cm]
+                                        & {\small NGUYỄN ĐỨC ANH} & {\small MSSV: 202619694} \\[0.06cm]
+                                        & {\small LÊ HOÀNG VIỆT} & {\small MSSV: 202617305} \\[0.06cm]
+                                        & {\small PHẠM TRỌNG ĐỨC} & {\small MSSV: 202612897} \\[0.22cm]
+    {\normalsize Giảng viên hướng dẫn:} & \multicolumn{2}{@{}l@{}}{\normalsize \textbf{TS. ĐÀO TRUNG KIÊN}}
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+    \rule{0.88\textwidth}{0.6pt}\\[0.25cm]
+    {\Large Hà Nội, 10-2026}
+\end{center}
+\vspace*{0.15cm}
+\end{titlepage}
+
+% ============================================================================
+% TRANG - 1 - : LOI CAM ON & TOM TAT NOI DUNG BAO CAO
+% ============================================================================
+\setcounter{page}{1}
+\addcontentsline{toc}{section}{LỜI CẢM ƠN \& TÓM TẮT NỘI DUNG BÁO CÁO}
+
+{\small
+\begin{center}
+    {\large \textbf{LỜI CẢM ƠN}}
+\end{center}
+\vspace{0.05cm}
+
+Trong quá trình học tập và thực hiện đồ án môn học Nhập môn Kĩ thuật Điện tử -- Viễn thông, nhóm chúng em đã có cơ hội tiếp cận gần hơn với quy trình xây dựng một sản phẩm kỹ thuật hoàn chỉnh: từ bước khảo sát nhu cầu thực tế, phân tích chức năng -- chỉ tiêu phi chức năng, lựa chọn phương án công nghệ cho tới lập trình, kiểm thử và đánh giá sản phẩm thực tế.
+
+Trước tiên, nhóm em xin gửi lời cảm ơn chân thành tới Thầy/Cô giảng viên hướng dẫn đã luôn tận tình định hướng, góp ý sát sao về mặt kỹ thuật cũng như cách trình bày để nhóm em kịp thời sửa chữa những sai sót trong suốt thời gian làm đồ án. Nhóm cũng xin cảm ơn quý Thầy/Cô tại Trường Điện -- Điện tử, Đại học Bách khoa Hà Nội đã truyền đạt những kiến thức nền tảng quý báu, giúp chúng em tự tin triển khai đề tài kết hợp giữa thị giác máy tính và giám sát sức khỏe gia đình.
+
+Cuối cùng, nhóm em cảm ơn bạn bè và người thân đã hỗ trợ tham gia đóng giả các tình huống thử nghiệm (té ngã, bất động, đi đứng) để sản phẩm HealthGuard được hoàn thiện hơn. Dù đã cố gắng hết sức, báo cáo chắc chắn vẫn còn những thiếu sót nhất định, rất mong nhận được sự góp ý của Thầy/Cô.
+
+\vspace{0.2cm}
+\begin{center}
+    {\large \textbf{TÓM TẮT NỘI DUNG BÁO CÁO}}
+\end{center}
+\vspace{0.05cm}
+
+Báo cáo trình bày quá trình thiết kế, lập trình và kiểm thử hệ thống giám sát nguy cơ đột quỵ từ sớm mang tên \textbf{HealthGuard AI} thông qua camera phổ thông (Webcam hoặc Camera IP RTSP):
+
+\begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Giới thiệu ý tưởng:} Làm rõ thực trạng đột quỵ và tai nạn té ngã ở người cao tuổi khi ở nhà một mình, khảo sát nhu cầu thực tế và phân tích ưu nhược điểm các sản phẩm thị trường để định hướng sản phẩm của nhóm.
+    \item \textbf{Phương pháp thực hiện:} Phân tích yêu cầu chức năng và chỉ tiêu phi chức năng; xây dựng sơ đồ khối tổng quát; đánh giá có trọng số để chọn mô hình AI ước lượng tư thế, lọc đồ vật chống báo giả, camera, kênh gửi cảnh báo và giao diện người dùng; thiết kế thuật toán FSM té ngã, đếm bất động, nâng cấp hậu té ngã và lọc vùng an toàn (Safe Zone).
+    \item \textbf{Công cụ thực hiện:}
+    \begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+        \item \emph{Phần cứng thử nghiệm:} Máy tính cá nhân CPU đa nhân (Windows 10/11), Webcam tích hợp / Webcam USB ngoài và Camera IP Wi-Fi hỗ trợ RTSP, điện thoại cài ứng dụng \texttt{ntfy}.
+        \item \emph{Phần mềm và thư viện:} Python, Google MediaPipe Tasks API (\texttt{pose\_landmarker\_full.task}, \texttt{efficientdet\_lite0.tflite}), OpenCV, NumPy, Flask (Web Dashboard), CustomTkinter / pywebview (Desktop App), SQLite3 và Gmail SMTP.
+    \end{itemize}
+    \item \textbf{Kết quả đạt được:} Hệ thống vận hành thời gian thực ở tốc độ 20--33 FPS tùy cấu hình, xác nhận té ngã sau 3 giây nằm gục, đếm bất động theo 4 bậc (3s, 6s, 10s, 15s), lọc báo giả trên giường/Safe Zone, hỗ trợ giơ 2 tay hủy cảnh báo, tự lưu video hộp đen MP4 và gửi báo động tức thì về điện thoại.
+\end{itemize}
+}
+
+\newpage
+
+% ============================================================================
+% TRANG - 2 - DEN - 3 - : MUC LUC
+% ============================================================================
+\renewcommand{\contentsname}{\begin{center}\Large\textbf{MỤC LỤC}\end{center}}
+\tableofcontents
+
+\newpage
+
+% ============================================================================
+% PHAN 1. GIOI THIEU Y TUONG
+% ============================================================================
+\section{Giới thiệu ý tưởng}
+
+\subsection{Xác định vấn đề}
+
+Hiện nay, đột quỵ (tai biến mạch máu não) và các tai nạn té ngã đột ngột tại nhà đang là một trong những nguyên nhân hàng đầu đe dọa tính mạng của người cao tuổi, đặc biệt là khi các bác sống một mình hoặc con cái đi làm cả ngày. Điểm nguy hiểm nhất của đột quỵ không chỉ nằm ở cơn choáng hay cú ngã ban đầu, mà ở chỗ nạn nhân mất khả năng vận động hoặc ngất lịm nằm bất động trên sàn nhà hàng giờ đồng hồ mà không có ai biết để gọi cấp cứu trong ``thời gian vàng''.
+
+Từ thực tế đó, câu hỏi nhóm em đặt ra là: làm sao tận dụng chính những chiếc webcam hoặc camera an ninh giá rẻ sẵn có trong nhà để biến nó thành một ``người gác cổng y tế'' thầm lặng -- thấy người té ngã hoặc nằm bất động bất thường ngoài sàn nhà thì lập tức báo cho người thân biết, còn khi họ nằm ngủ bình thường trên giường hay sofa thì hệ thống tự động im lặng không làm phiền? Đó chính là lý do nhóm em chọn thực hiện đề tài \textbf{HealthGuard AI -- Hệ thống phát hiện sớm nguy cơ đột quỵ qua camera}, được phân tích bài bản theo mô hình \textbf{4W+1H} (Where -- Ở đâu, Who -- Ai sử dụng, When -- Khi nào, Why -- Tại sao cần thiết, How/What -- Hệ thống thực hiện như thế nào).
+
+\subsubsection{Sản phẩm được sử dụng ở đâu?}
+Sản phẩm được thiết kế để lắp đặt linh hoạt tại các không gian sinh hoạt trong nhà nơi người lớn tuổi thường xuyên đi lại hoặc ít có người túc trực:
+\begin{itemize}
+    \item Phòng khách, hành lang, khu vực cầu thang hoặc khu vực gần nhà tắm -- những nơi sàn dễ trơn trượt và hay xảy ra ngã đột ngột.
+    \item Phòng ngủ riêng của người cao tuổi hoặc người đang điều dưỡng sau tai biến, có thể vẽ sẵn vùng an toàn (Safe Zone) quanh chiếc giường để không báo nhầm lúc ngủ.
+    \item Các phòng chăm sóc tại viện dưỡng lão quy mô nhỏ hoặc phòng khám phục hồi chức năng.
+\end{itemize}
+
+\subsubsection{Ai sẽ sử dụng sản phẩm này?}
+Để thiết kế hệ thống bám sát nhu cầu thực tế, nhóm em xác định rõ các nhóm người dùng chính và bài toán mà họ đang gặp phải như trong Bảng~\ref{tab:users}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|C{0.9cm}|L{4.0cm}|L{5.0cm}|L{5.0cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{STT} & \textbf{Nhóm đối tượng} & \textbf{Đặc điểm \& Hoàn cảnh} & \textbf{Nhu cầu đối với sản phẩm} \\
+\hline
+1 & Người cao tuổi sống một mình hoặc ở nhà ban ngày & Dễ chóng mặt, tụt huyết áp, loạng choạng; ngại đeo vòng tay hay bấm nút SOS rườm rà. & Hệ thống giám sát tự động hoàn toàn qua camera, không cần đeo thiết bị lên người. \\
+\hline
+2 & Người có tiền sử bệnh lý tim mạch, huyết áp, sau đột quỵ & Nguy cơ tái phát tai biến cao, có thể gục bất động ngay tại chỗ. & Phát hiện sớm tình trạng bất động sau ngã, nâng cấp mức cảnh báo và ghi video kiểm tra. \\
+\hline
+3 & Con cái, người chăm sóc đi làm xa & Không thể túc trực 24/24h hay ngồi nhìn màn hình camera liên tục. & Nhận thông báo khẩn cấp tức thì về điện thoại (Ntfy/Email) và xem nhanh qua Web trên LAN/Wi-Fi. \\
+\hline
+4 & Nhân viên trực tại viện dưỡng lão quy mô vừa và nhỏ & Một điều dưỡng phải trông nhiều phòng cùng lúc, khó bao quát hết. & Theo dõi tập trung bằng Dashboard trực quan, xuất log sự kiện CSV để bác sĩ tra cứu. \\
+\hline
+\end{tabular}
+\caption{Đối tượng sử dụng và nhu cầu thực tế đối với hệ thống HealthGuard.}
+\label{tab:users}
+\end{table}
+
+\subsubsection{Khi nào sử dụng sản phẩm?}
+Hệ thống hoạt động liên tục 24/7 trong suốt thời gian người được chăm sóc sinh hoạt ở trong nhà:
+\begin{itemize}
+    \item \textbf{Ban ngày:} Khi người lớn tuổi đi lại, đứng lên ngồi xuống, làm việc nhà trong lúc con cháu đi học, đi làm vắng.
+    \item \textbf{Ban đêm và rạng sáng:} Thời điểm người già hay thức dậy đi vệ sinh, huyết áp thay đổi dễ choáng váng và ngã gục ngoài khu vực giường ngủ.
+    \item \textbf{Trong các buổi trình diễn / kiểm tra tính năng tại phòng thí nghiệm:} Người vận hành có thể chuyển đổi nhanh giữa chế độ Chuẩn y tế và chế độ Trình diễn (Demo Mode) để kiểm thử phản hồi cảnh báo tức thì.
+\end{itemize}
+
+\subsubsection{Sản phẩm này có thực sự cần thiết không?}
+Để kiểm chứng xem vấn đề nhóm em đặt ra có thực sự sát với suy nghĩ của mọi người xung quanh hay không, nhóm em đã tiến hành khảo sát trực tuyến qua Google Forms và thu về \textbf{72 lượt phản hồi} từ các gia đình và sinh viên. Trong số 72 người tham gia, có 36,1\% (26 lượt) gia đình có người cao tuổi sống một mình/ở nhà ban ngày, 20,8\% (15 lượt) có người thân tiền sử tim mạch/huyết áp/đột quỵ, 2,8\% (2 lượt) đang chăm sóc người thân/quan tâm viện dưỡng lão và 40,3\% (29 lượt) quan tâm tìm hiểu giải pháp phòng ngừa cho gia đình.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.84\textwidth,
+    height=5.6cm,
+    bar width=26pt,
+    ylabel={Tỷ lệ phản hồi (\%)},
+    symbolic x coords={c1,c2,c3,c4},
+    xtick=data,
+    xticklabels={Chỉ dùng cam thường,Chưa có giải pháp,Dùng đồng hồ/vòng SOS,Sẵn sàng dùng AI cam},
+    ymin=0, ymax=90,
+    nodes near coords,
+    every node near coord/.append style={font=\small\bfseries},
+    x tick label style={font=\footnotesize, text width=2.8cm, align=center},
+    grid=major,
+    grid style={dashed, gray!35},
+    fill=blue!55!cyan!65
+]
+\addplot coordinates {(c1,66.7) (c2,29.2) (c3,4.2) (c4,73.6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Kết quả khảo sát thực trạng giám sát người lớn tuổi tại gia đình (72 lượt phản hồi Google Forms).}
+\label{fig:survey_need}
+\end{figure}
+
+Nhìn vào biểu đồ Hình~\ref{fig:survey_need}, có tới \textbf{66,7\%} (48/72 lượt) gia đình chỉ lắp camera an ninh thông thường để xem lại khi cần chứ không có tính năng tự báo khi ngã, \textbf{29,2\%} (21/72 lượt) chưa sử dụng bất kỳ giải pháp cảnh báo té ngã nào, và chỉ \textbf{4,2\%} (3/72 lượt) đang dùng đồng hồ thông minh/vòng đeo tay/nút bấm SOS. Đáng chú ý, \textbf{73,6\%} (53/72 lượt) người được hỏi bày tỏ sự sẵn sàng sử dụng phần mềm chạy trên máy tính kết hợp camera sẵn có để tự động phát hiện ngã và gửi cảnh báo về điện thoại (25,0\% còn phân vân về bảo mật, chỉ 1,4\% không có nhu cầu).
+
+\subsubsection{Các chức năng và công việc mong muốn sản phẩm thực hiện}
+Từ kết quả khảo sát thêm về ngân sách đầu tư, các chức năng mong muốn và 42 góp ý chi tiết ở câu hỏi mở (Hình~\ref{fig:survey_budget} và Hình~\ref{fig:survey_features}), nhóm em ghi nhận \textbf{79,2\%} (57/72 lượt) gia đình muốn mức chi phí phần cứng bổ sung dưới 1,5 triệu đồng (trong đó 43,1\% muốn dưới 500 nghìn đồng để tận dụng webcam/camera sẵn có). Về tính năng, người dùng ưu tiên cao nhất việc phát hiện té ngã tự động (86,1\%), gửi cảnh báo tức thì về điện thoại/Email (63,9\%) và phát hiện nằm bất động kéo dài (47,2\%); đồng thời các góp ý mở nhấn mạnh lo ngại về \textbf{quyền riêng tư/bảo mật hình ảnh} và \textbf{khả năng quan sát ban đêm thiếu sáng}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\textwidth,
+    height=5.0cm,
+    bar width=18pt,
+    ylabel={Số lượt chọn (trên 72)},
+    symbolic x coords={b1,b2,b3,b4},
+    xtick=data,
+    xticklabels={<500k,500k--1.5tr,1.5--3tr,>3tr},
+    ymin=0, ymax=38,
+    nodes near coords,
+    every node near coord/.append style={font=\footnotesize\bfseries},
+    x tick label style={font=\scriptsize},
+    grid=major,
+    grid style={dashed, gray!35},
+    fill=teal!65
+]
+\addplot coordinates {(b1,31) (b2,26) (b3,12) (b4,3)};
+\end{axis}
+\end{tikzpicture}
+\caption{Mức chi phí phần cứng bổ sung mong muốn.}
+\label{fig:survey_budget}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=\textwidth,
+    height=5.0cm,
+    bar width=12pt,
+    xlabel={Tỷ lệ người dùng yêu cầu (\%)},
+    symbolic y coords={f1,f2,f3,f4,f5,f6},
+    ytick=data,
+    yticklabels={Chế độ riêng tư,Xuất CSV/Video,Lọc giường/SafeZone,Bất động sau ngã,Báo về điện thoại,Phát hiện té ngã},
+    xmin=0, xmax=102,
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize\bfseries},
+    y tick label style={font=\scriptsize},
+    grid=major,
+    grid style={dashed, gray!35},
+    fill=orange!75!red!70
+]
+\addplot coordinates {(27.8,f1) (41.7,f2) (41.7,f3) (47.2,f4) (63.9,f5) (86.1,f6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Mức độ quan tâm tới từng nhóm chức năng.}
+\label{fig:survey_features}
+\end{subfigure}
+\caption{Khảo sát kỳ vọng của người dùng về chi phí triển khai và chức năng sản phẩm (72 lượt phản hồi).}
+\label{fig:survey_combined}
+\end{figure}
+
+Từ những con số thực tế này, nhóm em chốt lại bộ chức năng cốt lõi mà HealthGuard phải làm được:
+\begin{enumerate}
+    \item Tự động nhận diện té ngã đột ngột qua camera dựa trên vận tốc rơi và góc nghiêng cơ thể, giữ chờ xác nhận để không báo nhầm khi người dùng chỉ cúi nhặt đồ hoặc ngồi phịch xuống ghế.
+    \item Theo dõi tình trạng nằm bất động kéo dài trên sàn theo từng bậc thời gian tăng dần; tự động nâng cấp mức nguy cơ đột quỵ nếu phát hiện bất động diễn ra ngay sau cú ngã.
+    \item Nhận diện ngữ cảnh giường/sofa và cho phép người dùng tự khoanh vùng an toàn (Safe Zone) nhằm chặn báo giả khi ngủ; đồng thời hỗ trợ cử chỉ giơ 2 tay qua đầu (hoặc tự đứng dậy) để hủy báo động.
+    \item Gửi thông báo đa kênh về điện thoại/email, tự lưu video hộp đen (Blackbox MP4) và cung cấp giao diện Web Dashboard xem qua mạng nội bộ, tích hợp Privacy Mode che phông nền chỉ hiện bộ xương.
+\end{enumerate}
+
+\subsection{Các sản phẩm đã có trên thị trường}
+
+Để hiểu rõ điểm mạnh, điểm yếu của những hướng tiếp cận đang lưu hành hiện nay và tránh việc làm lại những tính năng đã lỗi thời, nhóm em đã khảo sát 3 nhóm sản phẩm tiêu biểu trên thị trường.
+
+\subsubsection{Nhóm thiết bị đeo thông minh phát hiện té ngã (Wearables)}
+Đại diện phổ biến là đồng hồ thông minh Apple Watch (tính năng Fall Detection), Garmin hoặc các vòng tay nút bấm SOS chuyên dụng cho người già.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số / Tiêu chí} & \textbf{Apple Watch SE / Series} & \textbf{Đồng hồ SOS Senior 4G} & \textbf{Vòng tay nút bấm RF SOS} \\
+\hline
+Nguyên lý phát hiện & Gia tốc kế + con quay hồi chuyển 3 trục trên cổ tay & Cảm biến G-sensor + nút bấm cứng SOS & Chủ yếu nhấn nút thủ công (một số mẫu có cảm biến rung) \\
+\hline
+Phát hiện bất động & Tự đếm 60 giây không cử động cổ tay sau cú ngã & Hạn chế, dễ nhầm khi tháo đồng hồ ra bàn & Không có phân tích tư thế toàn thân \\
+\hline
+Pin & Sạc hằng ngày (18--36 giờ) & 2--3 ngày sạc 1 lần & 6--12 tháng (pin cúc) \\
+\hline
+Giá thành tham khảo & 6.000.000 -- 11.000.000 VNĐ & 1.200.000 -- 2.500.000 VNĐ & 350.000 -- 700.000 VNĐ \\
+\hline
+\end{tabular}
+\caption{Thông số kỹ thuật các thiết bị đeo phát hiện té ngã phổ biến trên thị trường.}
+\label{tab:market_wearable}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Hoạt động được cả khi người dùng đi ra ngoài sân vườn hoặc vào nhà vệ sinh không có camera; gọi điện trực tiếp được từ đồng hồ.
+    \item \textbf{Nhược điểm:} Người cao tuổi ở nhà thường ngại vướng víu khi tắm, ngủ hoặc nấu ăn nên tháo ra quên đeo lại; phải nhớ sạc pin hằng ngày; không có hình ảnh trực quan để con cái biết thực sự bố mẹ đang nằm ở đâu hay có ổn không.
+    \item \emph{Bài học cho sản phẩm của nhóm em:} Sản phẩm của nhóm phải hoạt động hoàn toàn không tiếp xúc (non-contact) qua camera để người già không cần nhớ đeo hay sạc bất kỳ thứ gì trên người.
+\end{itemize}
+
+\subsubsection{Nhóm camera AI giám sát gia đình thương mại}
+Đại diện tiêu biểu là Aqara Camera Hub G3, Imou Ranger AI hoặc Ezviz C6N -- các mẫu camera an ninh tích hợp chip NPU cơ bản nhận diện chuyển động người.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số / Tiêu chí} & \textbf{Aqara Camera Hub G3} & \textbf{Ezviz H6c / C6N Pro} & \textbf{Imou Rex 3D / Ranger} \\
+\hline
+Tính năng AI có sẵn & Nhận diện người, thú cưng, cử chỉ tay đơn giản & Theo dõi chuyển động, phát hiện tiếng khóc/tiếng động lớn & Phát hiện dáng người, vẽ vùng xâm nhập \\
+\hline
+Phân tích đột quỵ / ngã & Không chuyên sâu (hoặc cần trả phí gói Cloud theo tháng) & Không có thuật toán đo vận tốc rơi và bất động & Không phân tích hậu té ngã hay tư thế nằm \\
+\hline
+Quyền riêng tư video & Có nắp che cơ học, lưu thẻ nhớ hoặc Cloud & Đẩy video lên server hãng khi báo động & Đẩy thông báo kèm ảnh lên Cloud \\
+\hline
+Giá thành tham khảo & ~2.500.000 -- 3.000.000 VNĐ & 600.000 -- 1.100.000 VNĐ & 750.000 -- 1.400.000 VNĐ \\
+\hline
+\end{tabular}
+\caption{Thông số kỹ thuật một số mẫu camera giám sát gia đình phổ biến.}
+\label{tab:market_cam}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Giá phổ thông, dễ mua, hỗ trợ truyền luồng video RTSP về máy tính trong mạng nội bộ.
+    \item \textbf{Nhược điểm:} Thiếu thuật toán chuyên biệt cho y tế (không đo được góc thân, chiều cao nén hay thời gian bất động trên sàn); dữ liệu hình ảnh thường đi qua máy chủ đám mây bên thứ ba dễ gây lo ngại về lộ hình ảnh sinh hoạt riêng tư.
+    \item \emph{Bài học cho sản phẩm của nhóm em:} Nhóm em có thể tận dụng chính camera IP giá rẻ (RTSP) hoặc webcam laptop, xử lý AI hoàn toàn cục bộ trên máy tính cá nhân (Edge/Local), bổ sung chế độ Privacy Mode chỉ xuất bộ xương và tự phân biệt giường ngủ với sàn nhà.
+\end{itemize}
+
+\subsubsection{Nhóm cảm biến radar / thảm thông minh y tế chuyên dụng}
+Đại diện là thiết bị radar sóng milimet Vayyar Care gắn tường hoặc thảm cảm biến áp lực âm sàn SensFloor thường dùng trong bệnh viện.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{5.5cm}|L{5.7cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số / Tiêu chí} & \textbf{Radar Vayyar Care} & \textbf{Thảm sàn SensFloor} \\
+\hline
+Nguyên lý cảm biến & Radar sóng mm 60 GHz quét đám mây điểm 3D & Mạng điện dung âm dưới lớp ván/sàn gạch \\
+\hline
+Độ chính xác & Rất cao, hoạt động trong bóng tối và không quay hình ảnh & Cao, nhận biết nằm trải dài trên sàn \\
+\hline
+Độ khó thi công & Gắn tường đúng độ cao chuẩn, cấu hình mạng riêng & Phải lật sàn nhà để thi công ngầm \\
+\hline
+Chi phí lắp đặt & ~8.000.000 -- 15.000.000 VNĐ / phòng + phí duy trì & Hàng chục triệu đồng/phòng \\
+\hline
+\end{tabular}
+\caption{Thông số kỹ thuật giải pháp radar và cảm biến sàn y tế chuyên dụng.}
+\label{tab:market_radar}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Độ chính xác rất cao và bảo toàn quyền riêng tư tuyệt đối vì không dùng ống kính quang học.
+    \item \textbf{Nhược điểm:} Chi phí quá đắt đỏ đối với đại đa số hộ gia đình Việt Nam, thi công phức tạp, khó tiếp cận ở quy mô đồ án hoặc hộ gia đình bình dân.
+    \item \emph{Tổng kết định hướng cho HealthGuard:} Sử dụng thị giác máy tính (AI Pose Estimation) chạy cục bộ từ camera phổ thông để đạt chi phí gần như bằng 0 (khi tận dụng laptop/webcam/IP cam sẵn có), đồng thời tích hợp \texttt{PRIVACY\_MODE} để mô phỏng ưu điểm giấu danh tính giống như cảm biến radar.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% PHAN 2. PHAN TICH CHUC NANG VA LAP KE HOACH
+% ============================================================================
+\section{Phân tích chức năng và lập kế hoạch}
+
+\subsection{Các chức năng và chỉ tiêu phi chức năng}
+
+\subsubsection{Chức năng của sản phẩm}
+Hệ thống HealthGuard AI được xây dựng theo kiến trúc mô-đun rõ ràng nhằm thực hiện đầy đủ 5 nhóm chức năng cốt lõi sau:
+\begin{enumerate}
+    \item \textbf{Thu nhận và quản lý luồng video đa nguồn (\texttt{CameraManager}):} Cho phép kết nối linh hoạt với Webcam tích hợp, Webcam USB ngoài hoặc Camera IP chuẩn RTSP/HTTP; tự động thử nhiều backend trên Windows (\texttt{DirectShow}, \texttt{MSMF}, \texttt{FFMPEG}), tự bỏ qua cảm biến hồng ngoại (IR Camera) gây nhiễu index, đồng thời tự động chuyển dự phòng (fallback) về webcam số 0 hoặc tự kết nối lại khi camera mất tín hiệu.
+    \item \textbf{Trích xuất khung xương 33 điểm và tính các chỉ số sinh trắc (\texttt{PoseEstimator}):} Thu nhận hình ảnh, nhận diện 33 điểm mốc cơ thể theo thời gian thực, nội suy giữ vị trí an toàn khi bị che khuất một phần, chuẩn hóa mọi phép đo theo chiều dài khung xương 2D $L$ để thuật toán không bị lệ thuộc vào việc người đứng gần hay xa camera, từ đó phân loại tư thế \texttt{upright}, \texttt{sitting}, \texttt{lying}.
+    \item \textbf{Phát hiện té ngã, bất động và nâng cấp rủi ro hậu té ngã (\texttt{FallDetector}, \texttt{ImmobilityDetector}, \texttt{StrokeRiskEngine}):}
+    \begin{itemize}
+        \item Bắt vận tốc rơi dọc cực đại theo $L/s$ và theo dõi chuỗi chuyển trạng thái FSM: \texttt{STANDING} $\rightarrow$ \texttt{FALLING} $\rightarrow$ \texttt{ON\_FLOOR} $\rightarrow$ \texttt{CONFIRMED\_FALL} (xác nhận sau \texttt{FALL\_RECOVERY\_TIMEOUT = 3.0s}), đồng thời bắt trường hợp rơi rồi khuất khỏi khung hình quá \texttt{5.0s}.
+        \item Đếm thời gian nằm bất động so với tư thế mỏ neo (anchor) ban đầu; nâng mức độ cảnh báo theo 4 bậc thời gian (\texttt{low}: 3s, \texttt{medium}: 6s, \texttt{high}: 10s, \texttt{critical}: 15s) nếu độ dịch chuyển trung bình nhỏ hơn \texttt{0.08 L}.
+        \item Tự động nâng cấp mức nguy hiểm (\textbf{Post-Fall Escalation}) nếu phát hiện nằm bất động trong vòng 300 giây sau khi ngã.
+    \end{itemize}
+    \item \textbf{Lọc báo giả thông minh và hủy cảnh báo chủ động (\texttt{EnvironmentAnalyzer}):} Tự nhận diện giường ngủ, sofa, ghế dài qua mô hình vật thể (có bộ nhớ chống che khuất 600 giây), kết hợp với vùng an toàn do người dùng tự khoanh trên video (\texttt{safe\_zones.json}). Hỗ trợ cử chỉ \emph{``Tôi ổn''} (giơ 2 cổ tay cao hơn mũi trong 2 giây) hoặc tự đứng dậy thẳng vững vàng trong 3 giây để xóa trạng thái cảnh báo.
+    \item \textbf{Cảnh báo đa kênh, Hộp đen video và Giao diện giám sát (\texttt{AlertManager}, \texttt{Database}, \texttt{Dashboard}):} Gửi thông báo bất đồng bộ qua Ntfy.sh về điện thoại và Gmail SMTP; lưu lịch sử sự kiện vào SQLite (\texttt{health\_guard.db}); tự động trích xuất 150 frame đệm quanh sự cố ra file MP4 lưu tại \texttt{static/records/}; cung cấp cả Web Dashboard (Flask + MJPEG stream cổng 5000) lẫn Desktop GUI/WebView, kèm nút chuyển chế độ \texttt{Privacy Mode}, \texttt{Demo Mode} và xuất báo cáo CSV tiếng Việt chuẩn UTF-8.
+\end{enumerate}
+
+\subsubsection{Tín hiệu đầu vào và đầu ra}
+Bảng~\ref{tab:io_signals} tổng hợp đầy đủ các tín hiệu vào/ra thực tế luân chuyển giữa người dùng, camera và các mô-đun phần mềm trong hệ thống.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|C{0.7cm}|L{2.8cm}|L{2.0cm}|L{2.9cm}|L{3.5cm}|L{2.7cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{STT} & \textbf{Tên tín hiệu} & \textbf{Loại tín hiệu} & \textbf{Nguồn / Đích} & \textbf{Ý nghĩa} & \textbf{Định dạng} \\
+\hline
+1 & \texttt{frame} (BGR Image) & Đầu vào hình ảnh & Webcam / IP Cam $\rightarrow$ Engine & Khung hình video $640\times 480$, tối đa 30 FPS & Ma trận NumPy \texttt{uint8} \\
+\hline
+2 & \texttt{POSE\_LANDMARKS} & Đầu vào / Trung gian & MediaPipe Pose $\rightarrow$ Detectors & Tọa độ $(x,y,z)$ chuẩn hóa $[0,1]$ và \texttt{visibility} của 33 khớp & Đối tượng \texttt{PoseData} \\
+\hline
+3 & \texttt{SAFE\_ZONES} / Tham số cài đặt & Đầu vào cấu hình & Web Dashboard / File JSON & Tọa độ $(x_1,y_1,x_2,y_2)$ vùng giường, chế độ Demo/Privacy, Email, Topic Ntfy & JSON / REST API \texttt{/api/settings} \\
+\hline
+4 & \texttt{Cử chỉ hủy (Cancel)} & Đầu vào hành vi & Người dùng $\rightarrow$ \texttt{StrokeRiskEngine} & Giơ 2 cổ tay cao hơn mũi 2s hoặc đứng thẳng 3s & Boolean (xóa \texttt{held\_risk\_level}) \\
+\hline
+5 & \texttt{annotated\_frame} (MJPEG Stream) & Đầu ra hiển thị & Engine $\rightarrow$ Web/Desktop GUI & Video gắn khung xương (hoặc nền đen Privacy Mode), HUD trạng thái & Luồng HTTP \texttt{/api/video\_feed} \\
+\hline
+6 & \texttt{AlertInfo} (Ntfy / Email SMTP) & Đầu ra cảnh báo từ xa & \texttt{AlertManager} $\rightarrow$ Điện thoại/Mail & Tiêu đề khẩn cấp, mức độ, độ tin cậy, thông tin bệnh nhân & HTTP POST \texttt{ntfy.sh} \& TLS SMTP 587 \\
+\hline
+7 & \texttt{incident\_*.mp4} \& \texttt{health\_guard.db} & Đầu ra lưu trữ & Engine $\rightarrow$ Ổ cứng cục bộ & Clip hộp đen 150 frame, bảng sự kiện SQLite, file CSV xuất Excel & MP4 / SQLite3 / UTF-8 CSV \\
+\hline
+\end{tabular}
+\caption{Bảng tín hiệu đầu vào và đầu ra của hệ thống HealthGuard AI.}
+\label{tab:io_signals}
+\end{table}
+
+\subsubsection{Nguyên lý xử lý tổng quát của hệ thống}
+Toàn bộ khối xử lý trung tâm HealthGuard AI hoạt động theo quy trình khép kín từ \textbf{Đầu vào} đến \textbf{Đầu ra} qua 3 bước chính:
+\begin{itemize}
+    \item \textbf{Các tín hiệu đầu vào:} Chuỗi khung hình video từ camera (độ phân giải $480\times 640$); vùng an toàn giường/sofa do AI tự nhận diện hoặc người dùng vẽ tay; cử chỉ chủ động hủy cảnh báo (giơ hai tay cao hơn mũi $\ge 2,0$ giây hoặc đứng thẳng $\ge 3,0$ giây); cùng các ngưỡng thời gian và góc nghiêng cấu hình trong \texttt{config.py}.
+    \item \textbf{Các tín hiệu đầu ra:} Mức độ rủi ro tức thời (\texttt{normal}, \texttt{low}, \texttt{medium}, \texttt{high}, \texttt{critical}); thông báo cảnh báo mạng (Ntfy.sh Push \& Email SMTP); tệp video hộp đen MP4 (150 khung hình quanh sự cố) cùng bản ghi SQLite; và màn hình giám sát HUD (hoặc khung xương ẩn danh khi bật \texttt{Privacy Mode}).
+    \item \textbf{Quy trình xử lý 3 bước:} (1) Trích xuất 33 khớp xương và căn tỷ lệ theo chiều dài cơ thể để đo chuẩn ở mọi khoảng cách camera; (2) Kiểm tra té ngã qua 4 bước song song với bộ đếm thời gian nằm bất động theo 4 mức; và (3) Lọc bỏ các trường hợp nằm nghỉ trong vùng an toàn (Safe Zone), kết hợp nâng cấp mức khẩn cấp nếu nạn nhân bất động ngay sau té ngã trong vòng $300$ giây.
+\end{itemize}
+
+\subsubsection{Chỉ tiêu phi chức năng}
+Để sản phẩm vận hành ổn định trong hộ gia đình thật chứ không chỉ chạy thử được vài giây, nhóm em đặt ra bộ chỉ tiêu phi chức năng như trong Bảng~\ref{tab:nfr}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|C{0.9cm}|L{3.5cm}|L{3.5cm}|L{6.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{STT} & \textbf{Tiêu chí} & \textbf{Chỉ tiêu mục tiêu} & \textbf{Cách kiểm chứng \& Lý do} \\
+\hline
+1 & Hiệu năng & $\ge 20\text{--}30$ FPS, độ trễ suy luận $< 50$ ms/frame & Chạy xử lý theo thời gian thực trên CPU laptop thông thường ở $640\times 480$, đủ bắt chuyển động ngã xảy ra trong 0,3--0,5s. \\
+\hline
+2 & Độ tin cậy chống báo giả & Không báo khi ngồi nhanh / nằm trên Safe Zone; trễ xác nhận ngã $3.0$s & Cơ chế hồi phục \texttt{FALL\_RECOVERY\_TIMEOUT = 3.0s}, \texttt{EnvironmentAnalyzer} và thời gian chờ chống trùng \texttt{ALERT\_COOLDOWN}. \\
+\hline
+3 & Thời gian phản hồi cảnh báo & Gửi thông báo qua mạng $< 2\text{--}3$s sau khi xác nhận & Dùng luồng nền bất đồng bộ (\texttt{daemon Thread}) để không làm đứng vòng lặp xử lý video khi chờ mạng Ntfy/SMTP. \\
+\hline
+4 & Quyền riêng tư & Xử lý 100\% cục bộ + có \texttt{Privacy Mode} & Video không gửi lên cloud lạ; khi bật riêng tư chỉ vẽ khung xương trên nền đen. \\
+\hline
+5 & Tính sẵn sàng & Tự kết nối lại khi mất cam, hoạt động liên tục & Tự chuyển fallback camera trong \texttt{CameraManager} và chặn exception ở từng nhánh dịch vụ. \\
+\hline
+6 & Khả năng sử dụng & Giao diện hoàn toàn tiếng Việt, dùng được trên điện thoại qua LAN & Web Dashboard truy cập thẳng từ trình duyệt ở cổng 5000, có thêm Desktop App chạy 1 click qua file \texttt{.bat/.vbs}. \\
+\hline
+7 & Chi phí & Tận dụng phần cứng có sẵn, phần mềm mã nguồn mở 0đ phí duy trì & Chỉ dùng thư viện Python open-source và dịch vụ push Ntfy.sh / Gmail miễn phí. \\
+\hline
+\end{tabular}
+\caption{Bảng chỉ tiêu phi chức năng của hệ thống HealthGuard AI.}
+\label{tab:nfr}
+\end{table}
+
+\subsection{Phân chia chức năng}
+
+Từ các phân tích trên, nhóm em chia toàn bộ phần mềm thành 3 khối chức năng lớn chạy phối hợp chặt chẽ với nhau, thể hiện qua sơ đồ cây phân rã chức năng ở Hình~\ref{fig:func_tree}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 0.35cm,
+    root/.style={rectangle, rounded corners=4pt, draw=black, fill=winbg, thick, minimum width=6.4cm, minimum height=0.9cm, font=\bfseries\small, align=center},
+    lvl1/.style={rectangle, rounded corners=3pt, draw=black, fill=hdrbg, thick, text width=4.6cm, minimum height=0.88cm, font=\bfseries\footnotesize, align=center},
+    leaf/.style={rectangle, draw=black!80, fill=white, text width=4.4cm, minimum height=0.78cm, font=\scriptsize, align=center}
+]
+    \node[root] (root) {HỆ THỐNG PHÁT HIỆN ĐỘT QUỴ HEALTHGUARD};
+
+    \node[lvl1, below=0.95cm of root] (b2) {2. Khối phân tích hành vi \& Cảnh báo};
+    \node[lvl1, left=0.55cm of b2] (b1) {1. Khối thu nhận \& AI Thị giác};
+    \node[lvl1, right=0.55cm of b2] (b3) {3. Khối giao diện \& Lưu trữ dữ liệu};
+
+    \draw[-{Stealth[length=2.2mm]}, thick] (root.south) -- ++(0,-0.4) -| (b1.north);
+    \draw[-{Stealth[length=2.2mm]}, thick] (root.south) -- (b2.north);
+    \draw[-{Stealth[length=2.2mm]}, thick] (root.south) -- ++(0,-0.4) -| (b3.north);
+
+    % Nhanh 1
+    \node[leaf, below=0.55cm of b1] (b1a) {Đọc luồng Webcam / USB / RTSP\\(\texttt{CameraManager})};
+    \node[leaf, below=0.3cm of b1a] (b1b) {Trích xuất 33 khớp \& chuẩn hóa $L$\\(\texttt{PoseEstimator})};
+    \node[leaf, below=0.3cm of b1b] (b1c) {Nhận diện giường/sofa \& Safe Zone\\(\texttt{EnvironmentAnalyzer})};
+    \draw[thick] (b1.south) -- (b1a.north);
+    \draw[thick] (b1a.south) -- (b1b.north);
+    \draw[thick] (b1b.south) -- (b1c.north);
+
+    % Nhanh 2
+    \node[leaf, below=0.55cm of b2] (b2a) {Phát hiện té ngã FSM \& mất dấu\\(\texttt{FallDetector})};
+    \node[leaf, below=0.3cm of b2a] (b2b) {Đo bất động 4 bậc \& nâng cấp hậu ngã\\(\texttt{ImmobilityDetector})};
+    \node[leaf, below=0.3cm of b2b] (b2c) {Cử chỉ hủy \& Gửi Ntfy / Email\\(\texttt{AlertManager})};
+    \draw[thick] (b2.south) -- (b2a.north);
+    \draw[thick] (b2a.south) -- (b2b.north);
+    \draw[thick] (b2b.south) -- (b2c.north);
+
+    % Nhanh 3
+    \node[leaf, below=0.55cm of b3] (b3a) {Web Dashboard MJPEG \& REST API\\(\texttt{dashboard.py})};
+    \node[leaf, below=0.3cm of b3a] (b3b) {App Desktop WebView / CTk \& Launcher\\(\texttt{webview\_app.py}, \texttt{gui\_app.py})};
+    \node[leaf, below=0.3cm of b3b] (b3c) {Ghi Hộp đen MP4, SQLite \& xuất CSV\\(\texttt{database.py})};
+    \draw[thick] (b3.south) -- (b3a.north);
+    \draw[thick] (b3a.south) -- (b3b.north);
+    \draw[thick] (b3b.south) -- (b3c.north);
+\end{tikzpicture}
+\caption{Sơ đồ phân chia chức năng của hệ thống HealthGuard AI.}
+\label{fig:func_tree}
+\end{figure}
+
+\subsection{Lập kế hoạch}
+
+Để đảm bảo đồ án hoàn thành đúng tiến độ học kỳ trong thời gian 11 tuần, nhóm em lập kế hoạch phân công chi tiết theo từng tuần như Bảng~\ref{tab:plan}.
+
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|C{1.1cm}|C{1.6cm}|C{1.6cm}|L{3.9cm}|L{2.4cm}|L{3.7cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tuần} & \textbf{Ngày bắt đầu} & \textbf{Kế hoạch kết thúc} & \textbf{Nội dung công việc chính} & \textbf{Phụ trách} & \textbf{Kết quả đạt được (SMART)} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{hdrbg} \textbf{Tuần} & \textbf{Ngày bắt đầu} & \textbf{Kế hoạch kết thúc} & \textbf{Nội dung công việc chính} & \textbf{Phụ trách} & \textbf{Kết quả đạt được (SMART)} \\
+\hline
+\endhead
+\hline
+\endfoot
+\caption{Bảng lập kế hoạch thực hiện SMART và phân chia công việc theo tuần.}
+\label{tab:plan}
+\endlastfoot
+Tuần 1 & 01/09/2026 & 07/09/2026 & Tìm hiểu đề tài, khảo sát nhu cầu (72 phản hồi), xem các sản phẩm có sẵn & Cả nhóm & Thống nhất đề tài và yêu cầu chính \\ \hline
+Tuần 2 & 08/09/2026 & 14/09/2026 & Phân tích chức năng chính, xác định đầu vào/đầu ra và chỉ tiêu hệ thống & Nguyễn Thanh Tú & Bảng đầu vào/đầu ra, cây chức năng \\ \hline
+Tuần 3 & 15/09/2026 & 21/09/2026 & Tìm hiểu và so sánh các công nghệ, mô hình AI, loại camera phù hợp & Vũ Minh Khôi & Bảng so sánh \& chọn công nghệ \\ \hline
+Tuần 4 & 22/09/2026 & 28/09/2026 & Tìm hiểu cách kết nối webcam/camera và đọc luồng hình ảnh ổn định & Vũ Minh Khôi & Đọc được video mượt ($\ge 25$ FPS) \\ \hline
+Tuần 5 & 29/09/2026 & 05/10/2026 & Tìm hiểu và thử nghiệm nhận diện khung xương, góc nghiêng cơ thể & Nguyễn Đức Anh & Bám được 33 khớp khung xương \\ \hline
+Tuần 6 & 06/10/2026 & 12/10/2026 & Xây dựng phần phát hiện té ngã và lọc trường hợp ngồi xuống, tự đứng dậy & Lê Hoàng Việt & Nhận diện đúng lúc ngã, tránh báo giả \\ \hline
+Tuần 7 & 13/10/2026 & 19/10/2026 & Xây dựng phần đếm nằm bất động 4 mức và lọc vùng an toàn giường/sofa & Phạm Trọng Đức & Không báo nhầm khi nằm ngủ \\ \hline
+Tuần 8 & 20/10/2026 & 26/10/2026 & Ghép nối hệ thống, thêm gửi cảnh báo điện thoại/Email và lưu nhật ký & Nguyễn Thanh Tú & Gửi được thông báo kèm video sự cố \\ \hline
+Tuần 9 & 27/10/2026 & 02/11/2026 & Thiết kế giao diện Web xem qua Wi-Fi nội bộ và chế độ ẩn nền riêng tư & Lê Hoàng Việt & Giao diện theo dõi trực quan \\ \hline
+Tuần 10 & 03/11/2026 & 09/11/2026 & Chạy thử nghiệm 50 lần đo, đóng vai kiểm thử thực tế tại phòng lab & Phạm Trọng Đức & Bảng kết quả 50/50 \& ảnh/video demo \\ \hline
+Tuần 11 & 10/11/2026 & 16/11/2026 & Viết hoàn chỉnh báo cáo, làm slide thuyết trình và tập dượt bảo vệ & Cả nhóm & Báo cáo PDF \& bộ slide hoàn chỉnh \\ \hline
+\end{longtable}
+}
+
+\newpage
+
+% ============================================================================
+% PHAN 3. LUA CHON PHUONG AN KY THUAT
+% ============================================================================
+\section{Lựa chọn phương án kỹ thuật}
+
+\subsection{Xây dựng sơ đồ khối hệ thống}
+
+Trước khi đi vào so sánh và chốt linh kiện hay thư viện cụ thể, nhóm em xây dựng sơ đồ khối tổng quát cho hệ thống HealthGuard AI như trong Hình~\ref{fig:block_diagram}. Luồng xử lý đi từ khối thu nhận camera đầu vào, qua các khối trích xuất -- phân tích AI chạy song song trên bộ xử lý trung tâm, rồi xuất ra đồng thời các khối cảnh báo từ xa, lưu trữ hộp đen và giao diện quan sát trực tiếp.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.85cm and 0.8cm,
+    pwrblk/.style={rectangle, rounded corners=3pt, draw=red!75!black, fill=red!8, thick, text width=4.2cm, minimum height=0.82cm, font=\footnotesize\bfseries, align=center},
+    blk/.style={rectangle, rounded corners=3pt, draw=black, fill=white, thick, text width=3.5cm, minimum height=0.95cm, font=\footnotesize\bfseries, align=center},
+    core/.style={rectangle, rounded corners=4pt, draw=blue!70!black, fill=winbg, thick, text width=4.5cm, minimum height=1.1cm, font=\small\bfseries, align=center},
+    outblk/.style={rectangle, rounded corners=3pt, draw=black, fill=hdrbg, thick, text width=3.6cm, minimum height=0.88cm, font=\footnotesize\bfseries, align=center},
+    pwr/.style={-{Stealth[length=2.2mm]}, thick, draw=red!75!black, dashed},
+    data/.style={-{Stealth[length=2.3mm]}, thick, draw=blue!75!black}
+]
+    \node[pwrblk] (power) {Khối cấp nguồn (Power)\\(5V USB Bus / 12V--19V DC Adapter)};
+
+    \node[blk, below=0.8cm of power] (cammgr) {Khối thu luồng\\(\texttt{CameraManager})};
+    \node[blk, left=0.85cm of cammgr] (cam) {Camera đầu vào\\(Webcam / IP RTSP)};
+    \node[blk, right=0.85cm of cammgr] (pose) {Ước lượng tư thế\\(\texttt{PoseEstimator})};
+
+    \node[blk, below=0.95cm of cammgr] (fall) {Phát hiện té ngã\\(\texttt{FallDetector})};
+    \node[blk, left=0.85cm of fall] (env) {Phân tích bối cảnh\\(\texttt{EnvironmentAnalyzer})};
+    \node[blk, right=0.85cm of fall] (immo) {Theo dõi bất động\\(\texttt{ImmobilityDetector})};
+
+    \node[core, below=1.0cm of fall] (engine) {Bộ điều phối trung tâm\\(\texttt{StrokeRiskEngine})};
+
+    \node[outblk, below=1.0cm of engine] (ui) {Giao diện người dùng\\(Flask Web \& Desktop)};
+    \node[outblk, left=0.8cm of ui] (alert) {Cảnh báo đa kênh\\(Ntfy.sh \& Email SMTP)};
+    \node[outblk, right=0.8cm of ui] (storage) {Lưu trữ \& Hộp đen\\(SQLite \& Video MP4)};
+
+    % Duong cap nguon (Power - mau do net dut)
+    \draw[pwr] (power.west) -| node[pos=0.25, above, font=\scriptsize\color{red!75!black}]{5V/12V DC} (cam.north);
+    \draw[pwr] (power.south) -- node[right, font=\scriptsize\color{red!75!black}]{Nguồn PC} (cammgr.north);
+
+    % Duong truyen du lieu (Data - mau xanh net lien)
+    \draw[data] (cam) -- (cammgr);
+    \draw[data] (cammgr) -- (pose);
+    \draw[data] (cammgr.south) -- ++(0,-0.28) -| (env.north);
+    \draw[data] (pose.south) -- ++(0,-0.28) -| (fall.north);
+    \draw[data] (pose.south) -- (immo.north);
+    \draw[data] (fall.south) -- (engine.north);
+    \draw[data] (env.south) |- (engine.west);
+    \draw[data] (immo.south) |- (engine.east);
+    \draw[data] (engine.south) -- ++(0,-0.45) -| (alert.north);
+    \draw[data] (engine.south) -- (ui.north);
+    \draw[data] (engine.south) -- ++(0,-0.45) -| (storage.north);
+
+    % Chu giai (Legend) phan biet duong nguon va duong du lieu
+    \node[draw=black!60, fill=gray!8, rounded corners=2pt, font=\scriptsize, inner sep=4pt, below=0.45cm of ui] (leg)
+        {\textbf{Chú giải (Legend):} \textcolor{red!75!black}{\textbf{- - - $\blacktriangleright$ Đường cấp nguồn (Power 5V/12V DC)}} \quad | \quad \textcolor{blue!75!black}{\textbf{------ $\blacktriangleright$ Đường truyền dữ liệu / tín hiệu (Data)}}};
+\end{tikzpicture}
+\caption{Sơ đồ khối tổng quan của hệ thống phát hiện sớm nguy cơ đột quỵ HealthGuard AI (phân biệt đường cấp nguồn và đường dữ liệu).}
+\label{fig:block_diagram}
+\end{figure}
+
+\subsection{Lựa chọn thuật toán, mô hình AI và công nghệ phù hợp}
+
+Để chọn ra phương án tối ưu nhất cho từng khối trong sơ đồ ở Hình~\ref{fig:block_diagram}, nhóm em áp dụng phương pháp cho điểm theo các tiêu chí trọng tâm (thang điểm 10, nhân theo mức độ quan trọng của từng tiêu chí để tính tổng điểm). Phương án nào đạt tổng điểm cao nhất sẽ được nhóm chọn đưa vào thiết kế chính thức.
+
+\subsubsection{Lựa chọn mô hình AI ước lượng tư thế (Pose Estimation)}
+Trái tim của hệ thống là mô hình tìm ra các khớp xương người theo thời gian thực ngay trên CPU mà không đòi hỏi card đồ họa rời đắt tiền. Nhóm em đã tải và đo thử trực tiếp trên chính cấu hình máy thử nghiệm của nhóm ba biến thể MediaPipe Pose Tasks API (hiện đều có sẵn trong thư mục \texttt{assets/}) cùng với YOLOv8n-Pose. Thông số và điểm đánh giá được trình bày ở Bảng~\ref{tab:pose_spec} và Bảng~\ref{tab:pose_score}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.2cm}|L{2.8cm}|L{2.8cm}|L{2.9cm}|L{2.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí kỹ thuật} & \textbf{MediaPipe Pose Lite} & \textbf{MediaPipe Pose Full} & \textbf{MediaPipe Pose Heavy} & \textbf{YOLOv8n-Pose (CPU)} \\
+\hline
+Dung lượng tệp & 5,51 MB & 8,96 MB & 29,24 MB & ~6,50 MB (ONNX) \\
+\hline
+Số điểm khớp & 33 điểm toàn thân & 33 điểm toàn thân & 33 điểm toàn thân & 17 điểm COCO \\
+\hline
+Thời gian xử lý (đo thực tế trên khung $640\times 480$) & 13,05 ms ($\approx 76,6$ FPS) & 17,68 ms ($\approx 56,6$ FPS) & 64,06 ms ($\approx 15,6$ FPS) & ~45--65 ms ($\approx 15\text{--}22$ FPS) \\
+\hline
+Độ tin cậy khung xương thực tế & 0,895 & 0,894 & 0,938 & Khá tốt nhưng ít khớp mặt \\
+\hline
+Tích hợp \texttt{VIDEO} tracking sẵn & Có sẵn & Có sẵn & Có sẵn & Phải viết tracker ngoài \\
+\hline
+\end{tabular}
+\caption{So sánh thông số kỹ thuật các mô hình AI ước lượng tư thế.}
+\label{tab:pose_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{4.8cm}|C{1.6cm}|C{1.8cm}|C{1.8cm}|C{1.8cm}|C{1.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{Pose Lite} & \textbf{Pose Full} & \textbf{Pose Heavy} & \textbf{YOLOv8n-Pose} \\
+\hline
+Tốc độ xử lý trên CPU thường & 0,35 & 9,5 & 8,8 & 4,5 & 5,5 \\
+\hline
+Độ chính xác khi nằm nghiêng/che khuất & 0,30 & 7,2 & 8,8 & 9,5 & 7,8 \\
+\hline
+Độ ổn định giữa các frame liên tiếp & 0,20 & 8,0 & 9,0 & 9,2 & 7,0 \\
+\hline
+Gọn nhẹ, dễ đóng gói & 0,15 & 9,5 & 8,8 & 6,0 & 7,5 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & 8,51 & \textbf{\underline{8,85}} & 7,17 & 6,79 \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm trọng số lựa chọn mô hình ước lượng tư thế.}
+\label{tab:pose_score}
+\end{table}
+
+Với tổng điểm \textbf{8,85} cao nhất (tính theo trọng số: 35\% độ chính xác, 30\% tốc độ FPS, 20\% độ ổn định khi che khuất, 15\% mức độ dễ tích hợp), nhóm em lựa chọn \textbf{MediaPipe Pose Full (\texttt{pose\_landmarker\_full.task})} vì đạt điểm cân bằng lý tưởng: xử lý rất mượt ($\approx 56,6$ FPS thuần mô hình trên CPU) mà vẫn giữ được độ chính xác ổn định khi người dùng nằm nghiêng xuống sàn nhà.
+
+\subsubsection{Lựa chọn mô hình nhận diện đồ vật chống báo giả}
+Để tránh tình trạng người dùng nằm nghỉ trên giường hay sofa bị hệ thống tưởng nhầm là nằm bất động đột quỵ trên sàn, mô-đun \texttt{EnvironmentAnalyzer} cần nhận diện được vị trí đồ nội thất. Nhóm em so sánh 3 mô hình chạy nền nhẹ ở Bảng~\ref{tab:obj_spec} và Bảng~\ref{tab:obj_score}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.6cm}|L{3.6cm}|L{3.6cm}|L{3.7cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số kỹ thuật} & \textbf{EfficientDet-Lite0 (.tflite)} & \textbf{SSD MobileNet v2} & \textbf{YOLOv8n Full Detector} \\
+\hline
+Dung lượng mô hình & 6,92 MB & ~19 MB & ~12 MB \\
+\hline
+Nhãn hỗ trợ liên quan & \texttt{bed}, \texttt{couch}, \texttt{bench} (COCO) & Tập COCO 80 lớp & Tập COCO 80 lớp \\
+\hline
+Mức chiếm RAM & Rất thấp (cùng runtime MediaPipe) & Trung bình & Cao hơn khi chạy song song Pose \\
+\hline
+Chu kỳ chạy trong hệ thống & Làm mới mỗi 5,0 giây (không chạy mọi frame) & Làm mới định kỳ & Làm mới định kỳ \\
+\hline
+\end{tabular}
+\caption{So sánh các mô hình nhận diện giường ngủ và sofa chống báo giả.}
+\label{tab:obj_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{5.5cm}|C{1.8cm}|C{2.4cm}|C{2.4cm}|C{2.4cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{EfficientDet-Lite0} & \textbf{SSD MobileNet v2} & \textbf{YOLOv8n} \\
+\hline
+Đồng bộ cùng MediaPipe Tasks API & 0,35 & 9,8 & 6,5 & 6,0 \\
+\hline
+Chiếm dụng CPU/RAM thấp khi chạy ghép & 0,35 & 9,2 & 7,5 & 6,2 \\
+\hline
+Độ chính xác nhận diện giường/sofa & 0,30 & 8,3 & 8,0 & 9,0 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & \textbf{\underline{9,14}} & 7,30 & 6,97 \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm lựa chọn mô hình nhận diện đồ nội thất.}
+\label{tab:obj_score}
+\end{table}
+
+Nhóm chọn \textbf{\underline{EfficientDet-Lite0}} (tổng điểm \textbf{9,14} theo các tiêu chí độ chính xác, tốc độ CPU và khả năng dùng chung thư viện) vì dùng chung trực tiếp MediaPipe Tasks API, không phải nạp thêm engine AI khác gây nặng máy.
+
+\subsubsection{Lựa chọn thiết bị camera thu hình đầu vào}
+Nhóm em đánh giá 3 phương án phần cứng thu hình phổ biến như trong Bảng~\ref{tab:cam_spec} và Bảng~\ref{tab:cam_score}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí kỹ thuật} & \textbf{Webcam tích hợp Laptop} & \textbf{Camera USB cắm ngoài} & \textbf{Camera IP Wi-Fi (RTSP)} \\
+\hline
+Chi phí bổ sung & 0đ (có sẵn trên laptop) & 300.000 -- 700.000 VNĐ & 500.000 -- 1.000.000 VNĐ \\
+\hline
+Vị trí đặt & Cố định theo màn hình laptop & Dây kéo 1,5--3m, dễ xoay góc & Gắn trần/tường góc rộng qua Wi-Fi \\
+\hline
+Độ trễ khung hình & Cực thấp ($< 30$ ms) & Thấp ($< 40$ ms) & 150--350 ms do giải mã luồng RTSP \\
+\hline
+Khả năng quan sát ban đêm & Không có hồng ngoại & Đa số không có hồng ngoại & Có LED hồng ngoại ban đêm \\
+\hline
+\end{tabular}
+\caption{So sánh thông số kỹ thuật các phương án camera đầu vào.}
+\label{tab:cam_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{5.5cm}|C{1.8cm}|C{2.4cm}|C{2.4cm}|C{2.4cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{Webcam Laptop} & \textbf{Camera USB} & \textbf{Camera IP RTSP} \\
+\hline
+Tính linh hoạt góc đặt trong phòng & 0,35 & 5,0 & 8,0 & 9,5 \\
+\hline
+Tốc độ ổn định \& dễ demo thử nghiệm & 0,30 & 9,5 & 8,8 & 7,2 \\
+\hline
+Chi phí phù hợp đồ án sinh viên & 0,20 & 10,0 & 8,0 & 7,0 \\
+\hline
+Khả năng hoạt động thiếu sáng & 0,15 & 5,0 & 5,5 & 9,0 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & 7,35 & 7,87 & \textbf{\underline{8,24}} \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm lựa chọn thiết bị camera giám sát.}
+\label{tab:cam_score}
+\end{table}
+
+\textbf{\underline{Camera IP RTSP}} đạt tổng điểm cao nhất (\textbf{8,24}) cho môi trường nhà ở thực tế nhờ góc lắp cao và có hồng ngoại; tuy nhiên trong \texttt{CameraManager}, nhóm em lập trình hỗ trợ \textbf{đa nguồn thông minh}: mặc định có thể cấu hình luồng RTSP, đồng thời tự động cho phép chuyển nhanh hoặc fallback về Webcam số 0/USB để trình diễn và kiểm thử thuận tiện ngay cả khi không mang theo camera IP.
+
+\subsubsection{Lựa chọn kênh gửi cảnh báo khẩn cấp từ xa}
+Khi phát hiện sự cố nguy hiểm, hệ thống cần đưa tin báo tới điện thoại người nhà nhanh và tin cậy nhất với chi phí bằng 0. Nhóm so sánh 3 phương án ở Bảng~\ref{tab:alert_spec} và Bảng~\ref{tab:alert_score}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí kỹ thuật} & \textbf{Ntfy.sh + Email SMTP} & \textbf{Telegram Bot API} & \textbf{Module SIM GSM (SMS)} \\
+\hline
+Chi phí duy trì & Hoàn toàn miễn phí & Hoàn toàn miễn phí & Mất cước SIM \& tiền mua phần cứng GSM \\
+\hline
+Yêu cầu cấu hình người dùng & Nhập 1 tên Topic duy nhất (không cần tạo Bot/Token) & Phải tạo Bot qua @BotFather và lấy Chat ID & Phải hàn nối module SIM800L/SIM7600 \\
+\hline
+Độ trễ thông báo & 1--2 giây (Push notification Ntfy) & 1--2 giây & 3--8 giây tùy sóng nhà mạng \\
+\hline
+Tính dự phòng 2 lớp & Có (Push tức thì + Email chi tiết) & Chỉ 1 kênh Telegram & Hoạt động cả khi mất Wi-Fi \\
+\hline
+\end{tabular}
+\caption{So sánh các phương án truyền cảnh báo khẩn cấp tới người thân.}
+\label{tab:alert_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{5.5cm}|C{1.8cm}|C{2.4cm}|C{2.4cm}|C{2.4cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{Ntfy + Email SMTP} & \textbf{Telegram Bot} & \textbf{SMS GSM} \\
+\hline
+Đơn giản cho người nhà cài đặt & 0,35 & 9,5 & 7,2 & 6,5 \\
+\hline
+Chi phí vận hành 0đ & 0,25 & 10,0 & 10,0 & 4,0 \\
+\hline
+Tốc độ \& khả năng kèm thông tin y tế & 0,25 & 9,0 & 9,0 & 7,0 \\
+\hline
+Độ ổn định khi dùng đa kênh & 0,15 & 9,2 & 8,0 & 8,5 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & \textbf{\underline{9,46}} & 8,47 & 6,30 \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm lựa chọn phương án gửi cảnh báo từ xa.}
+\label{tab:alert_score}
+\end{table}
+
+Với tổng điểm \textbf{9,46}, nhóm chọn kết hợp \textbf{\underline{Ntfy.sh + Gmail SMTP}} chạy trên các thread riêng biệt, người dùng chỉ cần gõ tên Topic trên ứng dụng Ntfy là nhận được chuông báo động đỏ ngay lập tức, kèm Email lưu hồ sơ bệnh nhân.
+
+\subsubsection{Lựa chọn giải pháp lưu trữ lịch sử sự kiện}
+Bảng~\ref{tab:db_spec} và Bảng~\ref{tab:db_score} so sánh 3 cách lưu trữ nhật ký các lần té ngã và bất động.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số kỹ thuật} & \textbf{SQLite3 nhúng} & \textbf{File JSON / CSV thuần} & \textbf{MySQL / PostgreSQL Server} \\
+\hline
+Cài đặt thêm dịch vụ nền & Không (có sẵn trong Python) & Không & Phải cài và bật DB server riêng \\
+\hline
+Hỗ trợ truy vấn thống kê 7 ngày & Rất nhanh qua câu lệnh SQL \texttt{GROUP BY} & Phải đọc lại toàn bộ file để lọc & Rất mạnh nhưng dư thừa cho 1 máy \\
+\hline
+An toàn dữ liệu ghi nhiều luồng & Hỗ trợ khóa giao dịch ACID & Dễ lỗi hỏng file nếu ghi đè khi tắt đột ngột & An toàn cao \\
+\hline
+\end{tabular}
+\caption{So sánh phương án lưu trữ nhật ký sự kiện.}
+\label{tab:db_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{5.2cm}|C{1.7cm}|C{2.2cm}|C{2.3cm}|C{2.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{SQLite3} & \textbf{JSON/CSV thuần} & \textbf{MySQL / Postgres} \\
+\hline
+Triển khai đơn giản, không phụ thuộc server & 0,40 & 9,8 & 9,5 & 4,5 \\
+\hline
+Tốc độ truy vấn thống kê & 0,30 & 9,0 & 5,5 & 9,5 \\
+\hline
+An toàn toàn vẹn dữ liệu & 0,30 & 8,8 & 5,0 & 9,5 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & \textbf{\underline{9,26}} & 6,95 & 7,50 \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm lựa chọn cơ sở dữ liệu lưu nhật ký.}
+\label{tab:db_score}
+\end{table}
+
+Với tổng điểm \textbf{9,26}, nhóm chọn \textbf{\underline{SQLite3}} lưu trực tiếp vào tệp \texttt{health\_guard.db}, hỗ trợ đồng thời truy vấn biểu đồ 7 ngày và xuất ra file CSV mở thẳng bằng Excel.
+
+\subsubsection{Lựa chọn nền tảng giao diện người dùng (UI)}
+Bảng~\ref{tab:ui_spec} và Bảng~\ref{tab:ui_score} trình bày đánh giá cho phần giao diện giám sát.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.7cm}|L{3.7cm}|L{3.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Thông số kỹ thuật} & \textbf{Flask Web + App WebView/CTk} & \textbf{Cửa sổ OpenCV thuần} & \textbf{ReactJS + Backend tách rời} \\
+\hline
+Xem từ điện thoại / máy khác qua LAN & Có (qua cổng 5000 trình duyệt) & Không (chỉ xem tại màn hình máy chủ) & Có nhưng phải build \& quản lý 2 project \\
+\hline
+Tương tác nút bấm, cài đặt tham số & Nút bật Demo, Privacy, Safe Zone, Export CSV trực quan & Chỉ dùng phím tắt (\texttt{q}, \texttt{r}, \texttt{z}) & Phong phú nhưng nặng công đóng gói \\
+\hline
+Khởi động 1 chạm cho người lớn tuổi & Có (\texttt{webview\_app.py} / \texttt{.bat}) & Mở bằng dòng lệnh & Khó đóng gói 1 cửa sổ \\
+\hline
+\end{tabular}
+\caption{So sánh phương án xây dựng giao diện người dùng.}
+\label{tab:ui_spec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{5.5cm}|C{1.8cm}|C{2.4cm}|C{2.4cm}|C{2.4cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tiêu chí đánh giá} & \textbf{Trọng số} & \textbf{Flask + WebView} & \textbf{OpenCV thuần} & \textbf{ReactJS tách rời} \\
+\hline
+Truy cập linh hoạt trên cả PC và di động & 0,40 & 9,5 & 4,0 & 9,0 \\
+\hline
+Gọn nhẹ, đồng bộ với Engine Python & 0,35 & 9,4 & 9,0 & 5,5 \\
+\hline
+Thẩm mỹ hiện đại, dễ dùng cho gia đình & 0,25 & 9,2 & 3,5 & 9,5 \\
+\hline
+\rowcolor{winbg} \textbf{Tổng điểm mục tiêu ($u$)} & \textbf{1,00} & \textbf{\underline{9,39}} & 5,63 & 7,90 \\
+\hline
+\end{tabular}
+\caption{Bảng chấm điểm lựa chọn công nghệ giao diện giám sát.}
+\label{tab:ui_score}
+\end{table}
+
+Nhóm em chọn \textbf{\underline{Flask Web Dashboard kết hợp cửa sổ Desktop WebView/CustomTkinter}} (tổng điểm \textbf{9,39}), vừa gọn trong một mã nguồn Python duy nhất vừa giúp mọi thành viên trong nhà mở điện thoại xem trực tiếp trạng thái qua Wi-Fi nội bộ.
+
+\newpage
+
+% ============================================================================
+% PHAN 4. THIET KE HE THONG VA PHAN MEM
+% ============================================================================
+\section{Thiết kế hệ thống và phần mềm}
+
+\subsection{Thiết kế kết nối và cấu hình hệ thống}
+
+\subsubsection{Sơ đồ kết nối tổng thể}
+Vì hệ thống tận dụng máy tính phổ thông kết hợp camera làm bộ xử lý biên (Edge AI) thay cho việc tự thiết kế mạch vi điều khiển riêng, phần kết nối vật lý và mạng được nhóm thiết kế tinh giản như trong Hình~\ref{fig:wiring}. Camera kết nối trực tiếp vào máy tính qua cổng USB hoặc qua mạng Wi-Fi/LAN nội bộ theo giao thức RTSP; máy tính vừa hiển thị giao diện trực tiếp vừa mở máy chủ Flask tại cổng 5000 cho các thiết bị khác trong nhà, đồng thời đẩy thông báo ra Internet tới máy chủ Ntfy và Gmail SMTP.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 1.2cm,
+    pwrblk/.style={rectangle, rounded corners=4pt, draw=red!75!black, fill=red!8, thick, minimum width=3.3cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+    dev/.style={rectangle, rounded corners=4pt, draw=black, fill=white, thick, minimum width=3.3cm, minimum height=1.15cm, font=\footnotesize\bfseries, align=center},
+    pc/.style={rectangle, rounded corners=5pt, draw=blue!70!black, fill=winbg, thick, minimum width=4.6cm, minimum height=2.2cm, font=\small\bfseries, align=center},
+    cloud/.style={rectangle, rounded corners=4pt, draw=black, fill=hdrbg, thick, minimum width=3.5cm, minimum height=1.0cm, font=\footnotesize\bfseries, align=center},
+    pwr/.style={-{Stealth[length=2.2mm]}, thick, draw=red!75!black, dashed},
+    data/.style={-{Stealth[length=2.2mm]}, thick, draw=blue!75!black}
+]
+    \node[pwrblk] (psu) {Nguồn điện DC Adapter\\(5V--12V DC / 19V Laptop)};
+    \node[dev, below=0.6cm of psu] (camusb) {Webcam / Camera USB\\(Cổng USB 2.0/3.0)};
+    \node[dev, below=0.7cm of camusb] (camip) {Camera IP Wi-Fi\\(Luồng RTSP :8554)};
+
+    \node[pc, right=1.6cm of camusb, yshift=-0.5cm] (pc) {MÁY TÍNH XỬ LÝ AI\\(\texttt{main.py} + \texttt{StrokeRiskEngine})\\[4pt]
+    \footnotesize -- MediaPipe Pose \& Object\\
+    \footnotesize -- Flask Server (:5000)\\
+    \footnotesize -- SQLite + Blackbox MP4};
+
+    \node[cloud, right=1.6cm of pc, yshift=1.15cm] (lan) {Điện thoại / Laptop khác\\(Trình duyệt LAN :5000)};
+    \node[cloud, right=1.6cm of pc, yshift=-0.1cm] (ntfy) {Ứng dụng Ntfy trên ĐT\\(HTTP Push ntfy.sh)};
+    \node[cloud, right=1.6cm of pc, yshift=-1.35cm] (mail) {Email người thân\\(Gmail SMTP :587 TLS)};
+
+    % Duong cap nguon (Power - mau do net dut)
+    \draw[pwr] (psu.east) -| node[pos=0.3, above, font=\scriptsize\color{red!75!black}]{19V DC} (pc.north);
+    \draw[pwr] (pc.west |- camusb.north) -- node[above, font=\scriptsize\color{red!75!black}]{5V USB Bus} (camusb.east |- camusb.north);
+    \draw[pwr] (psu.west) -- ++(-0.35,0) |- node[pos=0.75, below, font=\scriptsize\color{red!75!black}]{12V DC} (camip.west);
+
+    % Duong truyen du lieu (Data - mau xanh net lien)
+    \draw[data] (camusb.east) -- node[below, font=\scriptsize\color{blue!75!black}]{Dữ liệu Video} (pc.west |- camusb.east);
+    \draw[data] (camip.east) -- node[below, sloped, font=\scriptsize\color{blue!75!black}]{Dữ liệu RTSP} (pc.west |- camip.east);
+    \draw[data] (pc.east |- lan.west) -- node[above, font=\scriptsize\color{blue!75!black}]{MJPEG/JSON} (lan.west);
+    \draw[data] (pc.east) -- node[above, font=\scriptsize\color{blue!75!black}]{HTTPS Push} (ntfy.west);
+    \draw[data] (pc.east |- mail.west) -- node[below, font=\scriptsize\color{blue!75!black}]{SMTP TLS} (mail.west);
+
+    % Chu giai (Legend)
+    \node[draw=black!60, fill=gray!8, rounded corners=2pt, font=\scriptsize, inner sep=4pt, below=1.65cm of pc] (legw)
+        {\textbf{Chú giải (Legend):} \textcolor{red!75!black}{\textbf{- - - $\blacktriangleright$ Đường cấp nguồn (5V/12V/19V DC)}} \quad | \quad \textcolor{blue!75!black}{\textbf{------ $\blacktriangleright$ Đường truyền dữ liệu (USB/LAN/HTTPS)}}};
+\end{tikzpicture}
+\caption{Sơ đồ kết nối tổng thể phần cứng camera, nguồn cấp, máy xử lý và các thiết bị nhận cảnh báo.}
+\label{fig:wiring}
+\end{figure}
+
+\subsubsection{Khai báo cổng kết nối và tham số thuật toán}
+Toàn bộ các ngưỡng sinh trắc học, cổng mạng và đường dẫn mô hình AI được khai báo tập trung trong tệp \texttt{config.py} để dễ tinh chỉnh giữa chế độ Chuẩn y tế (Production) và chế độ Trình diễn (Demo Mode). Các thông số chính được tổng hợp trong Bảng~\ref{tab:config_params}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{5.2cm}|C{2.2cm}|C{2.2cm}|L{5.0cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tên biến cấu hình} & \textbf{Chế độ Chuẩn} & \textbf{Demo Mode} & \textbf{Ý nghĩa \& Vai trò} \\
+\hline
+\texttt{CAMERA\_WIDTH / HEIGHT} & $640 \times 480$ & $640 \times 480$ & Kích thước chuẩn hóa khung hình đầu vào \\
+\hline
+\texttt{MIN\_DETECTION\_CONFIDENCE} & 0,75 & 0,75 & Độ tin cậy tối thiểu để MediaPipe bắt người \\
+\hline
+\texttt{LYING\_ANGLE} & $45,0^\circ$ & $58,0^\circ$ & Góc trục thân so với phương ngang coi là nằm \\
+\hline
+\texttt{FALL\_VELOCITY\_THRESHOLD} & 1,20 $L$/s & 0,45 $L$/s & Ngưỡng vận tốc hạ thấp trọng tâm (chuẩn theo $L$) \\
+\hline
+\texttt{FALL\_RECOVERY\_TIMEOUT} & 3,0 giây & 1,0 giây & Thời gian chờ trên sàn để xác nhận ngã thật \\
+\hline
+\texttt{FALL\_LOST\_TIMEOUT} & 5,0 giây & 5,0 giây & Thời gian mất dấu sau rơi nhanh $\rightarrow$ báo khẩn \\
+\hline
+\texttt{IMMOBILITY\_MOVEMENT\_\allowbreak THRESHOLD} & 0,08 $L$ & 0,10 $L$ & Độ lệch khớp trung bình so với mỏ neo \\
+\hline
+\texttt{IMMOBILITY\_SEVERITY\_\allowbreak STEPS} & 3, 6, 10, 15s & 2, 4, 6, 8s & Các nấc thời gian tăng mức \texttt{low $\rightarrow$ critical} \\
+\hline
+\texttt{POST\_FALL\_ESCALATION\_\allowbreak WINDOW} & 300,0 giây & 300,0 giây & Cửa sổ hậu té ngã tự nâng cấp nguy cơ đột quỵ \\
+\hline
+\texttt{CANCEL\_GESTURE\_SECONDS} & 2,0 giây & 1,0 giây & Thời gian giơ 2 cổ tay qua mũi để hủy cảnh báo \\
+\hline
+\texttt{DASHBOARD\_PORT} & 5000 & 5000 & Cổng máy chủ Web Flask phục vụ qua mạng LAN \\
+\hline
+\end{tabular}
+\caption{Bảng khai báo các cổng và tham số ngưỡng trong \texttt{config.py}.}
+\label{tab:config_params}
+\end{table}
+
+\subsection{Thiết kế phần mềm}
+
+\subsubsection{Lưu đồ thuật toán}
+Để tránh tình trạng người dùng ngồi phịch xuống ghế hoặc cúi xuống nhặt đồ bị báo nhầm là té ngã, bộ phát hiện \texttt{FallDetector} không quyết định chỉ từ 1 frame đơn lẻ mà đi qua một máy trạng thái hữu hạn (FSM) 4 trạng thái như mô tả ở Hình~\ref{fig:flow_fall}. Song song với đó, toàn bộ pipeline xử lý từng khung hình trong \texttt{StrokeRiskEngine} được trình bày tại Hình~\ref{fig:flow_engine}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.9cm,
+    st/.style={rectangle, rounded corners=4pt, draw=black, fill=hdrbg, thick, minimum width=2.9cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+    dec/.style={diamond, aspect=2.1, draw=black, fill=white, thick, font=\scriptsize, align=center, inner sep=1pt},
+    crit/.style={rectangle, rounded corners=4pt, draw=red!75!black, fill=red!12, thick, minimum width=3.1cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+    arr/.style={-{Stealth[length=2.1mm]}, thick}
+]
+    \node[st] (s0) {STANDING\\(Bình thường)};
+    \node[dec, below=0.55cm of s0] (d1) {$v \ge v_{th}$ \&\\nghiêng/sụp?};
+    \node[st, below=0.6cm of d1] (s1) {FALLING\\(Đang rơi)};
+    \node[dec, below=0.55cm of s1] (d2) {Nằm (\texttt{lying})\\hay mất dấu?};
+    \node[st, below=0.6cm of d2] (s2) {ON\_FLOOR\\(Chờ 3,0s)};
+    \node[dec, right=1.35cm of s2] (d3) {Đứng dậy vững\\$\ge 1,0$s?};
+    \node[crit, below=0.65cm of s2] (s3) {CONFIRMED\_FALL\\(Phát cảnh báo đỏ)};
+
+    \draw[arr] (s0) -- (d1);
+    \draw[arr] (d1) -- node[right, font=\scriptsize]{Đúng} (s1);
+    \draw[arr] (s1) -- (d2);
+    \draw[arr] (d2) -- node[right, font=\scriptsize]{Nằm sàn} (s2);
+    \draw[arr] (d2.east) -- ++(1.9,0) |- node[pos=0.25, right, font=\scriptsize]{Quá 2s vẫn ngồi/đứng} (s0.east);
+    \draw[arr] (s2) -- (d3);
+    \draw[arr] (d3.north) |- node[pos=0.25, right, font=\scriptsize]{Đúng (hủy báo)} (s0.east);
+    \draw[arr] (s2) -- node[right, font=\scriptsize]{Quá 3,0s (hoặc mất dấu 5s)} (s3);
+\end{tikzpicture}
+\caption{Lưu đồ máy trạng thái phát hiện té ngã trong mô-đun \texttt{FallDetector}.}
+\label{fig:flow_fall}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.9cm,
+    proc/.style={rectangle, draw=black, fill=white, thick, minimum width=4.6cm, minimum height=0.72cm, font=\footnotesize, align=center},
+    dec/.style={diamond, aspect=2.6, draw=black, fill=hdrbg, thick, font=\scriptsize\bfseries, align=center, inner sep=1pt},
+    term/.style={rectangle, rounded corners=8pt, draw=black, fill=winbg, thick, minimum width=3.8cm, minimum height=0.72cm, font=\footnotesize\bfseries, align=center},
+    arr/.style={-{Stealth[length=2.1mm]}, thick}
+]
+    \node[term] (start) {Đọc frame từ \texttt{CameraManager}};
+    \node[proc, below=0.45cm of start] (p1) {Trích xuất 33 khớp, tính $L$, góc $\theta$, \texttt{height\_ratio} (\texttt{PoseEstimator})};
+    \node[proc, below=0.45cm of p1] (p2) {Cập nhật đồng thời \texttt{FallDetector} \& \texttt{ImmobilityDetector}};
+    \node[dec, below=0.45cm of p2] (d1) {Có cử chỉ giơ 2 tay 2s / tự đứng dậy 3s?};
+    \node[dec, below=0.55cm of d1] (d2) {Đang nằm trong giường/sofa hoặc Safe Zone?};
+    \node[proc, below=0.55cm of d2] (p3) {Post-Fall Escalation (bất động sau ngã $\rightarrow$ tăng bậc) \& Risk Hold Latch};
+    \node[proc, below=0.45cm of p3] (p4) {Vẽ HUD (hoặc Privacy Mode), lưu SQLite, lưu Blackbox MP4, gửi Ntfy/Email};
+    \node[term, right=1.4cm of d1] (cancel) {Xóa cảnh báo, đưa Risk về \texttt{normal}};
+    \node[term, right=1.4cm of d2] (suppress) {Chặn sự kiện (\texttt{suppressed=True})};
+
+    \draw[arr] (start) -- (p1);
+    \draw[arr] (p1) -- (p2);
+    \draw[arr] (p2) -- (d1);
+    \draw[arr] (d1) -- node[above, font=\scriptsize]{Đúng} (cancel);
+    \draw[arr] (d1) -- node[right, font=\scriptsize]{Không} (d2);
+    \draw[arr] (d2) -- node[above, font=\scriptsize]{Đúng} (suppress);
+    \draw[arr] (d2) -- node[right, font=\scriptsize]{Không} (p3);
+    \draw[arr] (p3) -- (p4);
+\end{tikzpicture}
+\caption{Lưu đồ tổng quát pipeline xử lý từng khung hình trong \texttt{StrokeRiskEngine}.}
+\label{fig:flow_engine}
+\end{figure}
+
+\subsubsection{Cấu trúc dữ liệu và giải thuật tổng quát}
+
+\paragraph{1. Cấu trúc dữ liệu chính}
+Để các tệp mã nguồn tách biệt nhưng giao tiếp trơn tru với nhau, nhóm em định nghĩa bộ lớp dữ liệu dùng chung (dataclasses) trong tệp \texttt{models.py} cùng bảng \texttt{events} trong cơ sở dữ liệu SQLite như mô tả ở Bảng~\ref{tab:data_struct}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|L{3.5cm}|L{7.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Lớp / Bảng dữ liệu} & \textbf{Tệp định nghĩa} & \textbf{Các trường thuộc tính chính \& Vai trò} \\
+\hline
+\texttt{PoseData} & \texttt{models.py} & Lưu 15 điểm khớp trọng tâm (\texttt{nose}, vai, khuỷu, cổ tay, hông, gối, mắt cá), \texttt{body\_length} ($L$), \texttt{body\_angle} ($\theta$), \texttt{height\_ratio}, \texttt{bbox\_aspect}, \texttt{posture}, bảng độ hiển thị \texttt{visibility}. \\
+\hline
+\texttt{DetectionEvent} & \texttt{models.py} & Lưu \texttt{event\_type} (\texttt{fall}/\texttt{immobility}), \texttt{confidence}, \texttt{severity} (\texttt{low/medium/high/critical}), \texttt{timestamp}, \texttt{description}, cờ lọc \texttt{suppressed}. \\
+\hline
+\texttt{AlertInfo} & \texttt{models.py} & Gói thông tin gửi đi gồm \texttt{event}, ảnh chụp \texttt{frame\_snapshot} và hàm \texttt{format\_message()} xuất chuỗi cảnh báo. \\
+\hline
+\texttt{SystemStatus} & \texttt{models.py} & Biến trạng thái realtime gửi ra UI/API: \texttt{fps}, \texttt{uptime\_seconds}, \texttt{camera\_connected}, \texttt{person\_detected}, \texttt{current\_risk\_level}, \texttt{event\_history}. \\
+\hline
+Bảng SQLite \texttt{events} & \texttt{database.py} & Cột \texttt{id, timestamp, date\_str, event\_type, severity, confidence, description} phục vụ thống kê 7 ngày và xuất CSV. \\
+\hline
+\end{tabular}
+\caption{Bảng mô tả cấu trúc dữ liệu chính trong hệ thống HealthGuard AI.}
+\label{tab:data_struct}
+\end{table}
+
+\paragraph{2. Giải thuật tổng quát chạy đa luồng song song}
+Hệ thống không chạy tuần tự trên một vòng lặp đơn (vì việc chờ mạng gửi email hoặc chờ camera giải mã có thể làm tụt FPS AI). Thay vào đó, phần mềm vận hành theo mô hình đa luồng song song gồm 3 luồng chính:
+\begin{itemize}
+    \item \textbf{Luồng 1 -- Đọc camera nền (\texttt{CameraManager.\_grab\_loop}):} Liên tục đọc khung hình mới nhất từ webcam/RTSP, tự resize ảnh về chiều rộng chuẩn $640$ px và lưu đè vào biến \texttt{latest\_frame} bảo vệ bằng \texttt{threading.Lock()}, đảm bảo vòng lặp AI không bao giờ đọc phải khung hình trễ cũ trong bộ đệm.
+    \item \textbf{Luồng 2 -- Luồng xử lý AI trung tâm (\texttt{main.py} / \texttt{StrokeRiskEngine}):} Lấy \texttt{latest\_frame}, thực thi MediaPipe Pose, tính chiều dài cơ thể theo chuỗi khớp đầu--thân--chân và tính góc nghiêng thân người so với phương ngang, sau đó kiểm tra máy trạng thái té ngã, mức độ nằm bất động và đẩy dữ liệu lên \texttt{self.latest\_frame}. Đồng thời duy trì hàng đợi vòng \texttt{deque(maxlen=150)} lưu 5 giây gần nhất làm hộp đen video.
+    \item \textbf{Luồng 3 -- Máy chủ Web Dashboard \& Cảnh báo bất đồng bộ:} Flask phục vụ đồng thời nhiều trình duyệt trong mạng LAN thông qua endpoint MJPEG \texttt{/api/video\_feed} và JSON \texttt{/api/status}; khi có biến cố \texttt{high/critical}, \texttt{AlertManager} khởi tạo daemon thread riêng để gọi API \texttt{https://ntfy.sh} và gửi Gmail qua cổng 587 không làm gián đoạn quá trình giám sát.
+\end{itemize}
+
+\subsubsection{Khai báo thư viện}
+Hình~\ref{fig:code_libs} tổng hợp các câu lệnh khai báo thư viện thực tế được nhóm em sử dụng ở đầu các tệp chính trong dự án (đã được quản lý phiên bản cụ thể trong \texttt{requirements.txt}).
+
+\begin{figure}[H]
+\centering
+\begin{codecard}{imports\_overview.py -- Khai bao thu vien chinh cua he thong HealthGuard}
+\begin{lstlisting}[style=darkpy]
+# --- Xu ly anh, mang & AI MediaPipe Tasks API (pose_estimator.py) ---
+import cv2
+import math
+import time
+import numpy as np
+import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
+
+# --- Dieu phoi da luong, hang doi hop den & canh bao (stroke_risk_engine.py, alert_manager.py) ---
+import collections
+import threading
+import logging
+import smtplib
+import requests
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+# --- Web Dashboard, Desktop UI & Database (dashboard.py, webview_app.py, database.py) ---
+from flask import Flask, render_template, Response, jsonify, request
+import sqlite3
+import webview
+import customtkinter as ctk
+\end{lstlisting}
+\end{codecard}
+\caption{Khai báo thư viện trong các mô-đun phần mềm cốt lõi của hệ thống.}
+\label{fig:code_libs}
+\end{figure}
+
+\subsubsection{Các hàm và phương thức chính}
+Toàn bộ các hàm và phương thức cốt lõi bảo đảm vận hành của hệ thống được liệt kê kèm mô tả nhiệm vụ tại Bảng~\ref{tab:functions}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{4.2cm}|L{3.5cm}|L{6.9cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Tên hàm / phương thức} & \textbf{Tệp chứa} & \textbf{Nhiệm vụ cụ thể trong hệ thống} \\
+\hline
+\texttt{\_compute\_metrics()} & \texttt{pose\_estimator.py} & Tính tâm thân \texttt{torso\_center}, thang đo chuẩn \texttt{body\_length} ($L$), \texttt{body\_angle} ($\theta$), \texttt{height\_ratio} và nội suy khi khuất hông. \\
+\hline
+\texttt{classify\_posture()} & \texttt{pose\_estimator.py} & Phân loại tức thời tư thế \texttt{upright}, \texttt{sitting}, \texttt{lying} kèm bộ lọc trễ chống nhấp nháy khung hình. \\
+\hline
+\texttt{FallDetector.update()} & \texttt{fall\_detector.py} & Chạy máy trạng thái 4 bước (\texttt{STANDING} $\rightarrow$ \texttt{CONFIRMED\_FALL}), tính vận tốc rơi và bắt ngã mất dấu. \\
+\hline
+\texttt{ImmobilityDetector.\allowbreak update()} & \texttt{immobility\_\allowbreak detector.py} & Đặt mỏ neo \texttt{anchor\_keypoints} khi nằm sàn, tính độ dịch chuyển $d_L$ và tăng bậc \texttt{low $\rightarrow$ critical}. \\
+\hline
+\texttt{EnvironmentAnalyzer.\allowbreak analyze()} & \texttt{environment\_\allowbreak analyzer.py} & Kiểm tra Safe Zone tự vẽ và đối chiếu vị trí giường/sofa từ \texttt{EfficientDet-Lite0} để chặn báo giả. \\
+\hline
+\texttt{process\_frame()} & \texttt{stroke\_risk\_\allowbreak engine.py} & Điều phối toàn bộ pipeline AI, nâng cấp rủi ro hậu té ngã, giữ trạng thái Risk Hold và kích hoạt ghi hộp đen. \\
+\hline
+\texttt{\_check\_cancel\_or\_\allowbreak recovery()} & \texttt{stroke\_risk\_\allowbreak engine.py} & Kiểm tra cử chỉ giơ 2 cổ tay cao hơn mũi 2s hoặc tự đứng dậy vững vàng 3s để hủy cảnh báo. \\
+\hline
+\texttt{AlertManager.\allowbreak send\_alert()} & \texttt{alert\_manager.py} & Kiểm soát cooldown chống spam và bắn luồng bất đồng bộ tới \texttt{ntfy.sh} và máy chủ Gmail SMTP. \\
+\hline
+\texttt{create\_app()} & \texttt{dashboard.py} & Khởi tạo Flask app với các API \texttt{/api/video\_feed}, \texttt{/api/status}, \texttt{/api/settings}, \texttt{/api/export\_csv}. \\
+\hline
+\texttt{set\_demo\_mode()} & \texttt{config.py} & Chuyển đổi tức thời toàn bộ bộ ngưỡng giữa Chuẩn Y tế và chế độ Trình diễn bảo vệ đồ án. \\
+\hline
+\end{tabular}
+\caption{Bảng mô tả các hàm và phương thức cốt lõi trong phần mềm HealthGuard.}
+\label{tab:functions}
+\end{table}
+
+\subsubsection{Một số đoạn code ví dụ}
+Hình~\ref{fig:code_examples} trích dẫn hai đoạn mã nguồn tiêu biểu minh họa cách nhóm em hiện thực hóa phần tính vận tốc rơi chuẩn hóa theo $L$ trong \texttt{fall\_detector.py} và cơ chế hủy cảnh báo bằng cử chỉ giơ 2 tay trong \texttt{stroke\_risk\_engine.py}.
+
+\begin{figure}[H]
+\centering
+\begin{codecard}{fall\_detector.py -- Tinh van toc roi doc chuan hoa theo chieu dai co the L}
+\begin{lstlisting}[style=darkpy]
+def _calculate_velocity(self, now: float) -> float:
+    window = getattr(config, 'FALL_VELOCITY_WINDOW', 0.35)
+    target_time = now - window
+    start_item = None
+    for item in self.history:
+        if item[0] <= target_time:
+            start_item = item
+        else:
+            if start_item is None:
+                start_item = item
+            break
+    end_item = self.history[-1]
+    if start_item is None or start_item is end_item:
+        return 0.0
+    dt = end_item[0] - start_item[0]
+    if dt < 0.05:
+        return 0.0
+    L = max(end_item[3], 0.15)
+    dy_torso = end_item[2] - start_item[2]
+    dy_nose = end_item[1] - start_item[1]
+    drop_L = max(dy_torso, dy_nose * 0.85) / L
+    return (drop_L / dt) if drop_L > 0 else 0.0
+\end{lstlisting}
+\end{codecard}
+
+\vspace{0.25cm}
+
+\begin{codecard}{stroke\_risk\_engine.py -- Kiem tra cu chi gio 2 tay qua dau hoac tu dung day huy bao dong}
+\begin{lstlisting}[style=darkpy]
+vis_th = getattr(config, 'MIN_LANDMARK_VISIBILITY', 0.5)
+hands_up = (
+    pose_data.is_visible('left_wrist', vis_th) and
+    pose_data.is_visible('right_wrist', vis_th) and
+    pose_data.left_wrist[1] < pose_data.nose_y and
+    pose_data.right_wrist[1] < pose_data.nose_y
+)
+if hands_up:
+    if self.hands_up_since == 0.0:
+        self.hands_up_since = now
+    elif (now - self.hands_up_since) >= getattr(config, 'CANCEL_GESTURE_SECONDS', 2.0):
+        self.hands_up_since = 0.0
+        self.fall_detector.reset()
+        self.immobility_detector.reset()
+        return True
+else:
+    self.hands_up_since = 0.0
+\end{lstlisting}
+\end{codecard}
+\caption{Hai đoạn code ví dụ trong hệ thống phát hiện té ngã và xử lý cử chỉ hủy cảnh báo.}
+\label{fig:code_examples}
+\end{figure}
+
+\newpage
+
+% ============================================================================
+% PHAN 5. THU NGHIEM
+% ============================================================================
+\section{Thử nghiệm}
+
+Sau khi hoàn thiện mã nguồn, nhóm em tiến hành thử nghiệm hệ thống trực tiếp qua môi trường Python ảo (\texttt{.venv}) trên cùng phần cứng laptop chạy thật nhằm kiểm tra độ chính xác, tốc độ đáp ứng và các tình huống biên dễ gây báo nhầm.
+
+\subsection{Đối tượng đo và công cụ đo}
+
+Bảng~\ref{tab:test_objects} liệt kê 4 nhóm đối tượng đo lường chính cùng đại lượng và công cụ đo mà nhóm sử dụng trong quá trình kiểm thử.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|C{0.9cm}|L{4.0cm}|L{5.0cm}|L{4.8cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{STT} & \textbf{Đối tượng đo} & \textbf{Đại lượng cần đo} & \textbf{Công cụ / Phương pháp đo} \\
+\hline
+1 & Hiệu năng mô hình AI, độ phân giải và độ sáng & Thời gian xử lý (ms/frame), FPS, độ sáng xám trung bình, độ tin cậy bắt khớp & Bộ đếm \texttt{time.perf\_counter()} trên ảnh mẫu thực tế \texttt{demo\_fall.jpg} ở 3 phiên bản mô hình và 3 mức sáng. \\
+\hline
+2 & Khả năng phát hiện té ngã (\texttt{FallDetector}) & Vận tốc rơi cực đại ($L$/s), góc thân ($\theta$), thời gian xác nhận (s), trạng thái FSM & Đưa chuỗi kịch bản tọa độ khớp chuẩn hóa theo thời gian thực qua lớp \texttt{FallDetector} ở chế độ chuẩn. \\
+\hline
+3 & Phát hiện bất động \& hậu té ngã (\texttt{ImmobilityDetector}) & Thời điểm chạm từng bậc \texttt{low/medium/high/critical}, độ lệch $d_L$, điểm nâng cấp hậu ngã & Kiểm thử chuỗi thời gian nằm yên có dao động nhỏ $\approx 0,01 L$, kịch bản cử động $0,12 L$ và kịch bản bất động sau ngã. \\
+\hline
+4 & Lọc vùng an toàn, cử chỉ hủy \& Privacy Mode & Cờ \texttt{suppress\_alert}, thời điểm reset rủi ro (s), FPS ở chế độ riêng tư & Chạy \texttt{EnvironmentAnalyzer} với vùng Safe Zone, kiểm tra \texttt{\_check\_cancel\_or\_recovery()} và \texttt{PRIVACY\_MODE}. \\
+\hline
+\end{tabular}
+\caption{Bảng xác định đối tượng đo, đại lượng đo và công cụ đo trong thử nghiệm.}
+\label{tab:test_objects}
+\end{table}
+
+\subsection{Các yếu tố ảnh hưởng đến kết quả}
+
+Trong quá trình thử nghiệm thực địa, nhóm em nhận thấy kết quả đo chịu chi phối rõ rệt bởi 4 yếu tố chính:
+\begin{enumerate}
+    \item \textbf{Điều kiện ánh sáng phòng:} Khi độ sáng nền giảm quá sâu (giá trị độ xám trung bình xuống dưới ngưỡng cảnh báo thiếu sáng \texttt{LOW\_LIGHT\_THRESHOLD = 40}), độ tương phản biên giữa người và sàn nhà giảm khiến điểm mốc xương bị mất hoàn toàn nếu không có camera hồng ngoại.
+    \item \textbf{Khoảng cách và góc đặt camera:} Nếu người dùng ngồi quá sát webcam laptop (chỉ thấy đầu và vai, khuất hông), phép tính chiều dài $L$ và góc thân $\theta$ phải chuyển sang cơ chế ước lượng từ bề rộng vai và vector mũi--vai để không làm sai lệch ngưỡng.
+    \item \textbf{Độ phân giải và phiên bản mô hình AI:} Mô hình càng nặng (\texttt{heavy}) bắt khớp càng tự tin nhưng làm tụt FPS xuống dưới 20 FPS, có thể bỏ lỡ khoảnh khắc đỉnh vận tốc rơi nếu rơi rất nhanh.
+    \item \textbf{Bố trí giường/sofa trong khung hình:} Nếu không khoanh vùng Safe Zone hoặc bật nhận diện nội thất, người nằm ngủ thoải mái ban đêm vẫn bị xếp vào nhóm nằm bất động kéo dài.
+\end{enumerate}
+
+\subsection{Các bước tiến hành và các trường hợp đo}
+
+Quy trình đo của nhóm em đi theo trình tự 4 bước chuẩn: (1) Khởi tạo \texttt{StrokeRiskEngine} ở chế độ chuẩn (\texttt{DEMO\_MODE = False}); (2) Nạp dữ liệu hình ảnh thực tế / chuỗi kịch bản chuẩn hóa cho từng tình huống; (3) Ghi log toàn bộ giá trị thời gian thực, góc thân, độ tin cậy và cờ cảnh báo; (4) Đối chiếu với chỉ tiêu đặt ra ở Phần 2. Cụ thể, nhóm thực hiện 4 trường hợp đo:
+
+\begin{itemize}
+    \item \textbf{Trường hợp 1 (Hiệu năng phần cứng \& ánh sáng):} Đo lần lượt trên 3 mô hình \texttt{Lite}, \texttt{Full}, \texttt{Heavy} với ảnh mẫu \texttt{demo\_fall.jpg}; tiếp đó thay đổi độ phân giải ($320\times 240$, $640\times 480$, $1280\times 720$) và giảm hệ số ánh sáng xuống 35\% rồi 15\% để tìm giới hạn vận hành của \texttt{pose\_landmarker\_full.task}.
+    \item \textbf{Trường hợp 2 (Kiểm thử máy trạng thái té ngã FSM):} Thử nghiệm 4 kịch bản thực tế hay gặp: (B1) Ngã gục nhanh và nằm yên trên sàn; (B2) Ngồi phịch nhanh xuống ghế ($\theta = 74^\circ$); (B3) Ngã xuống nhưng gượng đứng dậy ngay sau 1,2 giây; (B4) Rơi nhanh rồi khuất khỏi góc nhìn camera quá 5 giây.
+    \item \textbf{Trường hợp 3 (Bất động kéo dài \& nâng cấp hậu té ngã):} Cho đối tượng nằm yên trên sàn với dao động thở tự nhiên ($\approx 0,01 L$) liên tục trong 16,5 giây để ghi lại từng bậc cảnh báo; thử cho cựa quậy mạnh $0,12 L$ tại giây thứ 4,6; cuối cùng giả lập tình huống bất động bậc \texttt{medium} diễn ra 12 giây sau một cú ngã để kiểm chứng mô-đun nâng cấp rủi ro đột quỵ.
+    \item \textbf{Trường hợp 4 (Lọc Safe Zone, hủy cảnh báo \& Privacy Mode):} Kiểm tra khi nằm hoàn toàn trong khung Safe Zone đã đánh dấu so với nằm tràn ra sàn ngoài Safe Zone; kiểm tra giữ 2 tay qua đầu và tự đứng dậy thẳng; đo tốc độ hiển thị khi bật \texttt{PRIVACY\_MODE = True}.
+\end{itemize}
+
+\subsection{Kết quả đo}
+
+Toàn bộ kết quả chạy kiểm chứng trực tiếp bằng hệ thống phần mềm được nhóm em ghi nhận đầy đủ trong các bảng từ Bảng~\ref{tab:res_perf} đến Bảng~\ref{tab:res_safe} và biểu đồ tổng hợp ở Hình~\ref{fig:bench_chart}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|L{3.5cm}|C{2.4cm}|C{1.6cm}|C{2.1cm}|C{1.6cm}|C{1.6cm}|L{2.2cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Cấu hình thử nghiệm} & \textbf{Độ phân giải / Sáng} & \textbf{Sáng (Gray)} & \textbf{Độ trễ TB (ms)} & \textbf{FPS xử lý} & \textbf{Độ tin cậy} & \textbf{Nhận diện nằm ($\theta$)} \\
+\hline
+\texttt{Pose Lite} (5,51 MB) & $640\times 480$ / 100\% & 107,1 & 13,05 & 76,6 & 0,895 & Đạt ($23,8^\circ$) \\
+\hline
+\texttt{Pose Full} (8,96 MB) & $640\times 480$ / 100\% & 107,1 & 17,68 & 56,6 & 0,894 & Đạt ($24,1^\circ$) \\
+\hline
+\texttt{Pose Heavy} (29,24 MB) & $640\times 480$ / 100\% & 107,1 & 64,06 & 15,6 & 0,938 & Đạt ($23,2^\circ$) \\
+\hline
+\texttt{Pose Full} (độ phân giải nhỏ) & $320\times 240$ / 100\% & 107,2 & 32,92 & 30,4 & 0,867 & Đạt ($24,2^\circ$) \\
+\hline
+\texttt{Pose Full} (mặc định) & $640\times 480$ / 100\% & 107,1 & 47,67 & 21,0 & 0,899 & Đạt ($23,0^\circ$) \\
+\hline
+\texttt{Pose Full} (HD 720p) & $1280\times 720$ / 100\% & 107,1 & 39,78 & 25,1 & 0,862 & Đạt ($18,2^\circ$) \\
+\hline
+\texttt{Pose Full} (thiếu sáng) & $640\times 480$ / 35\% & 37,1 & 35,62 & 28,1 & 0,864 & Đạt ($22,4^\circ$) \\
+\hline
+\texttt{Pose Full} (rất tối) & $640\times 480$ / 15\% & 15,6 & 32,43 & 30,8 & 0,000 & Mất dấu người \\
+\hline
+\end{tabular}
+\caption{Kết quả đo hiệu năng xử lý theo mô hình AI, độ phân giải và mức sáng môi trường.}
+\label{tab:res_perf}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.82\textwidth,
+    height=5.4cm,
+    bar width=20pt,
+    ylabel={Giá trị đo},
+    symbolic x coords={m1,m2,m3},
+    xtick=data,
+    xticklabels={Pose Lite,Pose Full,Pose Heavy},
+    ymin=0, ymax=105,
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=-1, font=\footnotesize},
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize\bfseries},
+    grid=major,
+    grid style={dashed, gray!35}
+]
+\addplot[fill=blue!55] coordinates {(m1,76.6) (m2,56.6) (m3,15.6)};
+\addplot[fill=orange!80] coordinates {(m1,13.05) (m2,17.68) (m3,64.06)};
+\addplot[fill=teal!65] coordinates {(m1,89.5) (m2,89.4) (m3,93.8)};
+\legend{FPS xử lý, Độ trễ (ms), Độ tin cậy (\%)}
+\end{axis}
+\end{tikzpicture}
+\caption{Biểu đồ so sánh FPS, độ trễ xử lý và độ tin cậy thực tế giữa 3 mô hình MediaPipe Pose.}
+\label{fig:bench_chart}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|C{1.3cm}|L{4.4cm}|C{1.7cm}|C{2.5cm}|C{2.4cm}|L{2.4cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Mã test} & \textbf{Kịch bản té ngã thử nghiệm} & \textbf{$v_{\text{peak}}$ ($L$/s)} & \textbf{Trạng thái cuối} & \textbf{Cảnh báo / Tin cậy} & \textbf{Đánh giá} \\
+\hline
+Test B1 & Ngã gục nhanh xuống sàn và nằm bất động $\ge 3,0$s & 1,82 & \texttt{CONFIRMED\_\allowbreak FALL} & \texttt{critical} / 0,99 (sau 3,0s) & Chính xác, báo đúng lúc \\
+\hline
+Test B2 & Ngồi phịch nhanh xuống ghế giữ lưng thẳng ($\theta = 74^\circ$) & 0,62 & \texttt{STANDING} & 0 cảnh báo & Không báo giả \\
+\hline
+Test B3 & Ngã xuống sàn nhưng tự đứng dậy sau 1,2s ($< 3,0$s) & 1,78 & \texttt{STANDING} & 0 cảnh báo & Lọc thành công tự gượng dậy \\
+\hline
+Test B4 & Rơi nhanh xuống gầm bàn mất dấu quá 5,0s & 1,78 & \texttt{CONFIRMED\_\allowbreak FALL} & \texttt{critical} / 0,85 (sau 5,0s) & Bắt đúng ngã khuất hình \\
+\hline
+\end{tabular}
+\caption{Kết quả kiểm thử thuật toán phát hiện té ngã (\texttt{FallDetector FSM}).}
+\label{tab:res_fall}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|C{1.4cm}|L{4.7cm}|C{2.2cm}|C{2.0cm}|C{2.2cm}|L{2.5cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Mã test} & \textbf{Kịch bản bất động \& hậu té ngã} & \textbf{Mốc thời gian} & \textbf{Độ lệch ($L$)} & \textbf{Mức / Tin cậy} & \textbf{Trạng thái đầu ra} \\
+\hline
+Test C1a & Nằm bất động trên sàn (dao động thở $\approx 0,01 L$) & 3,0 giây & 0,008 $L$ & \texttt{low} / 0,67 & Cảnh báo bất động \\
+\hline
+Test C1b & Tiếp tục nằm bất động không nhúc nhích & 6,0 giây & 0,003 $L$ & \texttt{medium} / 0,74 & Cảnh báo bất động \\
+\hline
+Test C1c & Nằm bất động chạm ngưỡng nguy cơ đột quỵ & 10,0 giây & 0,004 $L$ & \texttt{high} / 0,83 & \texttt{CẢNH BÁO ĐỘT QUỴ} \\
+\hline
+Test C1d & Nằm bất động kéo dài mức tối đa & 15,0 giây & 0,006 $L$ & \texttt{critical} / 0,95 & \texttt{CẢNH BÁO ĐỘT QUỴ} \\
+\hline
+Test C2 & Đang bất động 4,5s, xoay người lệch 0,12 $L$ & 4,6 giây & 0,120 $L$ & Reset bộ đếm & Cập nhật lại mỏ neo 4,6s \\
+\hline
+Test C3 & Bất động bậc \texttt{medium} xảy ra 12s sau té ngã & +12,0 giây & 0,005 $L$ & \texttt{high} / 0,89 & Tăng bậc Post-Fall (+0,15) \\
+\hline
+\end{tabular}
+\caption{Kết quả kiểm thử bất động kéo dài và cơ chế nâng cấp hậu té ngã.}
+\label{tab:res_immo}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|C{1.3cm}|L{4.4cm}|L{3.5cm}|L{3.0cm}|L{2.5cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Mã test} & \textbf{Tình huống lọc nhiễu \& bảo mật} & \textbf{Thông số vào} & \textbf{Kết quả đo} & \textbf{Kết luận} \\
+\hline
+Test D1 & Nằm ngủ trọn bên trong vùng Safe Zone đánh dấu giường & Tâm thân $(0,55; 0,70)$ trong $(0,30\text{--}0,80; 0,50\text{--}0,95)$ & \texttt{is\_in\_safe\_zone = True}, \texttt{suppress\_alert = True} & Chặn báo giả hoàn toàn \\
+\hline
+Test D2 & Ngã nằm xuống sàn ngay bên ngoài Safe Zone & Tâm thân $(0,15; 0,70)$ ngoài vùng Safe Zone & \texttt{suppress\_alert = False} & Kích hoạt báo động đúng \\
+\hline
+Test D3 & Thực hiện cử chỉ giơ 2 tay qua đầu (\texttt{Cancel}) & Cổ tay $y = 0,15 < y_{\text{nose}} = 0,25$ giữ đều & Hủy giữ rủi ro tại đúng \textbf{2,0 giây} & Xóa báo nhầm thuận tiện \\
+\hline
+Test D4 & Tự gượng đứng thẳng dậy vững vàng & \texttt{posture = 'upright'} liên tục & Hủy giữ rủi ro tại đúng \textbf{3,0 giây} & Tự hồi phục chính xác \\
+\hline
+Test D5 & Bật chế độ bảo vệ quyền riêng tư (\texttt{Privacy Mode}) & \texttt{PRIVACY\_MODE = True}, ẩn nền $640\times 480$ & Đạt tốc độ \textbf{33,1 FPS}, chỉ vẽ bộ xương & Đảm bảo riêng tư \& mượt \\
+\hline
+\end{tabular}
+\caption{Kết quả kiểm thử lọc vùng an toàn, cử chỉ hủy và chế độ Privacy Mode.}
+\label{tab:res_safe}
+\end{table}
+
+Để đánh giá khách quan ưu thế vượt trội của kiến trúc máy trạng thái kết hợp chuẩn hóa chiều dài xương $L$ và lọc vùng an toàn của nhóm, nhóm em đã chạy bộ kịch bản kiểm thử tự động 50 lần đo (5 trường hợp $\times$ 10 lần lặp lại trong tệp \texttt{scripts/run\_experiments.py} và xuất ra bảng Excel \texttt{Bang\_kiem\_tra\_test\_thu\_HealthGuard.xlsx}) để đối chiếu định lượng với phương pháp ngưỡng đơn khung hình truyền thống (\textbf{Baseline Single-frame Threshold}: báo động ngay khi $v \ge 0,55$ hoặc $\theta < 48^\circ$) cùng các nhóm giải pháp thương mại như trong Bảng~\ref{tab:res_baseline_cmp}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|L{3.9cm}|C{2.7cm}|C{2.7cm}|C{2.5cm}|C{2.7cm}|}
+\hline
+\rowcolor{hdrbg} \textbf{Chỉ số / Kịch bản đo (50 lần thử)} & \textbf{HealthGuard AI (Nhóm thực hiện)} & \textbf{Baseline (Single-frame Threshold)} & \textbf{Camera thường (Motion-Only)} & \textbf{Thiết bị đeo (Apple Watch / SOS)} \\
+\hline
+TH1: Ngã gục đột ngột nằm sàn $\ge 3$s (10 lần) & \textbf{100\%} (10/10 lần đúng) & 100\% (10/10 lần) & 0\% (không phân biệt ngã) & ~92\% (nếu đang đeo trên tay) \\
+\hline
+TH2: Ngồi phịch nhanh xuống ghế / cúi nhặt (10 lần) & \textbf{0\% báo giả} (10/10 lần lọc đúng) & 100\% báo giả (10/10 lần báo nhầm) & 80\% báo giả chuyển động & 15\% báo giả khi vung tay mạnh \\
+\hline
+TH3: Ngã nhẹ nhưng tự đứng dậy $< 3$s (10 lần) & \textbf{0\% báo giả} (10/10 lần tự hủy) & 100\% báo giả (báo tức thời) & Không phân tích hồi phục & ~20\% báo giả nếu không kịp bấm hủy \\
+\hline
+TH4: Nằm bất động kéo dài trên sàn 3--20s (10 lần) & \textbf{100\%} (10/10 lần đúng bậc) & 100\% (báo ngay từ frame đầu) & 0\% (đứng yên $\rightarrow$ không báo) & 0\% nếu tai biến âm ỉ không có cú va đập \\
+\hline
+TH5: Nằm ngủ trên giường / Safe Zone (10 lần) & \textbf{0\% báo giả} (10/10 lần chặn đúng) & 100\% báo giả (10/10 lần báo nhầm) & 0\% (không hiểu tư thế) & Phải tháo ra sạc ban đêm \\
+\hline
+\rowcolor{winbg} \textbf{Độ chính xác tổng thể (50 phép đo)} & \textbf{\underline{100,0\% (50/50 đạt)}} & \textbf{40,0\% (20/50 đạt)} & \textbf{20,0\%} & \textbf{Phụ thuộc người già nhớ đeo} \\
+\hline
+Tốc độ xử lý \& Chi phí phần cứng thêm & \textbf{21,0--33,1 FPS / 0 VNĐ} & 35,0 FPS / 0 VNĐ & 25 FPS / 600k--1,4tr VNĐ & Không có hình ảnh / 1,2--11tr VNĐ \\
+\hline
+\end{tabular}
+\caption{Bảng đối chiếu định lượng kết quả 50 lần đo của HealthGuard AI so với phương pháp Baseline (Single-frame Threshold) và giải pháp đối thủ.}
+\label{tab:res_baseline_cmp}
+\end{table}
+
+Bên cạnh các phép thử kiểm chứng riêng lẻ, cơ sở dữ liệu \texttt{health\_guard.db} của nhóm hiện đã ghi nhận tổng cộng 281 bản ghi sự kiện qua nhiều đợt thử nghiệm thực tế (trong đó phần lớn là các phiên kiểm thử té ngã và bất động mức \texttt{medium}, \texttt{high}, \texttt{critical}), chứng tỏ khả năng lưu log dài hạn và kết nối ổn định của SQLite.
+
+\subsection{Nhận xét và đánh giá kết quả}
+
+\subsubsection{Đánh giá hiệu năng mô hình và xử lý ảnh}
+Qua Bảng~\ref{tab:res_perf} và Hình~\ref{fig:bench_chart}, lựa chọn \textbf{MediaPipe Pose Full} hoàn toàn hợp lý: độ trễ chỉ nhỉnh hơn bản Lite khoảng 4,6 ms trong suy luận thuần nhưng giữ khung xương rất ổn định ở nhiều độ phân giải ($320\times 240$ tới $1280\times 720$). Khi ánh sáng giảm còn 35\% (độ xám 37,1), mô hình vẫn nhận diện được người nằm với độ tin cậy 0,864; tuy nhiên nếu tắt hết đèn (còn 15\% sáng, độ xám 15,6), mô hình không còn nhìn thấy biên người để gắn khớp.
+
+\subsubsection{Đánh giá khả năng phát hiện té ngã và bất động}
+Toàn bộ 4 tình huống trong Bảng~\ref{tab:res_fall} và 6 phép thử trong Bảng~\ref{tab:res_immo} đều đạt yêu cầu đặt ra:
+\begin{itemize}
+    \item Ngã đột ngột ($v_{\text{peak}} = 1,82 L$/s) được xác nhận chính xác sau 3,0s nằm sàn với độ tin cậy 0,99.
+    \item Ngồi phịch nhanh xuống ghế hay tự đứng dậy sớm đều không gây báo động giả nhờ kiểm tra góc thân và thời gian hồi phục.
+    \item Bất động có dao động thở nhỏ ($\approx 0,01 L$) vẫn giữ vững mỏ neo để đếm đủ 4 nấc thời gian, còn khi cựa quậy rõ ($0,12 L > 0,08 L$) bộ đếm tự động reset sạch sẽ.
+    \item Sự kết hợp Post-Fall Escalation nâng cấp ngay cảnh báo \texttt{medium} (0,74) lên \texttt{high} (0,89) khi nạn nhân bất động sau té ngã.
+\end{itemize}
+
+\subsubsection{Đánh giá những hạn chế còn tồn tại}
+Nhóm em cũng ghi nhận thẳng thắn hai điểm hạn chế rút ra qua thử nghiệm:
+\begin{enumerate}
+    \item Khi thử trên video hoạt hình dạng người que vẽ nét đơn giản (dựng bằng các nét vẽ vector phẳng không có kết cấu bề mặt cơ thể), MediaPipe Pose không nhận diện được (0\% detected) do mô hình được huấn luyện cho ảnh người thật, vì vậy mọi thử nghiệm bắt buộc phải thực hiện bằng người thật hoặc ảnh/video quay thực tế.
+    \item Với camera thường không có đèn LED hồng ngoại, việc giám sát ban đêm khi tắt hoàn toàn đèn phòng ($< 15\%$ ánh sáng) chưa hoạt động được -- điều này chỉ khắc phục triệt để khi ghép với Camera IP RTSP có chế độ nhìn đêm hồng ngoại (Night Vision).
+\end{enumerate}
+
+\newpage
+
+% ============================================================================
+% PHAN 6. THUC NGHIEM
+% ============================================================================
+\section{Thực nghiệm}
+
+Sau quá trình hiệu chỉnh ngưỡng và kiểm thử từng khối, nhóm em đã chạy thực nghiệm trực tiếp toàn bộ hệ thống HealthGuard AI trên laptop kết hợp webcam thật trong điều kiện phòng học và phòng sinh hoạt cùng sự tham gia đóng vai trực tiếp của các thành viên trong nhóm. Các trạng thái hiển thị thực tế trên màn hình HUD (bao gồm khung xương 33 khớp, góc nghiêng cơ thể, mức độ rủi ro và FPS) được ghi lại trong Hình~\ref{fig:exp_normal} đến Hình~\ref{fig:exp_privacy}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{demo_normal.jpg}
+    \caption{Trạng thái bình thường (\texttt{UPRIGHT}, $88^\circ$, 29,8 FPS).}
+    \label{fig:exp_normal}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{demo_fall.jpg}
+    \caption{Phát hiện té ngã đột ngột (\texttt{FALL critical} 94\%, $23^\circ$).}
+    \label{fig:exp_fall}
+\end{subfigure}
+
+\vspace{0.4cm}
+
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{demo_immobility.jpg}
+    \caption{Phát hiện bất động trên sàn (\texttt{IMMOBILITY critical} 91\%, $16^\circ$).}
+    \label{fig:exp_immo}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{demo_privacy.jpg}
+    \caption{Chế độ riêng tư (\texttt{Privacy Mode}, ẩn nền ở 33,1 FPS).}
+    \label{fig:exp_privacy}
+\end{subfigure}
+\caption{Hình ảnh chạy thực nghiệm thực tế hệ thống HealthGuard AI qua các kịch bản giám sát.}
+\label{fig:exp_all}
+\end{figure}
+
+Quan sát các hình ảnh thực nghiệm cho thấy hệ thống bám khung xương khá ổn định ngay cả khi đối tượng mặc quần áo tối/sáng màu khác nhau hay đang nằm nghiêng sát sàn nhà. Khi ở góc ngồi làm việc gần webcam (Hình~\ref{fig:exp_normal}), cơ chế ước lượng bù cho phần hông bị khuất vẫn giữ chính xác nhãn \texttt{UPRIGHT} ($88^\circ$) và không hề xuất hiện báo động nhầm. Khi bật \texttt{Privacy Mode} (Hình~\ref{fig:exp_privacy}), toàn bộ bối cảnh phòng và danh tính cá nhân được che phủ bằng nền đen tuyệt đối, chỉ giữ lại bộ khung xương và chỉ số tư thế để người thân theo dõi an tâm hơn.
+
+\newpage
+
+% ============================================================================
+% PHAN 7. KET LUAN
+% ============================================================================
+\section{Kết luận}
+
+\subsection{Kết luận}
+
+Sau 11 tuần tập trung nghiên cứu, lập trình và thực nghiệm, nhóm chúng em đã hoàn thành phần mềm giám sát nguy cơ đột quỵ \textbf{HealthGuard AI} đáp ứng đầy đủ các chỉ tiêu chức năng và phi chức năng ban đầu. Thông qua đồ án này, những kiến thức và kỹ năng mà nhóm em thu nhận được chia thành 3 khía cạnh chính:
+
+\begin{itemize}
+    \item \textbf{Về mặt lý thuyết:} Nhóm nắm vững cách xây dựng bài toán thị giác máy tính ứng dụng vào y tế cộng đồng; hiểu rõ phương pháp chuẩn hóa tọa độ theo chiều dài khung xương $L$ để khử ảnh hưởng khoảng cách camera; biết cách kết hợp máy trạng thái hữu hạn (FSM) với thuật toán neo điểm mốc (anchor) và phân tích ngữ cảnh đồ vật nhằm giảm thiểu báo động giả.
+    \item \textbf{Về mặt thực hành:} Nhóm làm chủ được quy trình tích hợp nhiều mô hình học sâu nhẹ (\texttt{MediaPipe Pose Full}, \texttt{EfficientDet-Lite0}) trên cùng một ứng dụng Python đa luồng; xây dựng thành thạo máy chủ Web Flask stream video MJPEG qua LAN, đóng gói giao diện Desktop (\texttt{pywebview} / \texttt{CustomTkinter}), thao tác CSDL SQLite3 và tích hợp gửi cảnh báo mạng qua Ntfy.sh và SMTP.
+    \item \textbf{Về kỹ năng mềm:} Các thành viên rèn luyện được thói quen làm việc nhóm bài bản từ khâu khảo sát thị trường, lập bảng tiến độ hằng tuần, cùng nhau tổ chức thử nghiệm đóng vai các tình huống té ngã trong phòng lab, và nâng cao khả năng trình bày báo cáo kỹ thuật mạch lạc. Nhóm tự đánh giá mức độ hoàn thành của sản phẩm đạt khoảng \textbf{90\%} so với mục tiêu đặt ra ban đầu.
+\end{itemize}
+
+\subsection{Hướng phát triển trong tương lai}
+
+Để HealthGuard AI có thể tiến xa hơn từ một sản phẩm đồ án môn học thành thiết bị hỗ trợ y tế phổ cập thực thụ trong các gia đình và viện dưỡng lão, nhóm em đề xuất một số hướng nâng cấp tiếp theo:
+
+\begin{itemize}
+    \item \textbf{Kết hợp Camera IP hồng ngoại chuyên dụng cho ban đêm:} Giải quyết dứt điểm nhược điểm mất dấu người khi tắt toàn bộ đèn phòng ngủ về đêm ($< 15\%$ độ sáng).
+    \item \textbf{Hoàn thiện tự động nhắn tin kèm định vị cơ sở y tế gần nhất:} Mở rộng từ các biến địa chỉ và bán kính bệnh viện (\texttt{AUTO\_FIND\_FACILITIES} trong \texttt{config.py}) để gửi kèm liên kết bản đồ cấp cứu gần nhất và tích hợp thêm kênh Telegram Bot song song với Ntfy/Email.
+    \item \textbf{Đưa phần mềm chạy trên máy tính nhúng tiết kiệm điện:} Chuyển đổi và tối ưu suy luận TFLite để chạy 24/24 trên Raspberry Pi 5 hoặc NVIDIA Jetson Orin Nano thay vì phải bật laptop cả ngày.
+    \item \textbf{Hỗ trợ theo dõi đồng thời nhiều người trong phòng (\texttt{MAX\_POSES > 1}):} Bổ sung thuật toán gán ID từng người theo thời gian (Multi-Person Tracking) để phát hiện chính xác ai bị té ngã khi trong phòng khách có 2--3 người cùng xuất hiện trong khung hình.
+\end{itemize}
+
+\end{document}

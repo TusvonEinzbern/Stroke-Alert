@@ -10,8 +10,8 @@ oShellLink.IconLocation = "D:\ASD\static\icon.ico"
 oShellLink.WorkingDirectory = "D:\ASD"
 oShellLink.Save
 
-' 2. Giữ nguyên shortcut Người Bất An
-Set oShellLink2 = WshShell.CreateShortcut(strDesktop & "\Du An Nguoi Bat An.lnk")
+' 2. Shortcut Web Dashboard
+Set oShellLink2 = WshShell.CreateShortcut(strDesktop & "\HealthGuard AI Dashboard.lnk")
 oShellLink2.TargetPath = "wscript.exe"
 oShellLink2.Arguments = """D:\ASD\launch_app.vbs"""
 oShellLink2.WindowStyle = 1

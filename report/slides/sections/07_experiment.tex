@@ -1,0 +1,64 @@
+% ============================================================================
+% 07_experiment.tex — Phần VII: Thực nghiệm thực tế
+% ============================================================================
+
+\begin{frame}{Phần VII: Thực nghiệm thực tế}
+  \sectiondivider{VII}{Thực nghiệm thực tế}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Chạy thực nghiệm toàn hệ thống trên laptop + webcam thật với thành viên đóng vai trực tiếp.
+      \item Kiểm chứng hiển thị HUD thời gian thực: 33 khớp, góc nghiêng $\theta$, mức rủi ro và FPS.
+      \item Kiểm chứng trực tiếp \textbf{4 kịch bản điển hình} và \textbf{Privacy Mode}.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{VII.1. Hình ảnh chạy thực nghiệm 4 trạng thái hệ thống (HUD)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{hustcard}{1. Bình thường (\texttt{UPRIGHT}, $88^\circ$, 29,8 FPS)}
+        \centering
+        \includegraphics[width=0.92\linewidth,height=1.88cm,keepaspectratio]{demo_normal.jpg}
+      \end{hustcard}
+      \vspace*{0.06cm}
+      \begin{hustcard}{3. Bất động sàn (\texttt{IMMOBILITY} 91\%, $16^\circ$)}
+        \centering
+        \includegraphics[width=0.92\linewidth,height=1.88cm,keepaspectratio]{demo_immobility.jpg}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{hustcard}{2. Té ngã đột ngột (\texttt{FALL critical} 94\%, $23^\circ$)}
+        \centering
+        \includegraphics[width=0.92\linewidth,height=1.88cm,keepaspectratio]{demo_fall.jpg}
+      \end{hustcard}
+      \vspace*{0.06cm}
+      \begin{hustcard}{4. Chế độ riêng tư (\texttt{Privacy Mode}, 33,1 FPS)}
+        \centering
+        \includegraphics[width=0.92\linewidth,height=1.88cm,keepaspectratio]{demo_privacy.jpg}
+      \end{hustcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{VII.2. Phân tích kết quả quan sát thực nghiệm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{hustcard}{Ưu điểm ghi nhận qua thực nghiệm}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Bám khớp ổn định:} Nhận diện chính xác 33 khớp ngay cả khi mặc quần áo tối/sáng màu khác nhau hoặc nằm nghiêng sát sàn.
+          \item \textbf{Chịu che khuất khi ngồi:} Khi ngồi gần webcam (Hình 1), cơ chế bù phần hông khuất vẫn giữ đúng nhãn \texttt{UPRIGHT} ($88^\circ$), không báo giả.
+          \item \textbf{Bảo vệ riêng tư tuyệt đối:} \texttt{Privacy Mode} đạt \textbf{33,1 FPS}, che nền đen hoàn toàn, chỉ truyền khung xương và chỉ số rủi ro.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{warncard}{Hạn chế thực tế ghi nhận thẳng thắn}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Không nhận diện nhân vật hoạt hình / người que:} MediaPipe Pose huấn luyện trên ảnh người thật (0\% với nét vẽ vector phẳng) $\rightarrow$ mọi kiểm thử phải dùng người thật / video thực tế.
+          \item \textbf{Môi trường tối hoàn toàn ($< 15\%$ sáng):} Webcam thường không có LED hồng ngoại sẽ mất biên người; cần ghép Camera IP RTSP có Night Vision khi triển khai ban đêm.
+        \end{itemize}
+      \end{warncard}
+    \end{column}
+  \end{columns}
+\end{frame}

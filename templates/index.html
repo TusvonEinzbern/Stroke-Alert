@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HealthGuard AI - Dự án Nhập Môn của Người Bất An</title>
+    <title>HealthGuard AI - Hệ Thống Phát Hiện Sớm Nguy Cơ Đột Quỵ</title>
     <link rel="icon" type="image/x-icon" href="/static/icon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -443,7 +443,7 @@
     <!-- ============ SPLASH ============ -->
     <div id="splash-screen">
         <img src="/static/icon.png?v=999" alt="HealthGuard">
-        <h1>Dự Án Nhập Môn<span>của Người Bất An</span></h1>
+        <h1>HealthGuard AI<span>Hệ Thống Phát Hiện Sớm Nguy Cơ Đột Quỵ</span></h1>
         <div class="loader"></div>
         <p class="muted" style="font-size:12px">Đang khởi động AI bảo vệ y tế...</p>
     </div>
@@ -635,7 +635,7 @@
                                 <div class="card-body channels">
                                     <div class="channel"><span class="ic"><i class="fa-solid fa-mobile-screen"></i></span><div style="min-width:0"><div class="name">Ntfy (Điện thoại)</div><div class="sub" id="text-ntfy-status">Chưa cấu hình</div></div><span class="chip" id="badge-ntfy-status">TẮT</span></div>
                                     <div class="channel"><span class="ic"><i class="fa-solid fa-envelope"></i></span><div style="min-width:0"><div class="name">Email</div><div class="sub" id="text-email-status">Chưa cấu hình</div></div><span class="chip" id="badge-email-status">TẮT</span></div>
-                                    <div class="channel"><span class="ic"><i class="fa-solid fa-volume-high"></i></span><div><div class="name">Còi hú trên máy</div><div class="sub">Phát tại trình duyệt &amp; PC</div></div><span class="chip ok">BẬT</span></div>
+                                    <div class="channel"><span class="ic"><i class="fa-solid fa-volume-high"></i></span><div style="min-width:0"><div class="name">Còi hú trên máy</div><div class="sub" id="text-sound-status">Phát tại trình duyệt &amp; PC</div></div><span class="chip ok" id="badge-sound-status">BẬT</span></div>
                                 </div>
                             </div>
                         </div>
@@ -787,6 +787,15 @@
                         <div class="hint" style="margin-top:4px">Cài app Ntfy (iOS / Android) rồi quét mã để nhận chuông báo động kể cả khi khóa máy.</div>
                     </div>
                 </div>
+
+                <div class="section-title" style="margin-top:6px"><i class="fa-solid fa-volume-high"></i> Âm thanh cảnh báo</div>
+                <div class="setting-row">
+                    <div>
+                        <h4>Còi hú trên trình duyệt</h4>
+                        <p class="hint">Phát còi cảnh báo khi có sự cố nguy hiểm / khẩn cấp</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="set-sound" checked><span></span></label>
+                </div>
             </div>
 
             <!-- PANE: AI -->
@@ -832,8 +841,6 @@
             <button id="btn-save-settings" class="btn btn-primary btn-lg" style="flex:1"><i class="fa-solid fa-floppy-disk"></i> Lưu &amp; áp dụng</button>
         </div>
     </aside>
-
-    <video id="hidden-pip-video" muted autoplay playsinline style="position:fixed;top:-9999px;width:10px;height:10px"></video>
 
     <script>
     (() => {
@@ -1005,7 +1012,9 @@
             $('set-emergency-phone').value = d.emergency_phone || '';
             $('set-receiver-email').value = d.receiver_email || '';
             $('set-smtp-user').value = d.smtp_user || '';
-            $('set-smtp-pass').value = d.smtp_pass || '';
+            $('set-smtp-pass').value = '';
+            $('set-smtp-pass').placeholder = d.smtp_pass_set ? 'Đã lưu mật khẩu (để trống nếu giữ nguyên)' : 'xxxx xxxx xxxx xxxx';
+            $('set-sound').checked = d.sound_enabled !== false;
             updatePrivacyUI(d.privacy_mode === true);
             updateDemoUI(d.demo_mode === true);
             setQr(d.ntfy_topic || '');
@@ -1026,16 +1035,28 @@
             else sos.classList.add('hidden');
 
             setChannel('ntfy', !!d.ntfy_topic, d.ntfy_topic ? 'ntfy.sh/' + d.ntfy_topic : 'Chưa cấu hình');
-            setChannel('email', !!email, email || 'Chưa cấu hình');
+            const smtpReady = !!(d.smtp_user && d.smtp_pass_set);
+            if (email && smtpReady) {
+                setChannel('email', true, email);
+            } else if (email) {
+                setChannel('email', false, email + ' (thiếu SMTP)', 'Thiếu SMTP', 'warn');
+            } else {
+                setChannel('email', false, 'Chưa cấu hình');
+            }
+            const soundOn = d.sound_enabled !== false;
+            setChannel('sound', soundOn, soundOn ? 'Phát tại trình duyệt & PC' : 'Đã tắt còi hú');
 
             safeZones = Array.isArray(d.safe_zones) ? d.safe_zones : [];
             drawAllZones();
         }
-        function setChannel(key, on, sub) {
+        function setChannel(key, on, sub, labelOverride, chipTone) {
             setText($('text-' + key + '-status'), sub);
             const b = $('badge-' + key + '-status');
-            b.className = 'chip ' + (on ? 'ok' : '');
-            setText(b, on ? 'BẬT' : 'TẮT');
+            if (b) {
+                const cls = chipTone || (on ? 'ok' : '');
+                b.className = 'chip ' + cls;
+                setText(b, labelOverride || (on ? 'BẬT' : 'TẮT'));
+            }
         }
         async function loadSettings() {
             try { settings = await api('/api/settings'); applySettings(settings); } catch { /* offline */ }
@@ -1048,14 +1069,16 @@
                 ntfy_topic: $('set-ntfy').value.trim(),
                 camera_source: $('set-camera-src').value.trim(),
                 privacy_mode: setPrivacyCb.checked,
+                sound_enabled: $('set-sound').checked,
                 patient_name: $('set-patient-name').value.trim(),
                 patient_age: $('set-patient-age').value.trim(),
                 emergency_phone: $('set-emergency-phone').value.trim(),
                 receiver_email: $('set-receiver-email').value.trim(),
                 smtp_user: $('set-smtp-user').value.trim(),
-                smtp_pass: $('set-smtp-pass').value,
                 safe_zones: safeZones,
             };
+            const smtpPass = $('set-smtp-pass').value;
+            if (smtpPass) payload.smtp_pass = smtpPass;
             // Chỉ gửi demo_mode khi thực sự thay đổi (tránh reset báo động không cần thiết)
             if (setDemoCb.checked !== (settings.demo_mode === true)) payload.demo_mode = setDemoCb.checked;
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
@@ -1212,6 +1235,9 @@
             o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
         }
         function toggleWebSiren(play) {
+            if (play && settings.sound_enabled === false) {
+                play = false;
+            }
             if (play && !sirenInterval) { let hi = true; sirenInterval = setInterval(() => { tone(hi ? 800 : 600, 0.4); hi = !hi; }, 400); }
             else if (!play && sirenInterval) { clearInterval(sirenInterval); sirenInterval = null; }
         }
@@ -1278,12 +1304,17 @@
 
             const level = d.current_risk_level || 'normal';
             renderRisk(level);
-            if (level === 'critical' && !isCritical) {
+            const isAlertLevel = (level === 'critical' || level === 'high');
+            if (isAlertLevel && !isCritical) {
                 isCritical = true;
                 $('siren-overlay').classList.add('active');
                 $('btn-resolve').classList.remove('hidden');
                 toggleWebSiren(true);
-            } else if (level !== 'critical' && isCritical) resolveAlert();
+            } else if (!isAlertLevel && isCritical) {
+                resolveAlert();
+            } else if (isAlertLevel) {
+                toggleWebSiren(settings.sound_enabled !== false);
+            }
         }
 
         const EVENT_META = {
@@ -1354,9 +1385,6 @@
             refresh().finally(() => setTimeout(loop, document.hidden ? 4000 : 1500));
         })();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-
-        // Heartbeat giữ backend hoạt động
-        setInterval(() => fetch('/api/heartbeat', { method: 'POST' }).catch(() => { }), 2000);
 
         /* ---------- Blackbox ---------- */
         function updateBbBadges(n) {

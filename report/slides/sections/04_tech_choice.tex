@@ -1,0 +1,126 @@
+% ============================================================================
+% 04_tech_choice.tex — Phần IV: Lựa chọn phương án kỹ thuật
+% ============================================================================
+
+\begin{frame}{Phần IV: Lựa chọn phương án kỹ thuật}
+  \sectiondivider{IV}{Phương án kỹ thuật}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Xây dựng \textbf{sơ đồ khối tổng quan} (tách biệt đường nguồn và đường dữ liệu).
+      \item So sánh và chấm điểm theo các tiêu chí thực tế (độ chính xác, tốc độ, chi phí, dễ tích hợp).
+      \item Đánh giá khách quan cho \textbf{6 quyết định kỹ thuật} cốt lõi.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{IV.1. Sơ đồ khối tổng quan hệ thống HealthGuard AI}
+  \vspace*{0.10cm}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.45cm and 0.65cm,
+    blk/.style={rectangle, rounded corners=4pt, draw=DataBlue, fill=BlueBg, text=HustDarkText, font=\scriptsize\bfseries, minimum width=2.85cm, minimum height=0.88cm, align=center},
+    pwr/.style={rectangle, rounded corners=4pt, draw=PowerRed, fill=HustLightRed, text=HustCrimson, font=\scriptsize\bfseries, minimum width=2.7cm, minimum height=0.78cm, align=center},
+    outb/.style={rectangle, rounded corners=4pt, draw=DataTeal, fill=TealBg, text=HustDarkText, font=\scriptsize\bfseries, minimum width=2.85cm, minimum height=0.78cm, align=center}
+  ]
+    % Power row
+    \node[pwr] (ac) {Nguồn AC 220V / Pin Laptop};
+    \node[pwr, right=1.3cm of ac] (dc) {Adapter 5V/12V \& Nguồn PC};
+
+    % Data pipeline row
+    \node[blk, below=0.85cm of ac] (cam) {Camera IP RTSP /\\Webcam USB};
+    \node[blk, right=0.8cm of cam] (pose) {Nhận diện khớp \& đồ vật\\(MediaPipe + EfficientDet)};
+    \node[blk, right=0.8cm of pose] (fsm) {Bộ phân tích rủi ro\\(Té ngã + Bất động)};
+
+    % Outputs
+    \node[outb, below left=0.85cm and -0.4cm of fsm] (db) {CSDL SQLite3\\(Lưu nhật ký)};
+    \node[outb, below=0.85cm of fsm] (ui) {Giao diện Web\\+ Màn hình HUD};
+    \node[outb, below right=0.85cm and -0.4cm of fsm] (ntf) {Thông báo Ntfy.sh\\+ Email Gmail};
+
+    % Power arrows (red dashed)
+    \draw[-{Stealth[length=2mm]}, dashed, thick, PowerRed] (ac) -- (dc);
+    \draw[-{Stealth[length=2mm]}, dashed, thick, PowerRed] (dc.south) |- ([yshift=0.32cm]cam.north) -- (cam.north);
+    \draw[-{Stealth[length=2mm]}, dashed, thick, PowerRed] (dc.south) -- (pose.north);
+    \draw[-{Stealth[length=2mm]}, dashed, thick, PowerRed] (dc.south) |- ([yshift=0.32cm]fsm.north) -- (fsm.north);
+
+    % Data arrows (blue solid)
+    \draw[-{Stealth[length=2mm]}, thick, DataBlue] (cam) -- node[above, font=\tiny]{Ảnh video} (pose);
+    \draw[-{Stealth[length=2mm]}, thick, DataBlue] (pose) -- node[above, font=\tiny]{33 khớp, Safe Zone} (fsm);
+    \draw[-{Stealth[length=2mm]}, thick, DataBlue] (fsm.south) |- ([yshift=0.30cm]db.north) -- (db.north);
+    \draw[-{Stealth[length=2mm]}, thick, DataBlue] (fsm.south) -- (ui.north);
+    \draw[-{Stealth[length=2mm]}, thick, DataBlue] (fsm.south) |- ([yshift=0.30cm]ntf.north) -- (ntf.north);
+
+    % Legend
+    \node[draw=HustBorderGray, fill=HustSoftGray, rounded corners=3pt, inner sep=4pt, font=\tiny, anchor=north west] at ([xshift=-0.1cm,yshift=-0.15cm]cam.south west |- db.south) {
+      \textcolor{PowerRed}{\textbf{- - - Đường cấp nguồn}} \quad\textbar\quad
+      \textcolor{DataBlue}{\textbf{--- Đường truyền dữ liệu / tín hiệu điều khiển}}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{IV.2. Chấm điểm lựa chọn mô hình AI (Thang điểm 10)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \begin{hustcard}{1. Mô hình ước lượng tư thế người}
+        \husttablesetup
+        \scriptsize
+        \begin{tabularx}{\textwidth}{|L|c|c|c|c|c|}
+          \hline
+          \rowcolor{HustSoftGray}\textbf{Phương án} & \textbf{Chính xác} & \textbf{Tốc độ} & \textbf{Ổn định} & \textbf{Tích hợp} & \textbf{Tổng} \\
+          \hline
+          MediaPipe Lite & 7,5 & 9,8 & 8,0 & 8,5 & 8,43 \\
+          \hline
+          \BestCell MediaPipe Pose Full & \BestCell 9,0 & \BestCell 8,8 & \BestCell 8,5 & \BestCell 9,0 & \BestCell 8,85 \\
+          \hline
+          MediaPipe Heavy & 9,5 & 4,5 & 8,5 & 9,0 & 7,73 \\
+          \hline
+          YOLOv8n-Pose & 8,5 & 6,5 & 7,5 & 7,5 & 7,55 \\
+          \hline
+        \end{tabularx}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{hustcard}{2. Mô hình nhận diện giường/sofa}
+        \husttablesetup
+        \scriptsize
+        \begin{tabularx}{\textwidth}{|L|c|}
+          \hline
+          \rowcolor{HustSoftGray}\textbf{Mô hình so sánh} & \textbf{Điểm tổng} \\
+          \hline
+          \BestCell EfficientDet-Lite0 (TFLite) & \BestCell 9,14 \\
+          \hline
+          SSD MobileNet v2 & 8,15 \\
+          \hline
+          YOLOv8s (PyTorch CPU) & 7,40 \\
+          \hline
+        \end{tabularx}
+      \end{hustcard}
+      \vspace*{0.12cm}
+      \begin{bluecard}{Lý do chọn bộ đôi AI này}
+        \scriptsize
+        Chạy mượt trên CPU laptop thông thường ở \textbf{21--33 FPS}, không cần card đồ họa rời; vừa bám đủ 33 khớp, vừa tự nhận diện giường/sofa để tránh báo nhầm khi ngủ.
+      \end{bluecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{IV.3. Tổng hợp 4 quyết định công nghệ hệ thống còn lại}
+  \vspace*{0.05cm}
+  \husttablesetup
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|L|L|c|L|}
+    \hline
+    \rowcolor{HustDarkRed}
+    \textcolor{white}{\textbf{Hạng mục}} &
+    \textcolor{white}{\textbf{Phương án được chọn}} &
+    \textcolor{white}{\textbf{Điểm}} &
+    \textcolor{white}{\textbf{Lý do lựa chọn}} \\
+    \hline
+    \textbf{3. Camera đầu vào} & \textbf{Camera IP RTSP + Webcam sẵn có} & \BestCell 8,24 & Tận dụng webcam sẵn có khi thử nghiệm (0 VNĐ), hỗ trợ Camera IP hồng ngoại khi lắp thực tế. \\
+    \hline
+    \textbf{4. Kênh cảnh báo} & \textbf{Ntfy.sh Push + Email Gmail SMTP} & \BestCell 9,46 & Miễn phí, cài đặt đơn giản, gửi ngay thông báo đẩy + ảnh/clip MP4 về điện thoại người thân. \\
+    \hline
+    \textbf{5. CSDL nhật ký} & \textbf{SQLite3 tích hợp sẵn} & \BestCell 9,26 & Gọn nhẹ trong 1 tệp duy nhất, không cần cài Server ngoài, lưu ổn định $>280$ bản ghi. \\
+    \hline
+    \textbf{6. Giao diện giám sát} & \textbf{Flask Web + Cửa sổ Desktop} & \BestCell 9,39 & Người thân xem trực tiếp qua trình duyệt LAN, đồng thời có màn hình HUD theo dõi tại chỗ. \\
+    \hline
+  \end{tabularx}
+\end{frame}

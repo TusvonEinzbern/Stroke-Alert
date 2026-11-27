@@ -1,0 +1,78 @@
+% ============================================================================
+% 00_frontmatter.tex — Trang bìa & Mục lục tổng quan (8 Phần theo mẫu Drive)
+% ============================================================================
+
+{
+\usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{bg_title.png}}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    % University & School Header + Logo
+    \node[anchor=north west] at ([xshift=0.80cm,yshift=-0.52cm]current page.north west)
+      {\includegraphics[height=1.05cm]{logo_hust.jpg}};
+    \node[anchor=north west, text=HustDarkText, font=\bfseries\fontsize{10.5}{12.5}\selectfont]
+      at ([xshift=1.75cm,yshift=-0.62cm]current page.north west)
+      {ĐẠI HỌC BÁCH KHOA HÀ NỘI \textbar{} TRƯỜNG ĐIỆN -- ĐIỆN TỬ};
+    \node[anchor=north west, text=HustCrimson, font=\bfseries\fontsize{9.2}{11.2}\selectfont]
+      at ([xshift=1.75cm,yshift=-1.12cm]current page.north west)
+      {ĐỒ ÁN MÔN HỌC: NHẬP MÔN KĨ THUẬT ĐIỆN TỬ -- VIỄN THÔNG};
+
+    % Main Title Block
+    \node[anchor=west, text=HustCrimson, font=\bfseries\fontsize{18.5}{22.5}\selectfont, text width=11.8cm, align=left]
+      at ([xshift=0.85cm,yshift=1.20cm]current page.west)
+      {HỆ THỐNG PHÁT HIỆN SỚM NGUY CƠ ĐỘT QUỴ QUA CAMERA};
+
+    \node[anchor=west, text=HustDarkText, font=\bfseries\fontsize{12}{15}\selectfont, text width=11.5cm, align=left]
+      at ([xshift=0.85cm,yshift=0.12cm]current page.west)
+      {Stroke Risk Detection System --- \textcolor{HustDarkRed}{HealthGuard AI}};
+
+    % Accent Rule
+    \draw[HustAmber, line width=2.4pt]
+      ([xshift=0.85cm,yshift=-0.30cm]current page.west) -- ([xshift=5.6cm,yshift=-0.30cm]current page.west);
+
+    % Team & Supervisor Card
+    \node[anchor=north west, fill=HustSoftGray, draw=HustBorderGray, rounded corners=6pt, inner sep=7pt, text width=11.3cm, align=left]
+      at ([xshift=0.85cm,yshift=-0.54cm]current page.west) {%
+        {\fontsize{8.5}{11.2}\selectfont
+        \textbf{\textcolor{HustDarkRed}{Nhóm thực hiện: 404 NOT FOUND (Nhóm 6)}} \hfill \textbf{Lớp: ET LUH 01 K71} \;(\texttt{ET2000Q -- 171521})\\[3pt]
+        \textbullet\ \textbf{Nguyễn Thanh Tú} (202614086) \quad\textbar\quad \textbullet\ \textbf{Vũ Minh Khôi} (202613589)\\
+        \textbullet\ \textbf{Nguyễn Đức Anh} (202619694) \quad\textbar\quad \textbullet\ \textbf{Lê Hoàng Việt} (202617305)\\
+        \textbullet\ \textbf{Phạm Trọng Đức} (202612897)\\[3pt]
+        \textbf{\textcolor{HustDarkRed}{Giảng viên hướng dẫn:}} \textbf{TS. Đào Trung Kiên} \hfill \textit{Hà Nội, 10/2026}%
+        }%
+      };
+  \end{tikzpicture}
+\end{frame}
+}
+
+\begin{frame}{Nội dung trình bày}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{hustcard}[equal height group=agenda]{Phần I -- IV: Phân tích \& Thiết kế}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item[\textbf{I.}] \textbf{Giới thiệu ý tưởng:} Bài toán 4W+1H, khảo sát 72 lượt phản hồi, so sánh đối thủ thị trường.
+          \item[\textbf{II.}] \textbf{Phân tích chức năng:} Đầu vào/Đầu ra, luồng xử lý chính, cây phân rã 3 nhánh.
+          \item[\textbf{III.}] \textbf{Lập kế hoạch:} Kế hoạch SMART 11 tuần (01/09--16/11/2026) \& phân công.
+          \item[\textbf{IV.}] \textbf{Lựa chọn phương án kỹ thuật:} Sơ đồ khối \& bảng chấm điểm chọn công nghệ.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{hustcard}[equal height group=agenda]{Phần V -- VIII: Triển khai \& Đánh giá}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item[\textbf{V.}] \textbf{Thiết kế hệ thống \& phần mềm:} Kết nối, \texttt{config.py}, quy trình 4 bước, Safe Zone, Privacy Mode.
+          \item[\textbf{VI.}] \textbf{Thử nghiệm:} Kịch bản đo, hiệu năng FPS/ánh sáng, 50 phép đo định lượng vs Baseline.
+          \item[\textbf{VII.}] \textbf{Thực nghiệm:} Kết quả chạy thực tế 4 trạng thái trên màn hình HUD.
+          \item[\textbf{VIII.}] \textbf{Kết luận \& Hướng phát triển:} Tổng kết, hạn chế, lộ trình Edge AI.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+  \end{columns}
+
+  \vspace*{0.12cm}
+  \begin{bluecard}{Mục tiêu cốt lõi của HealthGuard AI}
+    \scriptsize
+    Giám sát nguy cơ té ngã \& bất động sau đột quỵ \textbf{không tiếp xúc} qua camera sẵn có (Webcam/IP RTSP), xử lý thời gian thực ($\ge 20$ FPS), lọc báo động giả thông minh (Safe Zone, cử chỉ hủy) và cảnh báo đa kênh tức thời.
+  \end{bluecard}
+\end{frame}

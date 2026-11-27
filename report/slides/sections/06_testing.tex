@@ -1,0 +1,84 @@
+% ============================================================================
+% 06_testing.tex — Phần VI: Thử nghiệm & Đánh giá định lượng
+% ============================================================================
+
+\begin{frame}{Phần VI: Thử nghiệm và kiểm định định lượng}
+  \sectiondivider{VI}{Thử nghiệm hệ thống}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Bộ kịch bản tự động \texttt{scripts/run\_experiments.py} xuất ra bảng Excel chuẩn.
+      \item Đo hiệu năng FPS/độ trễ theo độ phân giải và mức sáng môi trường.
+      \item \textbf{50 phép đo định lượng} (5 trường hợp $\times$ 10 lần) đối chiếu trực tiếp với Baseline Single-frame Threshold.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{VI.1. Hiệu năng xử lý theo mô hình, độ phân giải \& ánh sáng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{hustcard}{So sánh 3 biến thể MediaPipe Pose (CPU Laptop)}
+        \husttablesetup
+        \scriptsize
+        \begin{tabularx}{\textwidth}{|L|c|c|c|}
+          \hline
+          \rowcolor{HustSoftGray}\textbf{Mô hình} & \textbf{FPS TB} & \textbf{Độ trễ} & \textbf{Độ tin cậy} \\
+          \hline
+          MediaPipe Lite & $\sim 33$ FPS & $\sim 30$ ms & Trung bình khi nghiêng \\
+          \hline
+          \BestCell MediaPipe Pose Full & \BestCell 21,0--33,1 FPS & \BestCell +4,6 ms vs Lite & \BestCell 0,85--0,99 (Ổn định) \\
+          \hline
+          MediaPipe Heavy & $< 15$ FPS & $> 65$ ms & Cao nhưng giật hình \\
+          \hline
+        \end{tabularx}
+      \end{hustcard}
+      \vspace*{0.12cm}
+      \begin{bluecard}{Khả năng chịu thiếu sáng}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Ánh sáng \textbf{100\%}: Nhận diện ổn định (tin cậy $\ge 0,90$).
+          \item Ánh sáng \textbf{35\%} (độ xám 37,1): Vẫn bám người nằm ở \textbf{0,864}.
+          \item Tắt hết đèn \textbf{15\%} (độ xám 15,6): Mất dấu nếu không có đèn hồng ngoại IR.
+        \end{itemize}
+      \end{bluecard}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{hustcard}{Công cụ \& Dữ liệu kiểm chứng}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \textbf{Script tái lập:} \texttt{scripts/run\_experiments.py}
+          \item \textbf{Bảng kiểm thử:} \texttt{Bang\_kiem\_tra\_test\_thu\_HealthGuard.xlsx} (theo mẫu Excel Drive).
+          \item \textbf{CSDL thực tế:} \texttt{health\_guard.db} đã ghi nhận \textbf{281} bản ghi sự kiện qua nhiều đợt thử nghiệm.
+          \item \textbf{Đo đa độ phân giải:} Hoạt động ổn định từ $320\times 240$ đến $1280\times 720$.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{VI.2. Đối chiếu 50 phép đo định lượng vs Baseline}
+  \husttablesetup
+  \renewcommand{\arraystretch}{1.02}%
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|p{4.3cm}|p{2.3cm}|p{2.1cm}|p{1.6cm}|L|}
+    \hline
+    \rowcolor{HustDarkRed}
+    \textcolor{white}{\textbf{Kịch bản đo (5 trường hợp $\times$ 10 lần = 50 phép đo)}} &
+    \textcolor{white}{\textbf{HealthGuard AI}} &
+    \textcolor{white}{\textbf{Baseline (1-frame)}} &
+    \textcolor{white}{\textbf{Motion-Only}} &
+    \textcolor{white}{\textbf{Ghi chú kiểm chứng}} \\
+    \hline
+    \textbf{TH1:} Ngã gục đột ngột nằm sàn $\ge 3,0$s & \textbf{100\%} (10/10) & 100\% (10/10) & 0\% & Xác nhận sau 3,0s, tin cậy 85\% \\
+    \hline
+    \textbf{TH2:} Ngồi phịch nhanh / cúi nhặt (lưng $72$--$78^\circ$) & \textbf{0\% báo giả} (10/10) & 100\% báo giả & 80\% báo giả & Chặn nhờ kiểm tra góc nằm $< 48^\circ$ \\
+    \hline
+    \textbf{TH3:} Trượt ngã nhẹ, tự đứng dậy $< 3,0$s & \textbf{0\% báo giả} (10/10) & 100\% báo giả & Không lọc & Lọc hồi phục trong $0,9$--$2,0$s \\
+    \hline
+    \textbf{TH4:} Nằm bất động sàn (3s -- 20s) & \textbf{100\%} (10/10) & 100\% tức thời & 0\% & Lên đủ 4 bậc tới \texttt{critical} (0,95) \\
+    \hline
+    \textbf{TH5:} Nằm ngủ trong \texttt{Safe Zone} giường & \textbf{0\% báo giả} (10/10) & 100\% báo giả & 0\% & \texttt{SUPPRESSED} không làm phiền \\
+    \hline
+    \rowcolor{HustLightRed}
+    \textbf{Tổng hợp độ chính xác (50 phép đo)} & \textbf{100,0\% (50/50)} & \textbf{40,0\% (20/50)} & \textbf{20,0\%} & \textbf{21,0--33,1 FPS / 0 VNĐ phần cứng} \\
+    \hline
+  \end{tabularx}
+\end{frame}

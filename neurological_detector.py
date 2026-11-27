@@ -25,27 +25,32 @@ class NeurologicalDetector:
         self.history: Dict[str, deque] = {k: deque(maxlen=180) for k in self.PARTS}
         self.torso_history: deque = deque(maxlen=180)
         self.window_size = getattr(config, 'SEIZURE_WINDOW_SECONDS', 3.0)
-        self.seizure_active_since = 0.0
-        self.tia_active_since = 0.0
-        self.last_seizure_emit = 0.0
-        self.last_tia_emit = 0.0
+        self.seizure_active_since: Optional[float] = None
+        self.tia_active_since: Optional[float] = None
+        self.last_seizure_emit: Optional[float] = None
+        self.last_tia_emit: Optional[float] = None
 
     def reset(self):
         for k in self.history:
             self.history[k].clear()
         self.torso_history.clear()
-        self.seizure_active_since = 0.0
-        self.tia_active_since = 0.0
-        self.last_seizure_emit = 0.0
-        self.last_tia_emit = 0.0
+        self.seizure_active_since = None
+        self.tia_active_since = None
+        self.last_seizure_emit = None
+        self.last_tia_emit = None
 
-    def update(self, pose_data: PoseData, frame: np.ndarray = None) -> Optional[DetectionEvent]:
+    def update(self, pose_data: PoseData, frame: np.ndarray = None, timestamp: Optional[float] = None) -> Optional[DetectionEvent]:
         if not pose_data or not pose_data.is_detected:
-            self.seizure_active_since = 0.0
-            self.tia_active_since = 0.0
+            self.seizure_active_since = None
+            self.tia_active_since = None
             return None
 
-        now = pose_data.timestamp if pose_data.timestamp > 0 else time.time()
+        if timestamp is not None:
+            now = float(timestamp)
+        elif pose_data.timestamp is not None:
+            now = float(pose_data.timestamp)
+        else:
+            now = time.time()
         vis_th = getattr(config, 'MIN_LANDMARK_VISIBILITY', 0.5)
         L = max(pose_data.body_length, 0.15)
 
@@ -71,8 +76,8 @@ class NeurologicalDetector:
             ty = [item[2] for item in self.torso_history]
             torso_shift_L = math.hypot(max(tx) - min(tx), max(ty) - min(ty)) / L
             if torso_shift_L > getattr(config, 'SEIZURE_MAX_TORSO_SHIFT', 0.25):
-                self.seizure_active_since = 0.0
-                self.tia_active_since = 0.0
+                self.seizure_active_since = None
+                self.tia_active_since = None
                 return None
 
         is_lying = (pose_data.posture == "lying") or (
@@ -134,16 +139,19 @@ class NeurologicalDetector:
         seizure_cond = (is_lying or not require_low) and (oscillating_parts >= getattr(config, 'SEIZURE_MIN_BODY_PARTS', 2))
 
         if seizure_cond:
-            if self.seizure_active_since == 0.0:
+            if self.seizure_active_since is None:
                 self.seizure_active_since = now
             seizure_dur = now - self.seizure_active_since
             min_dur = getattr(config, 'SEIZURE_MIN_DURATION', 1.2)
             repeat_iv = getattr(config, 'SEIZURE_REPEAT_INTERVAL', 10.0)
 
-            if seizure_dur >= min_dur and (now - self.last_seizure_emit) >= min(3.0, repeat_iv):
+            if seizure_dur >= min_dur and (
+                self.last_seizure_emit is None or (now - self.last_seizure_emit) >= min(3.0, repeat_iv)
+            ):
                 self.last_seizure_emit = now
                 base_conf = min(0.95, max_reversals / max(1.0, min_reversals * 1.4))
-                extra_boost = (oscillating_parts - config.SEIZURE_MIN_BODY_PARTS) * 0.08
+                min_parts = getattr(config, 'SEIZURE_MIN_BODY_PARTS', 2)
+                extra_boost = (oscillating_parts - min_parts) * 0.08
                 confidence = min(0.99, max(0.84 if demo else 0.75, base_conf + extra_boost))
 
                 return DetectionEvent(
@@ -154,14 +162,16 @@ class NeurologicalDetector:
                     description=f"Phát hiện co giật toàn thân ({oscillating_parts} bộ phận dao động mạnh, {max_reversals} lần đảo chiều)."
                 )
         else:
-            self.seizure_active_since = 0.0
+            self.seizure_active_since = None
 
         # --- Đánh giá Logic 2: TIA / Rối loạn vận động (khi ĐỨNG / NGỒI) ---
         if not is_lying and wrist_tremors > 0:
-            if self.tia_active_since == 0.0:
+            if self.tia_active_since is None:
                 self.tia_active_since = now
             tia_req_dur = 0.4 if demo else 1.0
-            if (now - self.tia_active_since) >= tia_req_dur and (now - self.last_tia_emit) >= (3.0 if demo else 5.0):
+            if (now - self.tia_active_since) >= tia_req_dur and (
+                self.last_tia_emit is None or (now - self.last_tia_emit) >= (3.0 if demo else 5.0)
+            ):
                 self.last_tia_emit = now
                 return DetectionEvent(
                     event_type='tia_ataxia',
@@ -171,7 +181,7 @@ class NeurologicalDetector:
                     description="Cảnh báo Tiền Đột Quỵ (TIA): Phát hiện cổ tay rung giật mất kiểm soát tại chỗ."
                 )
         else:
-            self.tia_active_since = 0.0
+            self.tia_active_since = None
 
         return None
 

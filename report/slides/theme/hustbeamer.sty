@@ -1,0 +1,184 @@
+% hustbeamer.sty — Custom HUST Crimson 16:9 Beamer Theme (ET2000 Smart Home)
+\ProvidesPackage{theme/hustbeamer}[2026/11/21 HUST Crimson Beamer Theme]
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{tcolorbox}
+\RequirePackage{pifont}
+\RequirePackage{colortbl}
+\tcbuselibrary{skins}
+
+% --- Exact HUST Crimson Palette (matched to Drive PPTX backgrounds) ---
+\definecolor{HustCrimson}{HTML}{C00000}
+\definecolor{HustDarkRed}{HTML}{C02034}
+\definecolor{HustAccentRed}{HTML}{ED4A4A}
+\definecolor{HustAmber}{HTML}{E59C0A}
+\definecolor{HustSoftGray}{HTML}{F7F7F9}
+\definecolor{HustLightRed}{HTML}{FDF2F2}
+\definecolor{HustBorderGray}{HTML}{D8DCE3}
+\definecolor{HustDarkText}{HTML}{1E2229}
+\definecolor{HustMutedText}{HTML}{525866}
+
+% --- Diagram & Status Semantic Colors ---
+\definecolor{PowerRed}{HTML}{C00000}
+\definecolor{PowerGnd}{HTML}{222222}
+\definecolor{DataBlue}{HTML}{0066CC}
+\definecolor{DataTeal}{HTML}{008080}
+\definecolor{WarnAmber}{HTML}{D97706}
+\definecolor{WarnBg}{HTML}{FFFBEB}
+\definecolor{BlueBg}{HTML}{EFF6FF}
+\definecolor{TealBg}{HTML}{F0FDFA}
+
+% --- Beamer Core Colors & Margins ---
+\setbeamercolor{normal text}{fg=HustDarkText,bg=white}
+\setbeamercolor{structure}{fg=HustCrimson}
+\setbeamercolor{frametitle}{fg=white,bg=HustDarkRed}
+\setbeamercolor{item}{fg=HustCrimson}
+\setbeamercolor{subitem}{fg=HustAccentRed}
+\setbeamercolor{block title}{fg=white,bg=HustDarkRed}
+\setbeamercolor{block body}{fg=HustDarkText,bg=HustLightRed}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textcolor{HustCrimson}{\scriptsize\raise0.15ex\hbox{$\bullet$}}}
+\setbeamertemplate{itemize subitem}{\textcolor{HustAccentRed}{\scriptsize--}}
+\setbeamertemplate{enumerate item}{\textcolor{HustCrimson}{\bfseries\insertenumlabel.}}
+
+% Safe horizontal margins (textwidth = 16.0 - 1.2 = 14.8 cm)
+\setbeamersize{text margin left=0.60cm, text margin right=0.60cm}
+
+% Default content background (overridden on [plain] title/closing frames)
+\usebackgroundtemplate{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{bg_content.png}%
+}
+
+% Empty headline; frametitle reserves exact top safe zone below crimson bar + amber rule
+\setbeamertemplate{headline}{}
+
+\RequirePackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \vbox to 0.92cm{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[
+        anchor=west,
+        text=white,
+        font=\bfseries\fontsize{12.5}{14.5}\selectfont,
+        text width=15.0cm,
+        align=left,
+        inner sep=0pt
+      ] at ([xshift=0.48cm,yshift=-0.415cm]current page.north west) {\insertframetitle};
+    \end{tikzpicture}%
+    \vfill%
+  }%
+}
+
+% Reserve bottom safe zone above HUST crest (y = 8.08..9.00 cm) & place right page number
+\setbeamertemplate{footline}{%
+  \nointerlineskip%
+  \vbox to 0.92cm{%
+    \vfill%
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[
+        anchor=south east,
+        text=HustCrimson,
+        font=\bfseries\fontsize{8.5}{10}\selectfont,
+        inner sep=0pt
+      ] at ([xshift=-0.42cm,yshift=0.14cm]current page.south east) {-\,\insertframenumber\,-};
+    \end{tikzpicture}%
+  }%
+}
+
+% --- Reusable Cards & Table Helpers ---
+\newtcolorbox{hustcard}[2][]{%
+  enhanced,
+  colback=HustSoftGray,
+  colframe=HustDarkRed,
+  colbacktitle=HustDarkRed,
+  coltitle=white,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  title={#2},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,
+  toptitle=2.2pt,bottomtitle=2.2pt,
+  before skip=0pt,after skip=0pt,
+  #1
+}
+
+\newtcolorbox{warncard}[2][]{%
+  enhanced,
+  colback=WarnBg,
+  colframe=WarnAmber,
+  colbacktitle=WarnAmber,
+  coltitle=white,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  title={#2},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,
+  toptitle=2.2pt,bottomtitle=2.2pt,
+  before skip=0pt,after skip=0pt,
+  #1
+}
+
+\newtcolorbox{bluecard}[2][]{%
+  enhanced,
+  colback=BlueBg,
+  colframe=DataBlue,
+  colbacktitle=DataBlue,
+  coltitle=white,
+  fonttitle=\bfseries\fontsize{8.8}{10.5}\selectfont,
+  title={#2},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,
+  toptitle=2.2pt,bottomtitle=2.2pt,
+  before skip=0pt,after skip=0pt,
+  #1
+}
+
+\newcommand{\PassMark}{\textcolor{DataTeal}{\ding{51}}}
+\newcommand{\FailMark}{\textcolor{HustCrimson}{\ding{55}}}
+\newcommand{\BestCell}{\cellcolor{HustLightRed}\bfseries}
+
+% Table spacing helper
+\newcommand{\husttablesetup}{%
+  \renewcommand{\arraystretch}{1.08}%
+  \setlength{\tabcolsep}{3.5pt}%
+}
+
+% Section Divider Layout (left crimson rounded card + right agenda card)
+\newcommand{\sectiondivider}[3]{%
+  \vspace*{0.12cm}%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{tikzpicture}
+        \node[
+          fill=HustDarkRed,
+          rounded corners=14pt,
+          minimum width=6.7cm,
+          minimum height=4.8cm,
+          inner sep=12pt,
+          text width=5.8cm,
+          align=left,
+          text=white
+        ] (card) {
+          {\fontsize{34}{38}\selectfont\bfseries #1}\par
+          \vspace{0.30cm}
+          {\color{HustAmber}\rule{2.6cm}{2.2pt}}\par
+          \vspace{0.30cm}
+          {\fontsize{16}{20}\selectfont\bfseries #2}
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \vspace*{0.08cm}
+      \begin{hustcard}{Nội dung trọng tâm}
+        \footnotesize
+        #3
+      \end{hustcard}
+    \end{column}
+  \end{columns}
+}

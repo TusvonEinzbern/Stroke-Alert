@@ -27,11 +27,16 @@ class SeizureDetector:
         for k in self.history.keys():
             self.history[k].clear()
 
-    def update(self, pose_data: PoseData, frame: np.ndarray = None) -> Optional[DetectionEvent]:
-        if not pose_data.is_detected:
+    def update(self, pose_data: PoseData, frame: np.ndarray = None, timestamp: Optional[float] = None) -> Optional[DetectionEvent]:
+        if not pose_data or not pose_data.is_detected:
             return None
-            
-        current_time = pose_data.timestamp
+
+        if timestamp is not None:
+            current_time = float(timestamp)
+        elif pose_data.timestamp is not None:
+            current_time = float(pose_data.timestamp)
+        else:
+            current_time = time.time()
         
         # Ngăn chặn báo động giả (False Positive) do đi lại:
         # Nếu đang đi lại/đứng thẳng -> không phân tích co giật

@@ -1,0 +1,79 @@
+% ============================================================================
+% 01_intro.tex — Phần I: Giới thiệu ý tưởng
+% ============================================================================
+
+\begin{frame}{Phần I: Giới thiệu ý tưởng}
+  \sectiondivider{I}{Giới thiệu ý tưởng}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Phân tích bài toán cấp cứu đột quỵ \& té ngã theo mô hình \textbf{4W+1H}.
+      \item Khảo sát thực tế \textbf{72 lượt phản hồi} qua Google Forms về nhu cầu và chi phí.
+      \item Đánh giá các sản phẩm thương mại hiện có và khoảng trống thị trường.
+      \item Đề xuất giải pháp \textbf{HealthGuard AI} không cần phần cứng đeo chuyên dụng.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{I.1. Xác định vấn đề theo mô hình 4W+1H}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{hustcard}{Bối cảnh \& Đối tượng sử dụng (Who -- Where -- When)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \textbf{Where (Ở đâu):} Phòng khách, hành lang, phòng ngủ người cao tuổi, viện dưỡng lão quy mô nhỏ.
+          \item \textbf{Who (Ai dùng):}
+            \begin{itemize}\scriptsize
+              \item Người cao tuổi sống một mình / có tiền sử tim mạch, huyết áp.
+              \item Con cái đi làm xa cần theo dõi từ xa; điều dưỡng trực ca đêm.
+            \end{itemize}
+          \item \textbf{When (Khi nào):} Giám sát 24/7 ban ngày, ban đêm và \texttt{Demo Mode} khi trình diễn.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{warncard}{Tính cấp thiết (Why -- What/How)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \textbf{Why:} Thời gian vàng cấp cứu đột quỵ rất ngắn; người già hay \textbf{quên đeo / quên sạc} đồng hồ thông minh hoặc ngại nút bấm SOS.
+          \item \textbf{Khảo sát Google Forms (72 lượt phản hồi):}
+            \begin{itemize}\scriptsize
+              \item \textbf{66,7\%} chỉ dùng camera thường (không tự báo ngã); \textbf{29,2\%} chưa có giải pháp.
+              \item \textbf{73,6\%} sẵn sàng dùng Camera AI; \textbf{79,2\%} kỳ vọng chi phí $< 1,5$ triệu VNĐ.
+            \end{itemize}
+          \item \textbf{How:} Tự động nhận diện khung xương, phân tích té ngã/bất động và gửi cảnh báo kèm ảnh/video chứng cứ.
+        \end{itemize}
+      \end{warncard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{I.2. So sánh các giải pháp hiện có trên thị trường}
+  \husttablesetup
+  \renewcommand{\arraystretch}{1.02}%
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|L|c|c|c|L|}
+    \hline
+    \rowcolor{HustDarkRed}
+    \textcolor{white}{\textbf{Giải pháp / Sản phẩm}} &
+    \textcolor{white}{\textbf{Loại cảm biến}} &
+    \textcolor{white}{\textbf{Chi phí phần cứng}} &
+    \textcolor{white}{\textbf{Bất tiện / Hạn chế}} &
+    \textcolor{white}{\textbf{Đánh giá so với HealthGuard AI}} \\
+    \hline
+    \textbf{Apple Watch / Vòng SOS} & Cảm biến đeo tay & 1,2 -- 11 triệu VNĐ & Phải đeo 24/7, dễ quên sạc & Không phát hiện nằm bất động âm ỉ nếu không va đập mạnh \\
+    \hline
+    \textbf{Vayyar Care / Radar y tế} & Radar mmWave 60GHz & 6 -- 15 triệu VNĐ & Chi phí rất cao, lắp cố định & Khó phổ cập hộ gia đình bình dân \\
+    \hline
+    \textbf{Camera thường (Motion-Only)} & Camera RGB & 0,6 -- 1,4 triệu VNĐ & Chỉ báo chuyển động & Báo giả cao khi có vật nuôi, không phân biệt ngồi/ngã \\
+    \hline
+    \textbf{KamiCare (Cloud AI)} & Camera + Cloud & Thuê bao tháng & Phụ thuộc Internet, lộ ảnh & Gửi luồng video lên đám mây, độ trễ mạng cao \\
+    \hline
+    \rowcolor{HustLightRed}
+    \textbf{HealthGuard AI (Nhóm đề xuất)} & \textbf{Webcam / IP RTSP} & \textbf{0 VNĐ (tận dụng)} & \textbf{Cần ánh sáng $\ge 35\%$ nếu thiếu IR} & \textbf{Xử lý cục bộ, Safe Zone, Privacy Mode, đa kênh Ntfy/Email} \\
+    \hline
+  \end{tabularx}
+  \vspace*{0.08cm}
+  \begin{bluecard}{Điểm khác biệt cốt lõi}
+    \scriptsize
+    HealthGuard AI chuyển gánh nặng phần cứng sang \textbf{thuật toán AI cục bộ}: chuẩn hóa theo chiều dài xương $L$, máy trạng thái FSM 4 bước chống báo giả khi ngồi/cúi, và chế độ \textbf{Privacy Mode} ẩn toàn bộ bối cảnh phòng.
+  \end{bluecard}
+\end{frame}

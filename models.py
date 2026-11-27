@@ -4,6 +4,8 @@ Các mô hình dữ liệu dùng chung cho hệ thống phát hiện đột qu�
 """
 
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+import math
 from typing import Optional, List, Any
 import numpy as np
 import time
@@ -49,7 +51,8 @@ class PoseData:
     # Status
     is_detected: bool = False
     detection_confidence: float = 0.0
-    timestamp: float = 0.0
+    timestamp: Optional[float] = None
+    frame_aspect: float = 1.0
 
     def is_visible(self, name: str, threshold: float = 0.5) -> bool:
         return self.visibility.get(name, 1.0) >= threshold
@@ -146,7 +149,17 @@ class AlertInfo:
 
         emoji = severity_emoji.get(self.event.severity, '⚠️')
         name = event_name.get(self.event.event_type, self.event.event_type.upper())
-        time_str = time.strftime('%H:%M:%S', time.localtime(self.event.timestamp))
+        try:
+            time_str = time.strftime('%H:%M:%S', time.localtime(self.event.timestamp))
+        except (OSError, OverflowError, ValueError):
+            ts_val = float(self.event.timestamp)
+            if not math.isfinite(ts_val):
+                time_str = time.strftime('%H:%M:%S')
+            else:
+                try:
+                    time_str = (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=ts_val)).strftime('%H:%M:%S')
+                except (OverflowError, ValueError):
+                    time_str = '00:00:00'
 
         msg = (
             f"{emoji} CẢNH BÁO ĐỘT QUỴ {emoji}\n"

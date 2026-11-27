@@ -1,0 +1,116 @@
+% ============================================================================
+% 05_design_deploy.tex — Phần V: Thiết kế hệ thống và phần mềm
+% ============================================================================
+
+\begin{frame}{Phần V: Thiết kế hệ thống và phần mềm}
+  \sectiondivider{V}{Thiết kế hệ thống}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Luồng xử lý khung hình thời gian thực trong hệ thống.
+      \item Các ngưỡng kiểm tra dễ hiểu trong \texttt{config.py}.
+      \item Quy trình phát hiện té ngã 4 bước \& đếm bất động 4 mức cảnh báo.
+      \item Cơ chế chống báo giả \textbf{Safe Zone}, cử chỉ hủy \& \textbf{Privacy Mode}.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{V.1. Luồng xử lý khung hình \& Các ngưỡng cấu hình chính}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{hustcard}{Quy trình xử lý từng khung hình (6 bước)}
+        \centering
+        \begin{tikzpicture}[
+          node distance=0.24cm,
+          pstep/.style={rectangle, rounded corners=3pt, draw=DataBlue, fill=BlueBg, text=HustDarkText, font=\scriptsize, minimum width=6.8cm, minimum height=0.46cm, align=center}
+        ]
+          \node[pstep] (s1) {1. Đọc hình ảnh từ Webcam / Camera IP / Video mẫu};
+          \node[pstep, below=of s1] (s2) {2. Tìm 33 khớp cơ thể \& căn tỷ lệ theo chiều cao người};
+          \node[pstep, below=of s2] (s3) {3. Nhận diện vùng an toàn giường / sofa (Safe Zone)};
+          \node[pstep, below=of s3] (s4) {4. Kiểm tra té ngã (4 bước) \& nằm bất động (4 mức)};
+          \node[pstep, below=of s4] (s5) {5. Lọc bỏ nếu nằm trên giường hoặc giơ 2 tay hủy};
+          \node[pstep, below=of s5] (s6) {6. Hiện màn hình HUD (\texttt{Privacy Mode}), lưu log \& gửi cảnh báo};
+          \draw[-{Stealth[length=1.8mm]}, DataBlue] (s1) -- (s2);
+          \draw[-{Stealth[length=1.8mm]}, DataBlue] (s2) -- (s3);
+          \draw[-{Stealth[length=1.8mm]}, DataBlue] (s3) -- (s4);
+          \draw[-{Stealth[length=1.8mm]}, DataBlue] (s4) -- (s5);
+          \draw[-{Stealth[length=1.8mm]}, DataBlue] (s5) -- (s6);
+        \end{tikzpicture}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{hustcard}{Các ngưỡng kiểm tra chính (\texttt{config.py})}
+        \husttablesetup
+        \scriptsize
+        \begin{tabularx}{\textwidth}{|L|c|}
+          \hline
+          \rowcolor{HustSoftGray}\textbf{Thông số} & \textbf{Ngưỡng} \\
+          \hline
+          Góc thân xác nhận tư thế nằm & Dưới $48^\circ$ \\
+          \hline
+          Thời gian nằm chờ xác nhận ngã & $3,0\text{ giây}$ \\
+          \hline
+          4 mức thời gian nằm bất động & $3 / 6 / 10 / 15\text{ giây}$ \\
+          \hline
+          Cổng Web Dashboard (LAN) & \texttt{5000} \\
+          \hline
+        \end{tabularx}
+      \end{hustcard}
+      \vspace*{0.12cm}
+      \begin{bluecard}{Vì sao phải căn tỷ lệ theo chiều cao người?}
+        \scriptsize
+        Người đứng gần camera nhìn sẽ to hơn người đứng xa. Căn tỷ lệ theo chiều dài cơ thể giúp hệ thống đo tốc độ rơi chính xác ở mọi khoảng cách.
+      \end{bluecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{V.2. Quy trình phát hiện té ngã 4 bước \& Bất động 4 mức}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{hustcard}{4 trạng thái nhận diện té ngã (\texttt{FallDetector})}
+        \centering
+        \vspace*{0.05cm}
+        \begin{tikzpicture}[
+          node distance=0.55cm and 0.65cm,
+          st/.style={rectangle, rounded corners=4pt, draw=HustDarkRed, fill=HustLightRed, font=\scriptsize\bfseries, minimum width=2.7cm, minimum height=0.65cm, align=center}
+        ]
+          \node[st, fill=TealBg, draw=DataTeal] (up) {ĐỨNG THẲNG\\(Bình thường)};
+          \node[st, right=1.0cm of up] (fall) {ĐANG RƠI\\(Hạ thấp nhanh)};
+          \node[st, below=0.75cm of fall] (lie) {NẰM SÀN\\(Góc thân $< 48^\circ$)};
+          \node[st, below=0.75cm of up, fill=HustCrimson, text=white] (conf) {XÁC NHẬN NGÃ\\(Nằm $\ge 3,0$s)};
+
+          \draw[-{Stealth[length=2mm]}, thick] (up) -- node[above, font=\tiny]{Rơi nhanh} (fall);
+          \draw[-{Stealth[length=2mm]}, thick] (fall) -- node[right, font=\tiny]{Thân nằm ngang} (lie);
+          \draw[-{Stealth[length=2mm]}, thick, HustCrimson] (lie) -- node[below, font=\tiny]{Đủ 3,0s} (conf);
+          \draw[-{Stealth[length=2mm]}, dashed, DataTeal] (lie.north west) -- node[above, sloped, font=\tiny]{Tự đứng $<3$s} (up.south east);
+        \end{tikzpicture}
+        \vspace*{0.05cm}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Chống báo nhầm khi ngồi:} Ngồi phịch xuống ghế lưng vẫn thẳng ($72$--$76^\circ > 48^\circ$) $\rightarrow$ không báo động.
+          \item \textbf{Lọc tự đứng dậy:} Nếu tự đứng lên trước $3,0$ giây $\rightarrow$ hệ thống tự hủy cảnh báo.
+        \end{itemize}
+      \end{hustcard}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{warncard}{Đếm bất động 4 mức \& Nâng cấp khẩn cấp}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Khi người dùng nằm gần như đứng yên hoàn toàn:
+            \begin{itemize}\scriptsize
+              \item Từ $3\text{s}$: Mức \textbf{Thấp} \quad $\vert$ \quad Từ $6\text{s}$: Mức \textbf{Trung bình}
+              \item Từ $10\text{s}$: Mức \textbf{Cao} \quad $\vert$ \quad Từ $15\text{s}$: Mức \textbf{Nguy kịch}
+            \end{itemize}
+          \item Nếu nằm bất động ngay sau khi ngã, hệ thống tự động nâng lên mức cảnh báo khẩn cấp hơn.
+        \end{itemize}
+      \end{warncard}
+      \vspace*{0.12cm}
+      \begin{bluecard}{Safe Zone, Cử chỉ hủy \& Privacy Mode}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Safe Zone:} Tự bỏ qua khi người dùng nằm ngủ đúng trên giường/sofa.
+          \item \textbf{Privacy Mode:} Ẩn nền đen hoàn toàn, chỉ giữ lại bộ khung xương để bảo vệ riêng tư.
+        \end{itemize}
+      \end{bluecard}
+    \end{column}
+  \end{columns}
+\end{frame}

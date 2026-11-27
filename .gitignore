@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
 *.db
+*.db-*
 *.mp4
 *.log
 records/
